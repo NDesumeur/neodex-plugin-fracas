@@ -1,0 +1,9 @@
+{
+  "pluginId": "neodex.fracas",
+  "repo": "NDesumeur/neodex-plugin-fracas",
+  "version": "1.0.0",
+  "sha256": "7eb0f474af78c01c79cbdbf148fe597b6bee9dac27d18c96a45c1cffa4173792",
+  "approvedAt": "2026-11-30T22:15:33.010Z",
+  "neobase": ">=4.4.0",
+  "signature": "KeQwrBglg7hg0Kj5VWg6JqBYtn+1XQ9e+OEj2kpqCWCItXbIYXAQpqLrwPy9y81wpBKpDFfka8V/nvNNDk7EAg=="
+}
