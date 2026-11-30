@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Fracas (essai hors NeoDex)</title>
+<style>html,body{margin:0;height:100%;background:#000}</style>
+<body class="on">
+<script type="module">
+// essai du plugin dans un simple navigateur : un faux ctx (dossier dans localStorage, pas de serveur de parties)
+const css = s => { const st = document.createElement('style'); st.textContent = s; document.head.append(st); };
+const ctx = { view: document.body, t: s => s,
+  host: { addStyle: css, el: (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; }, toast: m => console.log('toast', m), sfx: () => {} },
+  folder: { read: async n => JSON.parse(localStorage.getItem('fr_' + n) || 'null'), write: async (n, v) => localStorage.setItem('fr_' + n, JSON.stringify(v)) },
+  games: { unlock: async id => console.log('succès', id), record: async (id, v) => console.log('record', id, v) }, room: null };
+const m = await import('../index.js?' + Date.now()); await m.default(ctx);
+// pour piloter le jeu quand la fenêtre est cachée : avancer de n images, appuyer sur une touche
+window.F = document.getElementById('frCv').__fr;
+window.adv = n => { let c = Math.max(window.__clk || 0, performance.now() + 1000); for (let i = 0; i < n; i++) { c += 1000 / 60 + 0.01; F.runFrame(c); } window.__clk = c; return F.A.scr + ' t=' + F.A.t; };
+window.key = async (code, n = 3) => { F.IN.keys.add(code); adv(n); F.IN.keys.delete(code); adv(n); };
+</script>

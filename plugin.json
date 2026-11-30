@@ -1,0 +1,1308 @@
+{
+  "id": "neodex.fracas",
+  "name": "Fracas",
+  "version": "1.0.0",
+  "author": "NDesumeur",
+  "description": "Jeu de combat à plateformes : 22 combattants dessinés et animés à la main, chacun avec ses 26 coups (attaques, smashs chargés, coups en l'air, 4 spéciaux, prises et projections), 8 couleurs par combattant. Plus on a de pourcentage, plus on vole loin : on gagne en éjectant l'autre de l'arène. Boucliers, esquives, roulades, rebords, chutes amorties, des arènes animées avec musique. Tutoriel en 10 leçons, entraînement, profils de touches. À deux sur le même PC (manettes ou clavier), contre l'ordinateur du niveau 1 au niveau 9, ou en ligne avec un ami dans un salon (connexion directe, sans attente grâce au retour en arrière). 250 succès et des records, 2 tenues spéciales par combattant.",
+  "icon": "icon.png",
+  "entry": "index.js",
+  "view": "fracas",
+  "neobase": ">=4.2.0",
+  "type": "app",
+  "category": "Jeux",
+  "compatibility": [
+    "windows",
+    "linux"
+  ],
+  "syncMode": "fusion",
+  "syncInfo": "Seuls tes profils de joueur (nom, touches, perso préféré) voyagent entre tes PC. Succès, records, statistiques et réglages restent sur cet appareil.",
+  "mobile": false,
+  "gamepad": true,
+  "system": false,
+  "dependencies": {},
+  "sdk": "2.1.0",
+  "permissions": [
+    "storage",
+    "rooms"
+  ],
+  "succes": [
+    {
+      "id": "premiere",
+      "nom": "Premier fracas",
+      "texte": "Gagner une partie"
+    },
+    {
+      "id": "cpu3",
+      "nom": "Échauffement",
+      "texte": "Battre l'ordinateur de niveau 3"
+    },
+    {
+      "id": "cpu5",
+      "nom": "Bagarreur",
+      "texte": "Battre l'ordinateur de niveau 5"
+    },
+    {
+      "id": "cpu7",
+      "nom": "Champion",
+      "texte": "Battre l'ordinateur de niveau 7"
+    },
+    {
+      "id": "cpu9",
+      "nom": "Légende",
+      "texte": "Battre l'ordinateur de niveau 9"
+    },
+    {
+      "id": "cpu9net",
+      "nom": "Intouchable",
+      "texte": "Battre l'ordinateur de niveau 9 sans perdre une vie",
+      "cache": true
+    },
+    {
+      "id": "local",
+      "nom": "Face à face",
+      "texte": "Jouer une partie à deux sur le même PC"
+    },
+    {
+      "id": "enligne",
+      "nom": "Par-delà les écrans",
+      "texte": "Gagner une partie en ligne"
+    },
+    {
+      "id": "enligne10",
+      "nom": "Terreur du réseau",
+      "texte": "Gagner 10 parties en ligne"
+    },
+    {
+      "id": "combo5",
+      "nom": "Enchaînement",
+      "texte": "Réussir un combo de 5 coups"
+    },
+    {
+      "id": "combo10",
+      "nom": "Virtuose",
+      "texte": "Réussir un combo de 10 coups",
+      "cache": true
+    },
+    {
+      "id": "meteore",
+      "nom": "Météore",
+      "texte": "Frapper un adversaire en l'air vers le bas d'un grand coup"
+    },
+    {
+      "id": "remontada",
+      "nom": "Remontada",
+      "texte": "Gagner après avoir été à une vie contre trois",
+      "cache": true
+    },
+    {
+      "id": "tech",
+      "nom": "Réception parfaite",
+      "texte": "Amortir une chute en roulant au moment du choc"
+    },
+    {
+      "id": "rebords",
+      "nom": "Accroché",
+      "texte": "Attraper 100 fois un rebord"
+    },
+    {
+      "id": "arenes",
+      "nom": "Globe-trotteur",
+      "texte": "Gagner dans toutes les arènes"
+    },
+    {
+      "id": "tous",
+      "nom": "Maître du roster",
+      "texte": "Gagner avec tous les combattants"
+    },
+    {
+      "id": "parties50",
+      "nom": "Vétéran",
+      "texte": "Jouer 50 parties"
+    },
+    {
+      "id": "kael",
+      "nom": "Lame de l'aube",
+      "texte": "Gagner avec Kael"
+    },
+    {
+      "id": "lyse",
+      "nom": "Vent du soir",
+      "texte": "Gagner avec Lyse"
+    },
+    {
+      "id": "gorrok",
+      "nom": "Montagne en marche",
+      "texte": "Gagner avec Gorrok"
+    },
+    {
+      "id": "astra",
+      "nom": "Pluie d'étoiles",
+      "texte": "Gagner avec Astra"
+    },
+    {
+      "id": "volt",
+      "nom": "Haute tension",
+      "texte": "Gagner avec Volt"
+    },
+    {
+      "id": "brasa",
+      "nom": "Cœur de braise",
+      "texte": "Gagner avec Brasa"
+    },
+    {
+      "id": "morgane",
+      "nom": "Reine des abysses",
+      "texte": "Gagner avec Morgane"
+    },
+    {
+      "id": "nyx",
+      "nom": "Nuit sans fin",
+      "texte": "Gagner avec Nyx"
+    },
+    {
+      "id": "pip",
+      "nom": "Plume rapide",
+      "texte": "Gagner avec Pip"
+    },
+    {
+      "id": "sable",
+      "nom": "Prime encaissée",
+      "texte": "Gagner avec Sable"
+    },
+    {
+      "id": "bastion",
+      "nom": "Rempart vivant",
+      "texte": "Gagner avec Bastion"
+    },
+    {
+      "id": "fenra",
+      "nom": "Cinq runes",
+      "texte": "Gagner avec Runa"
+    },
+    {
+      "id": "zephine",
+      "nom": "Danse du vent",
+      "texte": "Gagner avec Zéphine"
+    },
+    {
+      "id": "ophis",
+      "nom": "Venin des marais",
+      "texte": "Gagner avec Ophis"
+    },
+    {
+      "id": "mastoc",
+      "nom": "Tombé du ciel",
+      "texte": "Gagner avec Mastoc"
+    },
+    {
+      "id": "rouage",
+      "nom": "Pleine vapeur",
+      "texte": "Gagner avec Rouage"
+    },
+    {
+      "id": "kiri",
+      "nom": "Prière exaucée",
+      "texte": "Gagner avec Kiri"
+    },
+    {
+      "id": "ysolde",
+      "nom": "En plein cœur",
+      "texte": "Gagner avec Ysolde"
+    },
+    {
+      "id": "ombrelierre",
+      "nom": "Tous les fils en main",
+      "texte": "Gagner avec Ombre-Lierre"
+    },
+    {
+      "id": "octave",
+      "nom": "Huit bras valent mieux que deux",
+      "texte": "Gagner avec Octave"
+    },
+    {
+      "id": "mira",
+      "nom": "Pilote d'élite",
+      "texte": "Gagner avec Mira"
+    },
+    {
+      "id": "neome",
+      "nom": "Bis !",
+      "texte": "Gagner avec NeoMe"
+    },
+    {
+      "id": "m_kael",
+      "nom": "Maîtrise : Kael",
+      "texte": "Gagner 10 parties avec Kael"
+    },
+    {
+      "id": "m_lyse",
+      "nom": "Maîtrise : Lyse",
+      "texte": "Gagner 10 parties avec Lyse"
+    },
+    {
+      "id": "m_gorrok",
+      "nom": "Maîtrise : Gorrok",
+      "texte": "Gagner 10 parties avec Gorrok"
+    },
+    {
+      "id": "m_astra",
+      "nom": "Maîtrise : Astra",
+      "texte": "Gagner 10 parties avec Astra"
+    },
+    {
+      "id": "m_volt",
+      "nom": "Maîtrise : Volt",
+      "texte": "Gagner 10 parties avec Volt"
+    },
+    {
+      "id": "m_brasa",
+      "nom": "Maîtrise : Brasa",
+      "texte": "Gagner 10 parties avec Brasa"
+    },
+    {
+      "id": "m_morgane",
+      "nom": "Maîtrise : Morgane",
+      "texte": "Gagner 10 parties avec Morgane"
+    },
+    {
+      "id": "m_nyx",
+      "nom": "Maîtrise : Nyx",
+      "texte": "Gagner 10 parties avec Nyx"
+    },
+    {
+      "id": "m_pip",
+      "nom": "Maîtrise : Pip",
+      "texte": "Gagner 10 parties avec Pip"
+    },
+    {
+      "id": "m_sable",
+      "nom": "Maîtrise : Sable",
+      "texte": "Gagner 10 parties avec Sable"
+    },
+    {
+      "id": "m_bastion",
+      "nom": "Maîtrise : Bastion",
+      "texte": "Gagner 10 parties avec Bastion"
+    },
+    {
+      "id": "m_fenra",
+      "nom": "Maîtrise : Runa",
+      "texte": "Gagner 10 parties avec Runa"
+    },
+    {
+      "id": "m_zephine",
+      "nom": "Maîtrise : Zéphine",
+      "texte": "Gagner 10 parties avec Zéphine"
+    },
+    {
+      "id": "m_ophis",
+      "nom": "Maîtrise : Ophis",
+      "texte": "Gagner 10 parties avec Ophis"
+    },
+    {
+      "id": "m_mastoc",
+      "nom": "Maîtrise : Mastoc",
+      "texte": "Gagner 10 parties avec Mastoc"
+    },
+    {
+      "id": "m_rouage",
+      "nom": "Maîtrise : Rouage",
+      "texte": "Gagner 10 parties avec Rouage"
+    },
+    {
+      "id": "m_kiri",
+      "nom": "Maîtrise : Kiri",
+      "texte": "Gagner 10 parties avec Kiri"
+    },
+    {
+      "id": "m_ysolde",
+      "nom": "Maîtrise : Ysolde",
+      "texte": "Gagner 10 parties avec Ysolde"
+    },
+    {
+      "id": "m_ombrelierre",
+      "nom": "Maîtrise : Ombre-Lierre",
+      "texte": "Gagner 10 parties avec Ombre-Lierre"
+    },
+    {
+      "id": "m_octave",
+      "nom": "Maîtrise : Octave",
+      "texte": "Gagner 10 parties avec Octave"
+    },
+    {
+      "id": "m_mira",
+      "nom": "Maîtrise : Mira",
+      "texte": "Gagner 10 parties avec Mira"
+    },
+    {
+      "id": "m_neome",
+      "nom": "Maîtrise : NeoMe",
+      "texte": "Gagner 10 parties avec NeoMe"
+    },
+    {
+      "id": "st_sanctuaire",
+      "nom": "Conquête : Sanctuaire céleste",
+      "texte": "Gagner une partie dans cette arène : Sanctuaire céleste"
+    },
+    {
+      "id": "st_forge",
+      "nom": "Conquête : Forge du volcan",
+      "texte": "Gagner une partie dans cette arène : Forge du volcan"
+    },
+    {
+      "id": "st_recif",
+      "nom": "Conquête : Récif de lune",
+      "texte": "Gagner une partie dans cette arène : Récif de lune"
+    },
+    {
+      "id": "st_toits",
+      "nom": "Conquête : Toits de Néo",
+      "texte": "Gagner une partie dans cette arène : Toits de Néo"
+    },
+    {
+      "id": "st_jardin",
+      "nom": "Conquête : Jardin suspendu",
+      "texte": "Gagner une partie dans cette arène : Jardin suspendu"
+    },
+    {
+      "id": "st_train",
+      "nom": "Conquête : Train de nuit",
+      "texte": "Gagner une partie dans cette arène : Train de nuit"
+    },
+    {
+      "id": "st_glacier",
+      "nom": "Conquête : Glacier",
+      "texte": "Gagner une partie dans cette arène : Glacier"
+    },
+    {
+      "id": "st_horloge",
+      "nom": "Conquête : Tour de l'horloge",
+      "texte": "Gagner une partie dans cette arène : Tour de l'horloge"
+    },
+    {
+      "id": "st_champignons",
+      "nom": "Conquête : Grotte aux champignons",
+      "texte": "Gagner une partie dans cette arène : Grotte aux champignons"
+    },
+    {
+      "id": "cpu1",
+      "nom": "Premiers pas",
+      "texte": "Battre l'ordinateur de niveau 1"
+    },
+    {
+      "id": "cpu2",
+      "nom": "Mise en jambes",
+      "texte": "Battre l'ordinateur de niveau 2"
+    },
+    {
+      "id": "cpu4",
+      "nom": "Ça chauffe",
+      "texte": "Battre l'ordinateur de niveau 4"
+    },
+    {
+      "id": "cpu6",
+      "nom": "Coriace",
+      "texte": "Battre l'ordinateur de niveau 6"
+    },
+    {
+      "id": "cpu8",
+      "nom": "Presque parfait",
+      "texte": "Battre l'ordinateur de niveau 8"
+    },
+    {
+      "id": "parties10",
+      "nom": "Habitué",
+      "texte": "Jouer 10 parties"
+    },
+    {
+      "id": "parties25",
+      "nom": "Assidu",
+      "texte": "Jouer 25 parties"
+    },
+    {
+      "id": "parties100",
+      "nom": "Centurion",
+      "texte": "Jouer 100 parties"
+    },
+    {
+      "id": "parties250",
+      "nom": "Infatigable",
+      "texte": "Jouer 250 parties"
+    },
+    {
+      "id": "parties500",
+      "nom": "Pilier de l’arène",
+      "texte": "Jouer 500 parties"
+    },
+    {
+      "id": "victoires10",
+      "nom": "Gagnant",
+      "texte": "Gagner 10 parties"
+    },
+    {
+      "id": "victoires25",
+      "nom": "Conquérant",
+      "texte": "Gagner 25 parties"
+    },
+    {
+      "id": "victoires50",
+      "nom": "Dominateur",
+      "texte": "Gagner 50 parties"
+    },
+    {
+      "id": "victoires100",
+      "nom": "Invaincu",
+      "texte": "Gagner 100 parties"
+    },
+    {
+      "id": "victoires250",
+      "nom": "Légende vivante",
+      "texte": "Gagner 250 parties"
+    },
+    {
+      "id": "ko10",
+      "nom": "Videur",
+      "texte": "Éjecter 10 adversaires"
+    },
+    {
+      "id": "ko50",
+      "nom": "Déménageur",
+      "texte": "Éjecter 50 adversaires"
+    },
+    {
+      "id": "ko100",
+      "nom": "Canonnier",
+      "texte": "Éjecter 100 adversaires"
+    },
+    {
+      "id": "ko250",
+      "nom": "Orbite basse",
+      "texte": "Éjecter 250 adversaires"
+    },
+    {
+      "id": "ko500",
+      "nom": "Aller simple",
+      "texte": "Éjecter 500 adversaires"
+    },
+    {
+      "id": "combo3",
+      "nom": "Un, deux, trois",
+      "texte": "Réussir un combo de 3 coups"
+    },
+    {
+      "id": "combo7",
+      "nom": "Septième ciel",
+      "texte": "Réussir un combo de 7 coups"
+    },
+    {
+      "id": "combo15",
+      "nom": "Partition infinie",
+      "texte": "Réussir un combo de 15 coups",
+      "cache": true
+    },
+    {
+      "id": "degats150",
+      "nom": "Rouleau compresseur",
+      "texte": "Infliger 150 % de dégâts en une partie"
+    },
+    {
+      "id": "degats250",
+      "nom": "Démolisseur",
+      "texte": "Infliger 250 % de dégâts en une partie"
+    },
+    {
+      "id": "degats1k",
+      "nom": "Mille coups",
+      "texte": "Infliger 1000 % de dégâts en tout"
+    },
+    {
+      "id": "degats10k",
+      "nom": "Force de la nature",
+      "texte": "Infliger 10 000 % de dégâts en tout"
+    },
+    {
+      "id": "sansfaute",
+      "nom": "Sans faute",
+      "texte": "Gagner sans perdre une vie"
+    },
+    {
+      "id": "intact",
+      "nom": "Pas une égratignure",
+      "texte": "Gagner sans prendre un seul coup",
+      "cache": true
+    },
+    {
+      "id": "eclair",
+      "nom": "Éclair",
+      "texte": "Gagner une partie en moins d’une minute"
+    },
+    {
+      "id": "survivant",
+      "nom": "Survivant",
+      "texte": "Gagner à plus de 150 % sur sa dernière vie"
+    },
+    {
+      "id": "meteore10",
+      "nom": "Pluie de météores",
+      "texte": "Réussir 10 météores"
+    },
+    {
+      "id": "tech25",
+      "nom": "Chat retombe sur ses pattes",
+      "texte": "Amortir 25 chutes au moment du choc"
+    },
+    {
+      "id": "parade",
+      "nom": "Parade parfaite",
+      "texte": "Lever le bouclier juste au moment du coup"
+    },
+    {
+      "id": "parade25",
+      "nom": "Mur de verre",
+      "texte": "Réussir 25 parades parfaites"
+    },
+    {
+      "id": "rebords500",
+      "nom": "Funambule",
+      "texte": "Attraper 500 fois un rebord"
+    },
+    {
+      "id": "mode_temps",
+      "nom": "Contre la montre",
+      "texte": "Gagner une partie au temps"
+    },
+    {
+      "id": "mode_endu",
+      "nom": "Endurant",
+      "texte": "Gagner une partie en endurance"
+    },
+    {
+      "id": "mode_ms",
+      "nom": "Coup de grâce",
+      "texte": "Gagner une partie en mort subite"
+    },
+    {
+      "id": "modes",
+      "nom": "Toutes les règles",
+      "texte": "Gagner une partie dans chaque mode"
+    },
+    {
+      "id": "enligne_p5",
+      "nom": "Connecté",
+      "texte": "Jouer 5 parties en ligne"
+    },
+    {
+      "id": "enligne_p25",
+      "nom": "Fibre optique",
+      "texte": "Jouer 25 parties en ligne"
+    },
+    {
+      "id": "enligne25",
+      "nom": "Champion du réseau",
+      "texte": "Gagner 25 parties en ligne"
+    },
+    {
+      "id": "salon3",
+      "nom": "Habitué du salon",
+      "texte": "Enchaîner 3 parties dans le même salon en ligne"
+    },
+    {
+      "id": "tuto1",
+      "nom": "Leçon 1 : Bouger",
+      "texte": "Réussir la leçon 1 du tutoriel"
+    },
+    {
+      "id": "tuto2",
+      "nom": "Leçon 2 : Sauter",
+      "texte": "Réussir la leçon 2 du tutoriel"
+    },
+    {
+      "id": "tuto3",
+      "nom": "Leçon 3 : Attaquer",
+      "texte": "Réussir la leçon 3 du tutoriel"
+    },
+    {
+      "id": "tuto4",
+      "nom": "Leçon 4 : Les smashs",
+      "texte": "Réussir la leçon 4 du tutoriel"
+    },
+    {
+      "id": "tuto5",
+      "nom": "Leçon 5 : Les spéciaux",
+      "texte": "Réussir la leçon 5 du tutoriel"
+    },
+    {
+      "id": "tuto6",
+      "nom": "Leçon 6 : Le bouclier",
+      "texte": "Réussir la leçon 6 du tutoriel"
+    },
+    {
+      "id": "tuto7",
+      "nom": "Leçon 7 : Les esquives",
+      "texte": "Réussir la leçon 7 du tutoriel"
+    },
+    {
+      "id": "tuto8",
+      "nom": "Leçon 8 : Les prises",
+      "texte": "Réussir la leçon 8 du tutoriel"
+    },
+    {
+      "id": "tuto9",
+      "nom": "Leçon 9 : Les rebords",
+      "texte": "Réussir la leçon 9 du tutoriel"
+    },
+    {
+      "id": "tuto10",
+      "nom": "Leçon 10 : La DI",
+      "texte": "Réussir la leçon 10 du tutoriel"
+    },
+    {
+      "id": "tuto",
+      "nom": "Diplômé",
+      "texte": "Réussir les dix leçons du tutoriel"
+    },
+    {
+      "id": "train1",
+      "nom": "Salle d’entraînement",
+      "texte": "Ouvrir l’entraînement"
+    },
+    {
+      "id": "mannequin",
+      "nom": "Souffre-douleur",
+      "texte": "Frapper 500 fois le mannequin"
+    },
+    {
+      "id": "local10",
+      "nom": "Soirée canapé",
+      "texte": "Jouer 10 parties à deux sur le même PC"
+    },
+    {
+      "id": "profil",
+      "nom": "Carte de visite",
+      "texte": "Créer un profil"
+    },
+    {
+      "id": "garde",
+      "nom": "Garde-robe",
+      "texte": "Jouer avec 8 couleurs différentes"
+    },
+    {
+      "id": "chevalier",
+      "nom": "Chevalier noir",
+      "texte": "Gagner avec la tenue Chevalier noir de Kael"
+    },
+    {
+      "id": "ronin",
+      "nom": "Rōnin de l’aube",
+      "texte": "Gagner avec la tenue Rōnin de l’aube de Kael"
+    },
+    {
+      "id": "evenements",
+      "nom": "Imprévu",
+      "texte": "Gagner avec les événements des arènes"
+    },
+    {
+      "id": "smash100",
+      "nom": "Frappe lourde",
+      "texte": "Toucher avec 100 smashs"
+    },
+    {
+      "id": "spec500",
+      "nom": "Spécialiste",
+      "texte": "Toucher avec 500 coups spéciaux"
+    },
+    {
+      "id": "cpu9x5",
+      "nom": "Collectionneur de légendes",
+      "texte": "Battre l'ordinateur de niveau 9 avec 5 combattants différents",
+      "cache": true
+    },
+    {
+      "id": "serie3",
+      "nom": "Série de trois",
+      "texte": "Gagner 3 parties d’affilée"
+    },
+    {
+      "id": "serie5",
+      "nom": "Inarrêtable",
+      "texte": "Gagner 5 parties d’affilée"
+    },
+    {
+      "id": "serie10",
+      "nom": "Dix à la suite",
+      "texte": "Gagner 10 parties d’affilée"
+    },
+    {
+      "id": "curieux",
+      "nom": "Curieux",
+      "texte": "Jouer avec tous les combattants"
+    },
+    {
+      "id": "touriste",
+      "nom": "Touriste",
+      "texte": "Jouer dans toutes les arènes"
+    },
+    {
+      "id": "miroir",
+      "nom": "Miroir, miroir",
+      "texte": "Gagner un duel entre deux mêmes combattants"
+    },
+    {
+      "id": "david",
+      "nom": "David contre Goliath",
+      "texte": "Gagner avec un poids léger contre un poids lourd"
+    },
+    {
+      "id": "marathon",
+      "nom": "Marathon",
+      "texte": "Jouer une heure en tout"
+    },
+    {
+      "id": "noctambule",
+      "nom": "Noctambule",
+      "texte": "Jouer une partie après minuit",
+      "cache": true
+    },
+    {
+      "id": "premierko",
+      "nom": "Premier envol",
+      "texte": "Éjecter un adversaire pour la première fois"
+    },
+    {
+      "id": "triple",
+      "nom": "Coup du chapeau",
+      "texte": "Éjecter 3 fois en une partie"
+    },
+    {
+      "id": "quintuple",
+      "nom": "Razzia",
+      "texte": "Éjecter 5 fois en une partie",
+      "cache": true
+    },
+    {
+      "id": "revanche",
+      "nom": "Prendre sa revanche",
+      "texte": "Gagner la revanche juste après avoir perdu"
+    },
+    {
+      "id": "l_kael",
+      "nom": "Légende : Kael",
+      "texte": "Gagner 50 parties avec Kael"
+    },
+    {
+      "id": "l_lyse",
+      "nom": "Légende : Lyse",
+      "texte": "Gagner 50 parties avec Lyse"
+    },
+    {
+      "id": "l_gorrok",
+      "nom": "Légende : Gorrok",
+      "texte": "Gagner 50 parties avec Gorrok"
+    },
+    {
+      "id": "l_astra",
+      "nom": "Légende : Astra",
+      "texte": "Gagner 50 parties avec Astra"
+    },
+    {
+      "id": "l_volt",
+      "nom": "Légende : Volt",
+      "texte": "Gagner 50 parties avec Volt"
+    },
+    {
+      "id": "l_brasa",
+      "nom": "Légende : Brasa",
+      "texte": "Gagner 50 parties avec Brasa"
+    },
+    {
+      "id": "l_morgane",
+      "nom": "Légende : Morgane",
+      "texte": "Gagner 50 parties avec Morgane"
+    },
+    {
+      "id": "l_nyx",
+      "nom": "Légende : Nyx",
+      "texte": "Gagner 50 parties avec Nyx"
+    },
+    {
+      "id": "l_pip",
+      "nom": "Légende : Pip",
+      "texte": "Gagner 50 parties avec Pip"
+    },
+    {
+      "id": "l_sable",
+      "nom": "Légende : Sable",
+      "texte": "Gagner 50 parties avec Sable"
+    },
+    {
+      "id": "l_bastion",
+      "nom": "Légende : Bastion",
+      "texte": "Gagner 50 parties avec Bastion"
+    },
+    {
+      "id": "l_fenra",
+      "nom": "Légende : Runa",
+      "texte": "Gagner 50 parties avec Runa"
+    },
+    {
+      "id": "l_zephine",
+      "nom": "Légende : Zéphine",
+      "texte": "Gagner 50 parties avec Zéphine"
+    },
+    {
+      "id": "l_ophis",
+      "nom": "Légende : Ophis",
+      "texte": "Gagner 50 parties avec Ophis"
+    },
+    {
+      "id": "l_mastoc",
+      "nom": "Légende : Mastoc",
+      "texte": "Gagner 50 parties avec Mastoc"
+    },
+    {
+      "id": "l_rouage",
+      "nom": "Légende : Rouage",
+      "texte": "Gagner 50 parties avec Rouage"
+    },
+    {
+      "id": "l_kiri",
+      "nom": "Légende : Kiri",
+      "texte": "Gagner 50 parties avec Kiri"
+    },
+    {
+      "id": "l_ysolde",
+      "nom": "Légende : Ysolde",
+      "texte": "Gagner 50 parties avec Ysolde"
+    },
+    {
+      "id": "l_ombrelierre",
+      "nom": "Légende : Ombre-Lierre",
+      "texte": "Gagner 50 parties avec Ombre-Lierre"
+    },
+    {
+      "id": "l_octave",
+      "nom": "Légende : Octave",
+      "texte": "Gagner 50 parties avec Octave"
+    },
+    {
+      "id": "l_mira",
+      "nom": "Légende : Mira",
+      "texte": "Gagner 50 parties avec Mira"
+    },
+    {
+      "id": "l_neome",
+      "nom": "Légende : NeoMe",
+      "texte": "Gagner 50 parties avec NeoMe"
+    },
+    {
+      "id": "pf_kael",
+      "nom": "Sans une égratignure : Kael",
+      "texte": "Battre l'ordinateur de niveau 9 avec Kael sans perdre une vie"
+    },
+    {
+      "id": "pf_lyse",
+      "nom": "Sans une égratignure : Lyse",
+      "texte": "Battre l'ordinateur de niveau 9 avec Lyse sans perdre une vie"
+    },
+    {
+      "id": "pf_gorrok",
+      "nom": "Sans une égratignure : Gorrok",
+      "texte": "Battre l'ordinateur de niveau 9 avec Gorrok sans perdre une vie"
+    },
+    {
+      "id": "pf_astra",
+      "nom": "Sans une égratignure : Astra",
+      "texte": "Battre l'ordinateur de niveau 9 avec Astra sans perdre une vie"
+    },
+    {
+      "id": "pf_volt",
+      "nom": "Sans une égratignure : Volt",
+      "texte": "Battre l'ordinateur de niveau 9 avec Volt sans perdre une vie"
+    },
+    {
+      "id": "pf_brasa",
+      "nom": "Sans une égratignure : Brasa",
+      "texte": "Battre l'ordinateur de niveau 9 avec Brasa sans perdre une vie"
+    },
+    {
+      "id": "pf_morgane",
+      "nom": "Sans une égratignure : Morgane",
+      "texte": "Battre l'ordinateur de niveau 9 avec Morgane sans perdre une vie"
+    },
+    {
+      "id": "pf_nyx",
+      "nom": "Sans une égratignure : Nyx",
+      "texte": "Battre l'ordinateur de niveau 9 avec Nyx sans perdre une vie"
+    },
+    {
+      "id": "pf_pip",
+      "nom": "Sans une égratignure : Pip",
+      "texte": "Battre l'ordinateur de niveau 9 avec Pip sans perdre une vie"
+    },
+    {
+      "id": "pf_sable",
+      "nom": "Sans une égratignure : Sable",
+      "texte": "Battre l'ordinateur de niveau 9 avec Sable sans perdre une vie"
+    },
+    {
+      "id": "pf_bastion",
+      "nom": "Sans une égratignure : Bastion",
+      "texte": "Battre l'ordinateur de niveau 9 avec Bastion sans perdre une vie"
+    },
+    {
+      "id": "pf_fenra",
+      "nom": "Sans une égratignure : Runa",
+      "texte": "Battre l'ordinateur de niveau 9 avec Runa sans perdre une vie"
+    },
+    {
+      "id": "pf_zephine",
+      "nom": "Sans une égratignure : Zéphine",
+      "texte": "Battre l'ordinateur de niveau 9 avec Zéphine sans perdre une vie"
+    },
+    {
+      "id": "pf_ophis",
+      "nom": "Sans une égratignure : Ophis",
+      "texte": "Battre l'ordinateur de niveau 9 avec Ophis sans perdre une vie"
+    },
+    {
+      "id": "pf_mastoc",
+      "nom": "Sans une égratignure : Mastoc",
+      "texte": "Battre l'ordinateur de niveau 9 avec Mastoc sans perdre une vie"
+    },
+    {
+      "id": "pf_rouage",
+      "nom": "Sans une égratignure : Rouage",
+      "texte": "Battre l'ordinateur de niveau 9 avec Rouage sans perdre une vie"
+    },
+    {
+      "id": "pf_kiri",
+      "nom": "Sans une égratignure : Kiri",
+      "texte": "Battre l'ordinateur de niveau 9 avec Kiri sans perdre une vie"
+    },
+    {
+      "id": "pf_ysolde",
+      "nom": "Sans une égratignure : Ysolde",
+      "texte": "Battre l'ordinateur de niveau 9 avec Ysolde sans perdre une vie"
+    },
+    {
+      "id": "pf_ombrelierre",
+      "nom": "Sans une égratignure : Ombre-Lierre",
+      "texte": "Battre l'ordinateur de niveau 9 avec Ombre-Lierre sans perdre une vie"
+    },
+    {
+      "id": "pf_octave",
+      "nom": "Sans une égratignure : Octave",
+      "texte": "Battre l'ordinateur de niveau 9 avec Octave sans perdre une vie"
+    },
+    {
+      "id": "pf_mira",
+      "nom": "Sans une égratignure : Mira",
+      "texte": "Battre l'ordinateur de niveau 9 avec Mira sans perdre une vie"
+    },
+    {
+      "id": "pf_neome",
+      "nom": "Sans une égratignure : NeoMe",
+      "texte": "Battre l'ordinateur de niveau 9 avec NeoMe sans perdre une vie"
+    },
+    {
+      "id": "sl_sanctuaire",
+      "nom": "Seigneur : Sanctuaire céleste",
+      "texte": "Gagner 30 parties dans cette arène : Sanctuaire céleste"
+    },
+    {
+      "id": "sl_forge",
+      "nom": "Seigneur : Forge du volcan",
+      "texte": "Gagner 30 parties dans cette arène : Forge du volcan"
+    },
+    {
+      "id": "sl_recif",
+      "nom": "Seigneur : Récif de lune",
+      "texte": "Gagner 30 parties dans cette arène : Récif de lune"
+    },
+    {
+      "id": "sl_toits",
+      "nom": "Seigneur : Toits de Néo",
+      "texte": "Gagner 30 parties dans cette arène : Toits de Néo"
+    },
+    {
+      "id": "sl_jardin",
+      "nom": "Seigneur : Jardin suspendu",
+      "texte": "Gagner 30 parties dans cette arène : Jardin suspendu"
+    },
+    {
+      "id": "sl_train",
+      "nom": "Seigneur : Train de nuit",
+      "texte": "Gagner 30 parties dans cette arène : Train de nuit"
+    },
+    {
+      "id": "sl_glacier",
+      "nom": "Seigneur : Glacier",
+      "texte": "Gagner 30 parties dans cette arène : Glacier"
+    },
+    {
+      "id": "sl_horloge",
+      "nom": "Seigneur : Tour de l'horloge",
+      "texte": "Gagner 30 parties dans cette arène : Tour de l'horloge"
+    },
+    {
+      "id": "sl_champignons",
+      "nom": "Seigneur : Grotte aux champignons",
+      "texte": "Gagner 30 parties dans cette arène : Grotte aux champignons"
+    },
+    {
+      "id": "parties1000",
+      "nom": "Vétéran",
+      "texte": "Jouer 1000 parties"
+    },
+    {
+      "id": "parties2500",
+      "nom": "Une vie de combats",
+      "texte": "Jouer 2500 parties"
+    },
+    {
+      "id": "victoires500",
+      "nom": "Cinq cents couronnes",
+      "texte": "Gagner 500 parties"
+    },
+    {
+      "id": "victoires1000",
+      "nom": "Millénaire",
+      "texte": "Gagner 1000 parties"
+    },
+    {
+      "id": "ko1000",
+      "nom": "Mille envols",
+      "texte": "Éjecter 1000 adversaires"
+    },
+    {
+      "id": "ko2500",
+      "nom": "Catapulte",
+      "texte": "Éjecter 2500 adversaires"
+    },
+    {
+      "id": "ko5000",
+      "nom": "Orbite basse",
+      "texte": "Éjecter 5000 adversaires"
+    },
+    {
+      "id": "degats50k",
+      "nom": "Démolisseur",
+      "texte": "Infliger 50 000 % de dégâts en tout"
+    },
+    {
+      "id": "degats100k",
+      "nom": "Cataclysme",
+      "texte": "Infliger 100 000 % de dégâts en tout"
+    },
+    {
+      "id": "combo20",
+      "nom": "Chorégraphe",
+      "texte": "Réussir un combo de 20 coups"
+    },
+    {
+      "id": "combo25",
+      "nom": "Partition parfaite",
+      "texte": "Réussir un combo de 25 coups"
+    },
+    {
+      "id": "combo30",
+      "nom": "Sans retomber",
+      "texte": "Réussir un combo de 30 coups"
+    },
+    {
+      "id": "serie20",
+      "nom": "Vingt à la suite",
+      "texte": "Gagner 20 parties d’affilée"
+    },
+    {
+      "id": "serie30",
+      "nom": "Invaincu",
+      "texte": "Gagner 30 parties d’affilée"
+    },
+    {
+      "id": "cpu9x10",
+      "nom": "Panthéon",
+      "texte": "Battre l'ordinateur de niveau 9 avec 10 combattants différents"
+    },
+    {
+      "id": "cpu9x22",
+      "nom": "Maître de tous les styles",
+      "texte": "Battre l'ordinateur de niveau 9 avec tous les combattants"
+    },
+    {
+      "id": "cpu9x100",
+      "nom": "Tueur de machines",
+      "texte": "Battre 100 fois l'ordinateur de niveau 9"
+    },
+    {
+      "id": "cpu9pf10",
+      "nom": "Dix fois intouchable",
+      "texte": "Battre 10 fois l'ordinateur de niveau 9 sans perdre une vie"
+    },
+    {
+      "id": "cpu9intact",
+      "nom": "Fantôme",
+      "texte": "Battre l'ordinateur de niveau 9 sans prendre un seul dégât"
+    },
+    {
+      "id": "cpu9eclair",
+      "nom": "Exécution",
+      "texte": "Battre l'ordinateur de niveau 9 en moins d'une minute"
+    },
+    {
+      "id": "cpu9serie10",
+      "nom": "Implacable",
+      "texte": "Battre l'ordinateur de niveau 9 dix fois d'affilée"
+    },
+    {
+      "id": "enligne50",
+      "nom": "Star du réseau",
+      "texte": "Gagner 50 parties en ligne"
+    },
+    {
+      "id": "enligne100",
+      "nom": "Légende en ligne",
+      "texte": "Gagner 100 parties en ligne"
+    },
+    {
+      "id": "enligne_p100",
+      "nom": "Habitué des salons",
+      "texte": "Jouer 100 parties en ligne"
+    },
+    {
+      "id": "salon10",
+      "nom": "Nuit blanche",
+      "texte": "Jouer 10 parties de suite dans le même salon"
+    },
+    {
+      "id": "meteore100",
+      "nom": "Pluie de météores",
+      "texte": "Frapper 100 fois un adversaire en l'air vers le bas d'un grand coup"
+    },
+    {
+      "id": "tech250",
+      "nom": "Chat retombe sur ses pattes",
+      "texte": "Amortir 250 chutes"
+    },
+    {
+      "id": "parade250",
+      "nom": "Mur infranchissable",
+      "texte": "Réussir 250 parades"
+    },
+    {
+      "id": "rebords2500",
+      "nom": "Funambule",
+      "texte": "Attraper 2500 rebords"
+    },
+    {
+      "id": "smash1000",
+      "nom": "Marteau-pilon",
+      "texte": "Toucher avec 1000 smashs"
+    },
+    {
+      "id": "spec5000",
+      "nom": "Arsenal",
+      "texte": "Toucher avec 5000 coups spéciaux"
+    },
+    {
+      "id": "mannequin5000",
+      "nom": "Le mannequin demande grâce",
+      "texte": "Frapper 5000 fois le mannequin"
+    },
+    {
+      "id": "intact10",
+      "nom": "Insaisissable",
+      "texte": "Gagner 10 parties sans prendre un seul dégât"
+    },
+    {
+      "id": "degats400",
+      "nom": "Rouleau compresseur",
+      "texte": "Infliger 400 % de dégâts en une partie"
+    },
+    {
+      "id": "marathon10",
+      "nom": "Dix heures de fracas",
+      "texte": "Jouer dix heures en tout"
+    },
+    {
+      "id": "marathon50",
+      "nom": "Une vie à Fracas",
+      "texte": "Jouer cinquante heures en tout"
+    },
+    {
+      "id": "garde100",
+      "nom": "Défilé de mode",
+      "texte": "Jouer avec 100 couleurs différentes"
+    },
+    {
+      "id": "couturier",
+      "nom": "Grand couturier",
+      "texte": "Gagner avec 20 tenues spéciales différentes"
+    },
+    {
+      "id": "tous5",
+      "nom": "Touche-à-tout",
+      "texte": "Gagner 5 parties avec chaque combattant"
+    },
+    {
+      "id": "tous10",
+      "nom": "Maître d’armes",
+      "texte": "Gagner 10 parties avec chaque combattant"
+    },
+    {
+      "id": "modes10",
+      "nom": "Polyvalent",
+      "texte": "Gagner 10 parties dans chaque mode"
+    },
+    {
+      "id": "revanche10",
+      "nom": "Rancunier",
+      "texte": "Gagner 10 revanches juste après avoir perdu"
+    },
+    {
+      "id": "remontada10",
+      "nom": "Roi du retour",
+      "texte": "Gagner 10 parties en étant revenu de loin"
+    },
+    {
+      "id": "survivant10",
+      "nom": "Increvable",
+      "texte": "Gagner 10 parties avec une seule vie et plus de 150 %"
+    },
+    {
+      "id": "miroir10",
+      "nom": "Galerie des glaces",
+      "texte": "Gagner 10 duels entre deux mêmes combattants"
+    },
+    {
+      "id": "david10",
+      "nom": "Fronde légendaire",
+      "texte": "Gagner 10 fois avec un poids léger contre un poids lourd"
+    },
+    {
+      "id": "local100",
+      "nom": "Canapé usé",
+      "texte": "Jouer 100 parties à deux sur le même PC"
+    }
+  ],
+  "records": [
+    {
+      "id": "victoires",
+      "nom": "Victoires contre l'ordinateur",
+      "sens": "haut",
+      "format": "nombre"
+    },
+    {
+      "id": "niveau",
+      "nom": "Plus haut niveau de l'ordinateur battu",
+      "sens": "haut",
+      "format": "nombre"
+    },
+    {
+      "id": "combo",
+      "nom": "Meilleur combo",
+      "sens": "haut",
+      "format": "nombre"
+    }
+  ]
+}
