@@ -7,7 +7,7 @@
   "icon": "icon.png",
   "entry": "index.js",
   "view": "fracas",
-  "neobase": ">=4.2.0",
+  "neobase": ">=4.4.0",
   "type": "app",
   "category": "Jeux",
   "compatibility": [
