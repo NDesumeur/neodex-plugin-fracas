@@ -1,7 +1,7 @@
 // Les 10 combattants : leurs mensurations, leur façon de bouger (poids, vitesse, sauts, gravité) et leurs quatre coups spéciaux.
 // Poids : plus il est haut, moins on part loin. Gravité et chute : un perso « flottant » tombe lentement.
 // les grands envols (haut + B) montent 10 % plus vite, donc environ 20 % plus haut : on revient de plus bas (retour de Nolan, 26/11)
-// l'uppercut façon Ryu : armé bas (0), poing devant à hauteur de menton (a), poing vers le haut au décollage (b), puis tout droit en l'air
+// l'uppercut à la manière du modèle : armé bas (0), poing devant à hauteur de menton (a), poing vers le haut au décollage (b), puis tout droit en l'air
 const shoP = (f, a, b) => { const up = P({ y: -10, t: -8, a2: 172, e2: 0, a1: -40, e1: 60, w: 0, l1: -10, k1: 50, l2: 30, k2: 100 });
   return [[0, P({ y: 24, t: 20, x: 4, a2: -30, e2: 100, a1: 40, e1: 80, w: 0, l1: -30, k1: 80, l2: 40, k2: 80 })], [a, P({ y: 14, t: 24, x: 10, a2: 78, e2: 28, a1: -20, e1: 60, w: 0, l1: -40, k1: 50, l2: 50, k2: 60 }), 'o'],
     [b, P({ y: 0, t: 6, x: 6, a2: 128, e2: 10, a1: -30, e1: 50, w: 0, l1: -30, k1: 60, l2: 30, k2: 90 }), 'o'], [b + 3, up], [b + 18, up], [f, P()]]; };
@@ -33,8 +33,8 @@ function mk(c) {
   if (X.mv) Object.assign(base, X.mv(C, base, (c.kit && c.kit.dm) || 1));
   if (SIG[c.id]) Object.assign(base, SIG[c.id](C, base, (c.kit && c.kit.dm) || 1));  // ses coups signatures (45-signes.js)
   if (X.pum) C.pum = X.pum;
-  // les coups normaux sur les images de leur type (Smash Ultimate) ; un coup sans image de référence garde le rythme du perso
-  // (exact : un coup recopié image par image sur son modèle de Smash Ultimate garde ses images telles quelles)
+  // les coups normaux sur les images de leur type ; un coup sans image de référence garde le rythme du perso
+  // (exact : un coup recopié image par image sur son modèle garde ses images telles quelles)
   for (const k of NORMALS) if (base[k] && !base[k].exact) base[k] = X.arch && FRAMES[X.arch][k] && !base[k].own ? reframe(base[k], FRAMES[X.arch][k]) : retime(base[k], X.tempo || 1);
   if (base.ftilt && base.ftilt.hits) { base.ftiltU = angleTilt(base.ftilt, 1); base.ftiltD = angleTilt(base.ftilt, -1); }
   else if (base.ftilt) base.ftiltU = base.ftiltD = base.ftilt;  // un coup sans os qui frappe (les lianes de Bastion) : pas de version inclinée
@@ -48,7 +48,7 @@ function mk(c) {
       if (!i || i === L.length - 1) return [f, q, e];
       const o = Object.assign({}, q, { l1: q.l1 - d * 0.8, k1: q.k1 + d * 0.3, l2: q.l2 + d, k2: q.k2 + d * 0.5, t: q.t + d * 0.7, a2: q.a2 - d * 0.5, a1: q.a1 - d * 0.3, x: q.x + d * 0.3 });
       o.y += low(q) - low(o); return [f, o, e]; }) }); });
-  // tous les spéciaux se retournent (B-reverse de Smash), le side B aussi pour revenir vers le rebord
+  // tous les spéciaux se retournent, le side B aussi pour revenir vers le rebord
   for (const k of ['nspec', 'sspec', 'uspec', 'dspec']) if (C.moves[k]) C.moves[k] = Object.assign({}, C.moves[k], { brev: 1 });
   // l'élan : un coup qui passait tout droit du repos à la frappe recule d'abord un peu dans l'autre sens (anticipation), sans changer ses images
   for (const k in C.moves) { const M = C.moves[k], hs = (M.hits || []).filter(h => h.t !== 'g');
@@ -62,7 +62,7 @@ function mk(c) {
   // les coups vers le haut balaient d'abord devant : la zone suit le bras (ou l'arme) dès qu'il passe devant le perso en montant,
   // sinon un adversaire debout collé (surtout un petit) n'est jamais touché
   for (const k of ['utilt', 'usmash']) { const M = C.moves[k], hs = M && (M.hits || []).filter(h => h.t !== 'g');
-    if (!M || !M.pose || !hs.length || C.body || M.exact) continue;  // exact : un coup recopié image par image (Kael, Marth)  // un autre corps : ses coups vers le haut sont faits pour
+    if (!M || !M.pose || !hs.length || C.body || M.exact) continue;  // exact : un coup recopié image par image // un autre corps : ses coups vers le haut sont faits pour
     const s0 = Math.min(...hs.map(h => h.s)), dir = f => { const q = poseAt(M.pose, f); return q.a2 + (q.t || 0) * 0.6; };
     let f = s0; while (f - 1 >= 2 && f > s0 - 8 && dir(f - 1) >= 40 && dir(f - 1) <= dir(f) + 1) f--;
     // le bras saute d'en bas à au-dessus de l'horizontale en une image : on ajoute l'image où il passe devant (vers 65°),
@@ -87,15 +87,15 @@ function mk(c) {
 }
 
 // 1. Kael, chevalier de l'aube : épée longue, équilibré
-mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r: 27, w: 90, wpn: 96, grav: 0.95, fall: 16, ffall: 25.5, jv: 25.4, shv: 17.6, djv: 25.4,  // sauts de Marth : complet et double 2 fois sa taille, petit saut 1 fois
-  // les chiffres de Marth (1 unité de Smash = 10,1 px, Battlefield = 160 unités) : poids 90, marche 1,575, course 1,964, premier pas 2,1,
+mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r: 27, w: 90, wpn: 96, grav: 0.95, fall: 16, ffall: 25.5, jv: 25.4, shv: 17.6, djv: 25.4,  // sauts du modèle : complet et double 2 fois sa taille, petit saut 1 fois
+  // les chiffres du modèle (1 unité de référence = 10,1 px, l'arène de référence = 160 unités) : poids 90, marche 1,575, course 1,964, premier pas 2,1,
   // air 1,071, chute 1,58 / 2,528
   walk: 15.9, run: 19.8, dash: 21.2, air: 10.8, aacc: 0.6,
-  kit: { el: 'l' }, bones: { thigh: 0.27, shin: 0.265, torso: 0.255, head: 0.1, sw: 0.105 },  // le corps de Marth : tout en jambes, taille haute et fine
+  kit: { el: 'l' }, bones: { thigh: 0.27, shin: 0.265, torso: 0.255, head: 0.1, sw: 0.105 },  // le corps du modèle : tout en jambes, taille haute et fine
   spec: (() => { const R = 172 * 0.1, K = KAEL_K, GD = P(STYLE.kael.idle(0)), lg = { l2: 40, k2: 26, l1: -30, k1: 0 }, A = (...a) => Object.assign({}, ...a);
     // la danse de l'épée en l'air : elle freine la chute
     const dance = (S, F, f) => { F.vx *= 0.86; if (F.gnd < 0 && f < 14) F.vy = Math.min(F.vy, 1.5); };
-    // chaque coup : l'élan (s - 2), la lame qui balaie pendant les 2 images de frappe, la pose tenue, puis la garde ; poses relevées sur les gifs de Marth
+    // chaque coup : l'élan (s - 2), la lame qui balaie pendant les 2 images de frappe, la pose tenue, puis la garde ; poses relevées sur les gifs du modèle
     const step = (f, nx, nw, from, [wd, h0, h1, hd], s, d, a, b, g, o) => Object.assign({ f, air: 1, ll: 10, keepv: 1, on: dance,
       pose: [[0, from], [s - 2, wd], [s, h0, 'lin'], [s + 1, h1, 'o'], [s + 6, hd], [f - 12, hd], [f, GD]],
       hits: [hit(s, s + 1, ['tip', 'mid'], R * 1.15, d, a, b, g, { t: 'l' })] }, nx ? { nxB: nx, nw } : {}, o || {});
@@ -110,15 +110,15 @@ mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r
       d4u = [K(30, A({ t: 24, A: 40, E: 20, a1: -40, e1: 40 }, CR)), K(132, A({ t: 4, A: 130, E: 4, a1: -50, e1: 30 }, HI, { y: -10 })), K(178, A({ t: -12, A: 176, E: 2, a1: -40, e1: 40 }, HI, { y: -14 })), K(176, A({ t: -12, A: 174, E: 4, a1: -40, e1: 44 }, HI, { y: -14 }))],
       dx = K(88, A({ t: 38, A: 86, E: 0, a1: -100, e1: 10 }, L4, { y: 30 })), dr = K(80, A({ t: 30, A: 30, E: 70, a1: -80, e1: 20 }, L4, { y: 30 }));  // bas : l'estoc tendu, le bras ramené
     return {
-    // BRISE-GARDE (Shield Breaker) : garde B pour charger (jusqu'à 1 s), puis un estoc droit devant 8 images après ; 8 % sans charge,
+    // BRISE-GARDE : garde B pour charger (jusqu'à 1 s), puis un estoc droit devant 8 images après ; 8 % sans charge,
     // 24 % chargé à fond (chgK : la charge triple les dégâts) ; il fend les boucliers
-    // (Marth : en fente, la lame ramenée à l'horizontale le long de la hanche, la main libre tendue devant ; puis tout le corps s'allonge)
-    nspec: { f: 49, chg: 10, chgB: 1, chgK: 2, air: 1, ll: 14, land: () => {},  // comme le Brise-bouclier de Marth : lancé en l'air, il continue une fois au sol
+    // (le modèle : en fente, la lame ramenée à l'horizontale le long de la hanche, la main libre tendue devant ; puis tout le corps s'allonge)
+    nspec: { f: 49, chg: 10, chgB: 1, chgK: 2, air: 1, ll: 14, land: () => {},  // comme le Brise-bouclier du modèle : lancé en l'air, il continue une fois au sol
       pose: [[0, GD], [10, K(-90, { t: 16, x: -8, y: 28, A: -40, E: 40, a1: 96, e1: 16, l1: -50, k1: 8, l2: 52, k2: 74 })],
         [18, K(91, { t: 46, x: 26, y: 24, A: 90, E: 0, a1: -100, e1: 6, l2: 62, k2: 76, l1: -66, k1: 0 }), 'o'], [26, K(91, { t: 46, x: 26, y: 24, A: 90, E: 0, a1: -100, e1: 6, l2: 62, k2: 76, l1: -66, k1: 0 })], [49, GD]],
       on: (S, F, f) => { if (f >= 17 && f <= 20) F.vx = F.face * 6; },
       hits: [hit(18, 21, ['tip'], 22, 9, 361, 50, 70, { t: 'l', sd: 34 }), hit(18, 21, ['mid', 'w2'], 20, 8, 361, 44, 62, { t: 'l', sd: 22 })] },
-    // DANSE DE L'ÉPÉE (Dancing Blade) : quatre coups, B encore à chaque fois (sorties 9 / 5 / 4 / 7) ; le stick vers le haut ou le bas
+    // DANSE DE L'ÉPÉE : quatre coups, B encore à chaque fois (sorties 9 / 5 / 4 / 7) ; le stick vers le haut ou le bas
     // change les trois derniers ; le quatrième éjecte (bas : une rafale d'estocs puis un dernier)
     sspec: step(40, 'sspec2', 12, GD, d1, 9, 3, 70, 30, 10, { on: (S, F, f) => { if (f === 4) F.vx = F.face * 7; dance(S, F, f); } }),
     sspec2: step(36, 'sspec3', 8, d1[3], d2, 5, 3, 60, 30, 10), sspec2u: step(36, 'sspec3', 8, d1[3], d2u, 5, 3, 88, 45, 20),
@@ -127,14 +127,14 @@ mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r
     sspec4d: Object.assign(step(56, '', 0, d3d[3], [dr, dx, dx, dx], 7, 2, 100, 6, 0), { pose: [[0, d3d[3]], [5, dr], [7, dx, 'o'], [9, dr], [11, dx, 'o'], [13, dr], [15, dx, 'o'], [17, dr], [19, dx, 'o'], [20, dr],
         [22, K(96, A({ t: 40, A: 94, E: 0, a1: -110, e1: 10 }, L4, { y: 32, x: 28 })), 'o'], [34, K(98, A({ t: 40, A: 96, E: 0, a1: -110, e1: 10 }, L4, { y: 32, x: 28 }))], [56, GD]],
       hits: [7, 11, 15, 19].map((f, n) => hit(f, f, ['tip', 'mid'], R * 1.1, 2, 100, 6, 0, { t: 'l', id: 10 + n, w: 0, hl: 0.5, ln: 1 })).concat([hit(22, 23, ['tip', 'mid'], R * 1.2, 5, 361, 48, 88, { t: 'l', id: 20 })]) }),
-    // COUP DU DAUPHIN (Dolphin Slash) : il jaillit tout droit en tranchant (sortie 5, invincible jusque-là) ; le plus fort au départ
-    // (Marth : ramassé très bas, la lame en arrière ; elle passe sous lui et frappe devant au ras du sol, puis il monte tout droit, corps tendu, lame au-dessus de la tête)
+    // COUP DU DAUPHIN : il jaillit tout droit en tranchant (sortie 5, invincible jusque-là) ; le plus fort au départ
+    // (le modèle : ramassé très bas, la lame en arrière ; elle passe sous lui et frappe devant au ras du sol, puis il monte tout droit, corps tendu, lame au-dessus de la tête)
     uspec: { f: 40, air: 1, help: 1, lg: 14, hll: 24, st: (S, F) => { F.inv = Math.max(F.inv, 5); }, pose: [[0, GD],
       [2, K(-140, { t: 44, y: 40, A: -70, E: 20, a1: 40, e1: 40, l1: -6, k1: 110, l2: 62, k2: 122 })], [4, K(-60, { t: 54, y: 48, A: -30, E: 10, a1: 30, e1: 60, l1: -10, k1: 124, l2: 72, k2: 134 })],
       [5, K(60, { t: 40, y: 30, A: 50, E: 4, a1: -40, e1: 40, l1: -10, k1: 86, l2: 50, k2: 96 }), 'lin'], [6, K(130, { t: 18, y: 2, A: 124, E: 2, a1: -60, e1: 30, l1: -10, k1: 20, l2: 10, k2: 30 }), 'o'],
       [8, K(180, { t: -4, y: -10, A: 178, E: 0, a1: -30, e1: 50, l1: -4, k1: 6, l2: 6, k2: 10 })], [11, K(182, { t: -6, y: -10, A: 178, E: 2, a1: -30, e1: 50, l1: -6, k1: 10, l2: 8, k2: 14 })],
       [16, K(150, { t: 4, A: 140, E: 20, a1: -40, e1: 60, l1: -20, k1: 50, l2: 20, k2: 60 })], [28, K(170, { t: 6, A: 150, E: 20, a1: -30, e1: 50, l1: -30, k1: 90, l2: 40, k2: 100 })], [40, GD]],
-    on: (S, F, f, Kb) => { if (f === 5) rise(F, 27.6, Kb.sx * 3); },  // comme Marth : un peu plus haut que la plateforme du haut (environ 470 px)
+    on: (S, F, f, Kb) => { if (f === 5) rise(F, 27.6, Kb.sx * 3); },  // comme le modèle : un peu plus haut que la plateforme du haut (environ 470 px)
       hits: [hit(5, 6, ['tip', 'mid', 'w2'], 22, 11, 80, 70, 70, { id: 1, t: 'l' }), hit(7, 11, ['tip', 'mid'], 22, 7, 80, 50, 80, { id: 1, t: 'l' })] },
     // CONTRE : la garde tient des images 6 à 27 ; touché, il riposte 4 images plus tard avec 1,2 fois les dégâts reçus (8 % au moins)
     dspec: { f: 63, air: 1, ll: 10, ctr: [6, 27], pose: (g => [[0, GD], [5, g, 'o'], [28, g], [63, GD]])(K(176, { t: -6, y: 14, A: 60, E: 96, a1: -50, e1: 40, l1: -30, k1: 30, l2: 32, k2: 42 })),  // la lame dressée devant lui
@@ -144,7 +144,7 @@ mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r
   }; })() });
 
 // 2. Lyse, ninja du vent : deux dagues, très rapide et légère
-// le corps de Sheik : fine, longues jambes, petite tête, épaules étroites
+// le corps du modèle : fine, longues jambes, petite tête, épaules étroites
 const LYSE_BONES = { thigh: 0.265, shin: 0.26, torso: 0.26, head: 0.095, sw: 0.095 };
 mk({ id: 'lyse', bal: 1.25, alc: 1, nom: 'Lyse', titre: 'Ninja du vent', h: 156, r: 23, bones: LYSE_BONES, w: 80, wpn: 42, walk: 8.6, run: 16, dash: 16.5, air: 9.6, aacc: 0.7, grav: 0.86, fall: 14.5, ffall: 22, jv: 20, shv: 13, djv: 19, trac: 1.15, roll: 10.5,
   kit: { dm: 0.88, el: 'v', mix: ['ftilt', 'nair', 'bair', 'uair', 'dtilt'] },
@@ -152,8 +152,8 @@ mk({ id: 'lyse', bal: 1.25, alc: 1, nom: 'Lyse', titre: 'Ninja du vent', h: 156,
   spec: (() => { const RG = rigOf({ h: 156, wpn: 42, bones: LYSE_BONES }), pl = o => plantSupport(RG, P(o)), A = (...a) => Object.assign({}, ...a), GD = pl(STYLE.lyse.idle(0)),
     ST = { y: 26, l1: -34, k1: 12, l2: 34, k2: 16 }, LG = { y: 36, l1: -52, k1: 4, l2: 58, k2: 66 }, LW = { y: 40, l1: 30, k1: 110, l2: 50, k2: 70 };
     return {
-    // les kunaïs (Sheik : l'aiguille armée derrière la tête, lancée d'un coup de bras à l'horizontale)
-    // moins fort qu'avant (retour de Nolan : on pouvait les lancer en boucle) : plus long à finir (comme les aiguilles de Sheik), moins de dégâts
+    // les kunaïs (le modèle : l'aiguille armée derrière la tête, lancée d'un coup de bras à l'horizontale)
+    // moins fort qu'avant (retour de Nolan : on pouvait les lancer en boucle) : plus long à finir, moins de dégâts
     nspec: { f: 40, air: 1, ll: 6, pose: [[0, GD], [5, pl(A({ t: 6, a2: 200, e2: 60, w: 20, a1: 40, e1: 60 }, ST))], [9, pl(A({ t: 32, x: 8, a2: 70, e2: 0, w: 0, a1: -60, e1: 40 }, LG)), 'o'],
       [16, pl(A({ t: 32, x: 8, a2: 66, e2: 4, w: 0, a1: -60, e1: 40 }, LG))], [40, GD]], on: (S, F, f) => { if (f === 9) for (const vy of [-2.2, 0, 2.2]) spawnProj(S, F, { k: 'kunai', dx: 50, dy: -90, vx: 19, vy, life: 30, r: 11, d: 1.8, a: 361, b: 14, kg: 30 }); } },
     sspec: { f: 40, air: 1, ll: 12, keepv: 1, pose: [[0, GD], [6, pl(A({ t: 40, a2: 160, e2: 40, w: -10, a1: -40, e1: 60 }, LW))], [8, pl(A({ t: 46, x: 20, a2: 66, e2: 0, w: 0, a1: -90, e1: 10 }, LG)), 'o'],
@@ -165,7 +165,7 @@ mk({ id: 'lyse', bal: 1.25, alc: 1, nom: 'Lyse', titre: 'Ninja du vent', h: 156,
       on: (S, F, f, K) => { if (f < 10) { F.vy = Math.min(F.vy, 1.5); F.vx *= 0.9; }
         if (f === 10) { F.m.hide = 1; F.inv = Math.max(F.inv, 14); F.m.nograv = 1; F.vx = F.vy = 0; evt(S, { t: 'boom', x: F.x, y: F.y - 70, r: 58 }); }
         if (f > 10 && f < 22) { F.vx = 0; F.vy = 0; }
-        // comme la Disparition de Sheik : invisible, elle file 10 images dans la direction du stick (550 px, plus haut que le up B
+        // comme la Disparition du modèle : invisible, elle file 10 images dans la direction du stick (550 px, plus haut que le up B
         // de Kael, retour de Nolan) ; elle glisse contre les murs et sous le bord, et attrape le rebord en route
         if (f === 22) { const [dx, dy] = stickDir(K, [0, -1]); toAir(F); F.m.tx = dx * 55; F.m.ty = Math.min(dy, 0.25) * 55; F.inv = Math.max(F.inv, 10); evt(S, { t: 'tele', x: F.x, y: F.y - 70, p: F.port }); }
         if (f >= 22 && f < 32) { F.vx = F.m.tx; F.vy = F.m.ty; F.m.nograv = 1; }
@@ -191,7 +191,7 @@ mk({ id: 'gorrok', bal: 1.02, nom: 'Gorrok', titre: 'Golem des cimes', h: 212, r
       hits: [hit(26, 29, ['w2', 'e2'], 34, 19, 361, 42, 92)] },
     // le rocher (retour de Nolan) : il ne rebondit qu'une fois, et seulement s'il retombe à moins de 350 px de Gorrok (sur une plateforme proche) ; lancé au sol, il retombe vers 460 px et se brise ; 5 images de plus à la fin
     sspec: { f: 55, air: 1, ll: 16, pose: castP(55, 18, { wind: { a2: 200, e2: 10, a1: 180, e1: 10 }, hit: { a2: 110, a1: 100 } }), on: (S, F, f) => { if (f === 18) spawnProj(S, F, { k: 'boulder', dx: 50, dy: -170, vx: 10, vy: -8, g: 0.55, life: 100, r: 32, d: 13, a: 50, b: 55, kg: 75, bounce: 0.45, bnear: 350, bmax: 1 }); } },
-    uspec: { f: 52, air: 1, help: 1, lg: 18, hll: 28, pose: riseP(52, 10, { hit: { a1: 178, e1: 0 } }), on: (S, F, f, K) => { if (f === 10) { rise(F, 25, K.sx * 3);  // comme le Plongeon des ténèbres de Ganondorf : jusqu'à la plateforme du haut (environ 430 px)
+    uspec: { f: 52, air: 1, help: 1, lg: 18, hll: 28, pose: riseP(52, 10, { hit: { a1: 178, e1: 0 } }), on: (S, F, f, K) => { if (f === 10) { rise(F, 25, K.sx * 3);  // comme le Plongeon des ténèbres du modèle : jusqu'à la plateforme du haut (environ 430 px)
  evt(S, { t: 'pillar', x: F.x, y: F.y, p: F.port }); } },
       hits: [hit(8, 16, ['f1', 'f2', 'c'], 38, 10, 80, 60, 70, { id: 1 }), hit(17, 26, ['w2', 'w1'], 30, 6, 70, 40, 80, { id: 2 })] },
     dspec: { f: 54, air: 1, ll: 22, pose: [[0, P()], [14, P({ y: -10, t: -10, a1: 175, e1: 0, a2: 175, e2: 0, l2: 60, k2: 90 })], [20, P({ y: 40, t: 40, a1: 60, e1: 10, a2: 70, e2: 10, l1: -40, k1: 90, l2: 50, k2: 100 }), 'o'], [34, P({ y: 40, t: 40, a1: 60, a2: 70, l1: -40, k1: 90, l2: 50, k2: 100 })], [54, P()]],
@@ -210,7 +210,7 @@ mk({ id: 'astra', bal: 1.15, nom: 'Astra', titre: 'Mage des étoiles', h: 168, r
     // ÉCLAT STELLAIRE : un coup sec du bâton, un éclat d'étoile file tout droit, très vite ; en l'air, elle s'arrête un instant
     sspec: { f: 42, air: 1, ll: 12, pose: castP(42, 13, { wind: { t: -10, a2: 150, e2: 10, w: 0, a1: 60, e1: 40 }, hit: { t: 18, a2: 92, e2: 0, w: 0, a1: 40, e1: 40, l1: -20, k1: 10, l2: 30, k2: 20 } }),
       on: (S, F, f) => { if (f < 18 && F.gnd < 0) F.vy = Math.min(F.vy, 1); if (f === 13) spawnProj(S, F, { k: 'shard', dx: 80, dy: -104, vx: 17, life: 34, r: 15, d: 7, a: 40, b: 36, kg: 50, t: 'a' }); } },
-    // TÉLÉPORTATION (Palutena) : elle lève le bâton, disparaît (16), file 16 images dans la direction du stick (720 px, bien plus haut
+    // TÉLÉPORTATION : elle lève le bâton, disparaît (16), file 16 images dans la direction du stick (720 px, bien plus haut
     // que la Volute de Lyse) et réapparaît (32) ; intouchable pendant le trajet ; elle glisse contre les murs et attrape le rebord en route
     uspec: { f: 66, air: 1, help: 1, lg: 22, hll: 22, pose: [[0, GD], [12, P({ y: 6, t: -6, a1: 160, e1: 10, a2: 166, e2: 6, w: 8, l1: -16, k1: 20, l2: 18, k2: 24 }), 'o'], [16, P({ y: -6, t: -6, a1: 170, e1: 4, a2: 172, e2: 4, w: 4, l1: -10, k1: 30, l2: 14, k2: 40 })],
         [32, P({ t: 4, a1: 70, e1: 50, a2: 40, e2: 50, w: 90, l1: -20, k1: 60, l2: 30, k2: 70 })], [48, P({ t: 4, a1: 62, e1: 60, a2: 32, e2: 52, w: 96, l1: -14, k1: 40, l2: 20, k2: 50 })], [66, GD]],
@@ -229,7 +229,7 @@ mk({ id: 'astra', bal: 1.15, nom: 'Astra', titre: 'Mage des étoiles', h: 168, r
 mk({ id: 'volt', bal: 0.97, alc: 1, nom: 'Volt', titre: 'Automate éclair', h: 180, r: 31, w: 114, walk: 6.2, run: 10.6, dash: 11.4, air: 7.4, grav: 0.82, fall: 13.6, ffall: 21, jv: 18.5, djv: 17.5, kit: { dm: 1.04, el: 'e' }, bones: { head: 0.1, ua: 0.17, fa: 0.17 },
   // les spéciaux partent de sa garde et y reviennent, pieds posés
   spec: (() => { const RG = rigOf({ h: 180, bones: { head: 0.1, ua: 0.17, fa: 0.17 } }), GD = plantSupport(RG, P(STYLE.volt.idle(0))), sp = {
-    // CANON À PLASMA (le tir chargé de Samus) : B pour se mettre en charge (13 images), la charge monte toute seule jusqu'au plein
+    // CANON À PLASMA : B pour se mettre en charge (13 images), la charge monte toute seule jusqu'au plein
     // (125 images) ; B encore : le tir part 3 images après ; bouclier (ou esquive en l'air) : il range la charge et la garde.
     // Pleine, la charge se range d'elle-même et Volt brille. En l'air aussi ; se poser n'arrête pas la charge.
     // Avec une charge gardée, B tire tout de suite (16 images à pleine charge) ; de 5 % sans charge à 28 % chargé à fond.
@@ -239,7 +239,7 @@ mk({ id: 'volt', bal: 0.97, alc: 1, nom: 'Volt', titre: 'Automate éclair', h: 1
           spawnProj(S, F, { k: 'plasma', dx: 75, dy: -112, vx: 14 + c * 4, life: 72, r: 12 + c * 30, d: 5 + c * 23, a: 361, b: 28 + c * 62, kg: 72, t: 'e', ch: c * 60 }); }
         if (f === 20 && F.m.big && !F.m.lag) { F.m.lag = 1; F.af -= 16; } } },  // à pleine charge, il met plus longtemps à se remettre du tir
     sspec: { f: 40, air: 1, ll: 12, pose: castP(40, 12, { hit: { a2: 100 } }), on: (S, F, f) => { if (f === 12) spawnProj(S, F, { k: 'disc', dx: 60, dy: -100, vx: 16, ax: -0.75, life: 64, r: 19, d: 6, a: 50, b: 40, kg: 40, pierce: 1, rehit: 26, t: 'e' }); } },
-    // RÉACTEURS (le Robo Burner de R.O.B., retour de Nolan) : tant que B reste appuyé, il monte et se dirige au stick ; le gaz dure
+    // RÉACTEURS (retour de Nolan) : tant que B reste appuyé, il monte et se dirige au stick ; le gaz dure
     // 143 images de vol (F.fuel compte ce qui est brûlé) et se recharge au sol. Dès l'image 25 il peut lâcher B et attaquer ;
     // il n'est pas sans défense après. Sans gaz, les réacteurs toussent et il retombe.
     uspec: { f: 170, air: 1, ia: 25, lg: 8, lgUp: 1, hll: 22, st: (S, F) => { if (F.gnd >= 0) F.inv = Math.max(F.inv, 4); },
@@ -249,7 +249,7 @@ mk({ id: 'volt', bal: 0.97, alc: 1, nom: 'Volt', titre: 'Automate éclair', h: 1
         if (go) { if (f === 6) { toAir(F); F.ff = 0; } F.fuel++; F.vy = lerp(F.vy, -10.5, 0.25); F.vx = lerp(F.vx, K.sx * 7, 0.15); F.m.nograv = 1; if (f % 4 === 0) evt(S, { t: 'jet', x: F.x, y: F.y, p: F.port }); }
         else { F.m.nograv = 0; if (!F.m.cut) { F.m.cut = 1; F.af = Math.max(F.af, 158); } } },
       hits: multi(6, 24, 6, ['f1', 'f2'], 26, 2, 280, 20, 10, { t: 'e' }) },
-    // BOUCLIER D'ÉTINCELLES (le bouclier de feuilles de Mega Man, choix de Nolan) : 4 étincelles tournent autour de lui (9) et touchent
+    // BOUCLIER D'ÉTINCELLES (le bouclier de feuilles du modèle, choix de Nolan) : 4 étincelles tournent autour de lui (9) et touchent
     // toutes les 8 images ; il bouge et saute librement ; A ou B les lance droit devant. Elles s'éteignent au bout de 5 s, ou s'il se protège.
     dspec: { f: 35, air: 1, ll: 10, pose: [[0, P()], [5, P({ y: 20, t: 14, a1: 30, e1: 100, a2: 40, e2: 100 })], [9, P({ y: 6, t: -6, a1: -100, e1: 10, a2: 110, e2: 10 }), 'o'], [16, P({ y: 6, t: -6, a1: -98, e1: 14, a2: 108, e2: 14 })], [35, P()]],
       on: (S, F, f) => { if (f === 9 && !F.orbs) { F.orbs = 300; for (let i = 0; i < 4; i++) spawnProj(S, F, { k: 'spark', orb: i, rad: 66, life: 300, r: 15, d: 1.5, a: 60, b: 10, kg: 20, every: 8, pierce: 1, ghost: 1, t: 'e' }); evt(S, { t: 'zap', x: F.x, y: F.y - 90, r: 80 }); } } },
@@ -267,7 +267,7 @@ mk({ id: 'brasa', bal: 1.06, nom: 'Brasa', titre: 'Moine de braise', h: 164, r: 
     sspec: { f: 50, air: 1, ll: 16, keepv: 1, nodrift: 1, noff: 1, pose: [[0, P({ y: 10, l2: 60, k2: 100 })], [8, P({ t: -20, x: 10, l2: 96, k2: 0, l1: -20, k1: 90, a1: 110, a2: -30 }), 'o'], [26, P({ t: -20, x: 10, l2: 94, k2: 2, l1: -20, k1: 90, a1: 110, a2: -30 })], [50, P()]],
       on: (S, F, f) => { if (f < 8 && F.gnd < 0) { F.vy *= 0.5; F.vx *= 0.85; } else if (f >= 8 && f <= 26) { if (f === 8 && F.gnd >= 0) toAir(F); F.vx = F.face * 23; F.vy = -2; F.m.nograv = 1; } else if (f > 26) { F.m.nograv = 0; F.vx *= 0.88; } },
       hits: [hit(8, 26, ['f2', 'k2'], 24, 12, 40, 50, 90, { t: 'f' })] },
-    // l'uppercut de braise, comme celui de Ryu : au sol, il part du sol (un pas en avant, le poing qui monte, invincible), très fort
+    // l'uppercut de braise, comme celui du modèle : au sol, il part du sol (un pas en avant, le poing qui monte, invincible), très fort
     // tant qu'elle n'a pas décollé, puis elle s'envole en biais et retombe sans défense. En l'air : la version plus faible (uspecA).
     uspec: { f: 52, air: 1, help: 1, lg: 14, hll: 24, pose: shoP(52, 3, 6), st: (S, F) => { if (F.gnd < 0) F.mv = 'uspecA'; },
       on: (S, F, f, K) => { if (f <= 7) F.inv = Math.max(F.inv, 1); if (f < 6) F.vx = F.face * (f < 3 ? 2 : 6); if (f === 6) rise(F, 23, F.face * 3.5 + K.sx * 2); },
@@ -280,8 +280,8 @@ mk({ id: 'brasa', bal: 1.06, nom: 'Brasa', titre: 'Moine de braise', h: 164, r: 
       hits: [hit(8, 14, ['f2', 'k2'], 26, 13, 275, 42, 104, { t: 'f' }), hit(15, 34, ['f2', 'k2'], 22, 9, 280, 32, 80, { t: 'f' })] },
   } });
 
-// 7. Morgane, capitaine des abysses : une épée-ancre géante maniée comme la grande épée de Cloud, et sa jauge de tempête (la Limite)
-// les chiffres de Cloud (1 unité de Smash = 10,1 px) : poids 100, marche 1,155, course 2,167, premier pas 2,145, air 1,155, chute 1,68 / 2,688
+// 7. Morgane, capitaine des abysses : une épée-ancre géante maniée comme la grande épée du modèle, et sa jauge de tempête (la Limite)
+// les chiffres du modèle : poids 100, marche 1,155, course 2,167, premier pas 2,145, air 1,155, chute 1,68 / 2,688
 mk({ id: 'morgane', bal: 0.78,
   nom: 'Morgane', titre: 'Capitaine des abysses', h: 164, r: 28, whead: 'anchor', w: 100, wpn: 130, walk: 11.7, run: 21.9, dash: 21.7, air: 11.7, aacc: 0.7,
   grav: 1, fall: 17, ffall: 27, jv: 23, shv: 15, djv: 22, kit: { dm: 1.1, el: 'w', mix: ['jab', 'jab2', 'dtilt'] },
@@ -292,7 +292,7 @@ mk({ id: 'morgane', bal: 0.78,
       ST = { y: 16, l1: -28, k1: 22, l2: 32, k2: 36 }, LG = { y: 36, l1: -58, k1: 4, l2: 64, k2: 92 }, CR = { y: 32, l1: -26, k1: 76, l2: 36, k2: 84 },
       KN = { y: 56, l1: -40, k1: 132, l2: 62, k2: 110 }, TOE = { y: -6, l1: -12, k1: 8, l2: 14, k2: 6 }, TK = { l1: 22, k1: 116, l2: 56, k2: 104 },
       sl = (s, e, at, d, a, b, g, o) => hit(s, e, at || BL, R * 1.15, d, a, b, g, A({ t: W }, o)),
-      // en l'air, l'abordage freine la chute (comme le Cross Slash)
+      // en l'air, l'abordage freine la chute
       hang = (S, F, f) => { F.vx *= 0.88; if (F.gnd < 0 && f < 40) F.vy = Math.min(F.vy, 1.5); },
       // une entaille d'eau à l'angle a (en degrés, 0 = devant, 90 = vers le haut), à la distance dx devant elle, et une traînée d'écume pendant l'élan
       cutE = (S, F, a, dx, dy, big) => evt(S, { t: 'board', x: F.x + F.face * dx, y: F.y - dy, a, dir: F.face, big: big ? 1 : 0, p: F.port }),
@@ -301,11 +301,11 @@ mk({ id: 'morgane', bal: 0.78,
     // les poses communes : l'épée-ancre levée derrière la tête, puis abattue devant
     const UP = M2(214, A({ t: -12, x: -4, A: 190, E: 18 }, TOE)), DN = M2(40, A({ t: 30, x: 18, A: 46, E: 2 }, LG));
     return {
-      // VAGUE TRANCHANTE (le Blade Beam de Cloud) : l'épée-ancre s'abat devant elle et lance une vague d'eau qui file au ras du sol
+      // VAGUE TRANCHANTE : l'épée-ancre s'abat devant elle et lance une vague d'eau qui file au ras du sol
       // (sortie 18, 8 % qui retombent à 6 en volant) ; finie à 53
       nspec: { f: 53, air: 1, ll: 12, pose: [[0, GD], [12, UP], [17, M2(120, A({ t: 10, x: 10, A: 116, E: 4 }, ST)), 'lin'], [19, DN, 'o'], [32, DN], [53, GD]],
         on: (S, F, f) => { if (f === 18) wave(S, F); } },
-      // ABORDAGE (le Cross Slash de Cloud) : elle fonce et frappe en diagonale (10) ; B encore : elle remonte (2) ; B encore : un revers
+      // ABORDAGE : elle fonce et frappe en diagonale (10) ; B encore : elle remonte (2) ; B encore : un revers
       // à l'horizontale (2), un coup en remontant (11) et elle abat l'épée-ancre de tout son poids (25), qui éjecte. 4 + 3 + 3 + 3 + 6 %
       sspec: { f: 40, air: 1, ll: 14, keepv: 1, nxB: 'sspec2', nw: 10, on: (S, F, f) => { if (f === 6) F.vx = F.face * 11; if (f >= 5 && f <= 10 && f % 2) wake(S, F); if (f === 10) cutE(S, F, 30, 110, 110); hang(S, F, f); },
         pose: [[0, GD], [4, M2(250, A({ t: -18, x: -10, A: 222, E: 22 }, CR))], [8, M2(200, A({ t: 18, x: 16, A: 186, E: 12 }, LG))], [10, M2(110, A({ t: 24, x: 22, A: 106, E: 4 }, LG)), 'lin'], [11, M2(40, A({ t: 32, x: 24, A: 46, E: 2 }, LG)), 'o'], [24, DN], [40, GD]], hits: [sl(10, 11, 0, 4, 60, 40, 20)] },
@@ -317,12 +317,12 @@ mk({ id: 'morgane', bal: 0.78,
           [11, M2(100, A({ t: 10, x: 14, A: 96, E: 4 }, ST)), 'lin'], [12, M2(160, A({ t: 0, x: 14, A: 154, E: 6 }, TOE)), 'o'], [21, UP],
           [25, M2(110, A({ t: 20, x: 20, A: 106, E: 2 }, LG)), 'lin'], [26, M2(30, A({ t: 36, x: 26, A: 38, E: 0 }, LG)), 'o'], [40, M2(26, A({ t: 34, x: 24, A: 34, E: 2 }, LG))], [55, GD]],
         hits: [sl(2, 3, 0, 3, 60, 40, 20, { id: 1 }), sl(11, 12, 0, 3, 88, 40, 20, { id: 2 }), sl(25, 26, 0, 6, 361, 50, 84, { id: 3 })] },
-      // GRAND MÂT (le Climhazzard de Cloud) : accroupie, l'épée-ancre plantée devant ; elle bondit en tranchant vers le ciel (7, puis 10-15)
+      // GRAND MÂT : accroupie, l'épée-ancre plantée devant ; elle bondit en tranchant vers le ciel (7, puis 10-15)
       // et emporte l'adversaire avec elle ; dès 20, B encore : elle replonge (Grand mât, la chute). Sans B, elle retombe sans défense.
       uspec: { f: 44, air: 1, help: 1, lg: 12, hll: 24, nxB: 'uspec2', nw: 20,
         pose: [[0, GD], [4, M2(30, A({ t: 26, x: 8, A: 36, E: 10 }, KN))], [7, M2(110, A({ t: 6, x: 8, A: 104, E: 4 }, ST)), 'lin'], [10, M2(178, A({ t: -6, A: 174, E: 2 }, TOE)), 'o'],
           [24, M2(184, A({ t: -8, A: 178, E: 4 }, TK))], [34, M2(160, A({ t: 4, A: 150, E: 20 }, TK))], [44, GD]],
-        on: (S, F, f, K) => { if (f === 7) rise(F, 28, K.sx * 2.5); },  // un peu plus haut que la plateforme du haut, comme Cloud
+        on: (S, F, f, K) => { if (f === 7) rise(F, 28, K.sx * 2.5); },  // un peu plus haut que la plateforme du haut, comme le modèle
         hits: [sl(7, 9, ['tip', 'mid', 'w2'], 3, 88, 70, 10, { id: 1 }), sl(10, 15, ['tip', 'mid', 'w2'], 4, 90, 66, 20, { id: 2 })] },
       // la chute : l'épée-ancre levée (8) puis pointée vers le sol, elle plonge tout droit (la pointe envoie vers le bas à 15-16)
       uspec2: { f: 60, air: 1, help: 1, ll: 7, hll: 7,
@@ -337,8 +337,8 @@ mk({ id: 'morgane', bal: 0.78,
         hits: [hit(6, 7, ['tip', 'mid', 'w2'], R * 1.6, 3, 80, 50, 30, { t: W })] },
     }; })() });
 
-// 8. Nyx, fille dragon de l'ombre (retour de Nolan : la queue vient de là), sur le corps et les coups de Mewtwo (retour de Nolan, 29/11) : grande, jambes fines, une queue d'ombre,
-// très aérienne. Les chiffres de Mewtwo (1 unité = 10,1 px) : poids 79, marche 1,26, course 2,255, air 1,313, chute 1,55 / 2,48, 2 sauts.
+// 8. Nyx, fille dragon de l'ombre (retour de Nolan : la queue vient de là), sur le corps et les coups du modèle (retour de Nolan, 29/11) : grande, jambes fines, une queue d'ombre,
+// très aérienne. Les chiffres du modèle (1 unité = 10,1 px) : poids 79, marche 1,26, course 2,255, air 1,313, chute 1,55 / 2,48, 2 sauts.
 mk({ id: 'nyx', bal: 0.97, alc: 1, nom: 'Nyx', titre: "Dragonne de l'ombre", h: 172, r: 24, hurt: { leg: 0.08 }, w: 79, wpn: 44, walk: 12.7, run: 22.8, dash: 22.8, air: 13.3, aacc: 0.7,
   grav: 0.9, fall: 15.7, ffall: 25, jv: 25, shv: 17.3, djv: 25, kit: { dm: 1, el: 'd', mix: ['ftilt', 'nair', 'bair', 'uair', 'dair', 'dtilt'] },
   bones: { thigh: 0.27, shin: 0.27, torso: 0.24, head: 0.095, ua: 0.16, fa: 0.15, tail: 0.6 },
@@ -369,9 +369,9 @@ mk({ id: 'nyx', bal: 0.97, alc: 1, nom: 'Nyx', titre: "Dragonne de l'ombre", h: 
         hits: [0, 55, 110].map(dy => hit(16, 23, ['hd'], R * 1.4, 1, 361, 30, 0, { t: 'd', dx: 80, dy, dz: 60, w: 0, id: 1 })) },
     }; })() });
 
-// 9. Pip, petit coursier ailé (refait d'après le retour de Nolan) : le corps et les coups de Falco et de Banjo-Kazooie, plus de jauge.
-// Les chiffres de Falco (1 unité = 10,1 px), sauf le poids (72, léger comme avant) : marche 1,344, course 1,619, air 0,977, chute 1,8 / 2,88, gravité 0,13 ; 2 sauts très hauts.
-// le Phantasm de Pip : il freine, puis file à toute vitesse jusqu'à l'image e, puis reprend sa chute normale
+// 9. Pip, petit coursier ailé (refait d'après le retour de Nolan) : le corps et les coups de deux modèles, plus de jauge.
+// Les chiffres du modèle (1 unité = 10,1 px), sauf le poids (72, léger comme avant) : marche 1,344, course 1,619, air 0,977, chute 1,8 / 2,88, gravité 0,13 ; 2 sauts très hauts.
+// le fonceur de Pip : il freine, puis file à toute vitesse jusqu'à l'image e, puis reprend sa chute normale
 const phant = (S, F, f, e) => { if (f < 13) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); F.vx *= 0.8; }
   if (f >= 13 && f <= e) { F.vx = F.face * 34; F.vy = 0; F.m.nograv = 1; evt(S, { t: 'jet', x: F.x - F.face * 30, y: F.y - 50, p: F.port }); }
   if (f === e + 1) { F.m.nograv = 0; F.vx = F.face * 6; } };
@@ -385,26 +385,26 @@ mk({ id: 'pip', bal: 1.25, alc: 1, nom: 'Pip', titre: 'Coursier des nuages', h: 
         const air = F.gnd < 0, o = { k: 'parcel', dx: 50, dy: air ? -30 : -14, vx: 0, life: 600, r: 18, d: 0.5, a: 80, b: 10, kg: 0, ghost: air ? 0 : 1, hitme: 1, hr: 36, boom: { r: 80, d: 11, a: 80, b: 55, kg: 85, all: 1 } };
         if (air) Object.assign(o, { g: 0.9, stick: 'parcel', sl: 560, spierce: 0 });
         spawnProj(S, F, o); } },
-    // FONCEUR FANTÔME (Falco Phantasm) : il file droit devant comme un éclair et frappe au passage. Au sol (13 à 22), il envoie droit
+    // FONCEUR FANTÔME : il file droit devant comme un éclair et frappe au passage. Au sol (13 à 22), il envoie droit
     // en l'air ; en l'air (sspecA), il va plus loin (13 à 26), envoie vers le bas (spike) et peut encore agir après
     sspec: { f: 50, air: 1, ll: 14, lg: 22, st: (S, F) => { if (F.gnd < 0) F.mv = 'sspecA'; }, pose: [[0, P()], [10, P({ y: 16, t: 30, a1: -60, a2: -50 })], [13, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 }), 'o'], [22, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 })], [34, P({ t: 20 })], [50, P()]],
       on: (S, F, f) => phant(S, F, f, 22), hits: [hit(13, 18, ['c'], 34, 7, 90, 60, 60)] },
     sspecA: { f: 54, air: 1, ll: 14, lg: 26, pose: [[0, P()], [10, P({ y: 16, t: 30, a1: -60, a2: -50 })], [13, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 }), 'o'], [26, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 })], [38, P({ t: 20 })], [54, P()]],
       on: (S, F, f) => phant(S, F, f, 26), hits: [hit(13, 22, ['c'], 34, 7, 270, 30, 70)] },
-    // SAUT À RESSORT (Banjo) : un ressort jaillit sous ses pattes et le propulse très haut ; B gardé pendant l'élan (jusqu'à 16 images
+    // SAUT À RESSORT : un ressort jaillit sous ses pattes et le propulse très haut ; B gardé pendant l'élan (jusqu'à 16 images
     // de plus) : il monte encore plus haut. Le ressort frappe ceux qui sont dessus.
     uspec: { f: 42, air: 1, help: 1, hll: 16, lg: 18, lgUp: 1, pose: [[0, P()], [10, P({ y: 28, t: 16, l1: -30, k1: 90, l2: 40, k2: 100, a1: 30, a2: 30 })], [15, P({ y: -10, t: -6, a1: 160, a2: 170, e1: 0, e2: 0, l1: -6, k1: 4, l2: 8, k2: 4 }), 'o'], [30, P({ t: -4, a1: 140, a2: 150, l1: -10, k1: 30, l2: 20, k2: 40 })], [42, P()]],
       on: (S, F, f, K) => { if (f < 15) { F.vy = Math.min(F.vy, 1.5); F.vx *= 0.9; }
         if (f === 12 && K.hold(B_B) && (F.m.ch | 0) < 16) { F.m.ch = (F.m.ch | 0) + 1; F.af--; if (F.m.ch % 4 === 0) evt(S, { t: 'charge', p: F.port }); }
         if (f === 15) { evt(S, { t: 'spring', x: F.x, y: F.y }); rise(F, 31.6 + (F.m.ch | 0) * 0.33, K.sx * 5); } },
       hits: [hit(15, 17, ['f1', 'f2'], 20, 3, 80, 60, 60)] },
-    // ŒUF-GRENADE (l'œuf arrière de Banjo) : il pousse un œuf derrière lui (10) ; il rebondit et explose au contact ou au bout d'un moment
+    // ŒUF-GRENADE : il pousse un œuf derrière lui (10) ; il rebondit et explose au contact ou au bout d'un moment
     dspec: { f: 44, air: 1, ll: 10, back: 1, pose: [[0, P()], [6, P({ t: 30, l1: 20, k1: 80, a1: 40, a2: 50 })], [10, P({ t: 34, l1: -100, k1: 0, a1: 60, a2: 70 }), 'o'], [20, P({ t: 30, l1: -96, k1: 4, a1: 60, a2: 70 })], [44, P()]],
       on: (S, F, f) => { if (f === 10) spawnProj(S, F, { k: 'egg', dx: -40, dy: -40, vx: -7, vy: -9, g: 0.5, life: 90, r: 13, d: 0.5, a: 60, b: 10, kg: 10, bounce: 0.4, boom: { r: 70, d: 8.5, a: 60, b: 50, kg: 75, all: 1 } }); } },
   } });
 
-/// 10. Sable, chasseuse de primes (refaite d'après le retour de Nolan, 29/11) : le corps et les coups de Zero Suit Samus, sans magie :
-// combinaison moulante, queue de cheval, bottes à réacteurs, pistolet paralysant. Les chiffres de ZSS (1 unité = 10,1 px) : poids 80,
+/// 10. Sable, chasseuse de primes (refaite d'après le retour de Nolan, 29/11) : le corps et les coups du modèle, sans magie :
+// combinaison moulante, queue de cheval, bottes à réacteurs, pistolet paralysant. Les chiffres du modèle (1 unité = 10,1 px) : poids 80,
 // marche 1,47, course 2,31, air 1,26, chute 1,7 / 2,72, gravité 0,12 ; 2 sauts.
 const SAB_W = x => ({ x, y: -100, r: 34, d: 1.2, a: 100, b: 6, g: 0, w: 0, t: 'e', ln: 1 }), SAB_LEGS = ['f1', 'f2', 'k1', 'k2'], SAB_TK = { l1: 10, k1: 100, l2: 40, k2: 96 };
 mk({ id: 'sable', bal: 1, alc: 1, nom: 'Sable', titre: 'Chasseuse de primes', h: 176, r: 23, w: 80, walk: 14.8, run: 23.3, dash: 24.4, air: 12.7, aacc: 0.95,

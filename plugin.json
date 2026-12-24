@@ -1,7 +1,7 @@
 {
   "id": "neodex.fracas",
   "name": "Fracas",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "NDesumeur",
   "description": "Jeu de combat à plateformes : 22 combattants dessinés et animés à la main, chacun avec ses 26 coups (attaques, smashs chargés, coups en l'air, 4 spéciaux, prises et projections), 8 couleurs par combattant. Plus on a de pourcentage, plus on vole loin : on gagne en éjectant l'autre de l'arène. Boucliers, esquives, roulades, rebords, chutes amorties, des arènes animées avec musique. Tutoriel en 10 leçons, entraînement, profils de touches. À deux sur le même PC (manettes ou clavier), contre l'ordinateur du niveau 1 au niveau 9, ou en ligne avec un ami dans un salon (connexion directe, sans attente grâce au retour en arrière). 250 succès et des records, 2 tenues spéciales par combattant.",
   "icon": "icon.png",

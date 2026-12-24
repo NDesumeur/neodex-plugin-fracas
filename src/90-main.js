@@ -49,7 +49,7 @@ export default async function (ctx) {
   profIds(); let lastProf = ''; await profPull();
   let saveT = 0; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { folder.write('local-save', save).catch(() => {}); profIds(); const pd = profDoc(); if (pd !== lastProf) { lastProf = pd; folder.write('profils', { v: 1, list: JSON.parse(pd) }).catch(() => {}); } }, 400); };
   if (old) { persist(); setTimeout(() => { try { folder.remove('save').catch(() => {}); } catch {} }, 1500); }  // l'ancienne sauvegarde (avant 1.x) : reprise une fois puis effacée pour ne pas partir en synchro
-  ctx.onOpen?.(() => profPull());
+  ctx.onOpen?.(() => { profPull(); A.netInvite?.(); });
   AU.vol.mus = save.set.mus; AU.vol.sfx = save.set.sfx; applyControls(save);
   const A = newApp({ save, persist, tr, W: 0, H: 0, u: 1, ox: 0, oy: 0,
     unlock: id => { ctx.games?.unlock(id).catch(() => {}); },
@@ -70,7 +70,7 @@ export default async function (ctx) {
   const netBox = $('frNet');
   A.netUI = on => { netBox.hidden = !on; if (on) setTimeout(() => $('frHost').focus(), 50); };
   A.netUIUpdate = () => { $('frMsg').textContent = A.net.msg; };
-  netAttach(A, ctx);
+  netAttach(A, ctx); setTimeout(() => A.netInvite(), 300);  // ouvert par une invitation d'un ami
   $('frHost').onclick = () => { sfx('ok'); A.netHost(); };
   $('frJoin').onclick = () => { sfx('ok'); A.netJoin($('frCode').value); };
   $('frCode').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('frJoin').click(); if (e.key === 'Escape') $('frBack').click(); };
@@ -98,8 +98,11 @@ export default async function (ctx) {
     if (!n) return;
     const t0 = performance.now(); padWatch(A); const ev0 = menuEvents(), ev = A.scr !== 'play' && A.k < 8 ? [] : ev0;  // juste après un changement d'écran, on n'écoute pas encore : un appui ne saute pas deux écrans
     A.hits = [];
+    const scr0 = A.scr;
     if (A.scr === 'play') { playInput(A, ev); for (let i = 0; i < n && A.scr === 'play'; i++) playLogic(A); if (A.scr === 'play') playDraw(A, g); }
-    if (A.scr !== 'play') { A.t++; A.k++; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07040e'; g.fillRect(0, 0, A.W, A.H); (screens[A.scr] || scrMain)(A, g, ev); }
+    // l'appui qui vient de quitter la partie (« Quitter le tutoriel ») ne doit pas aussi valider le menu où l'on arrive (il relançait le tutoriel)
+    if (A.scr !== 'play') { A.t++; A.k++; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07040e'; g.fillRect(0, 0, A.W, A.H); (screens[A.scr] || scrMain)(A, g, scr0 === 'play' ? [] : ev); }
+    A.netSync();
     A.ui(g); drawHints(A, g); drawToasts(A, g);
     if (A.fade > 0) {  // le changement d'écran : un volet sombre en biais glisse vers la droite et découvre le nouvel écran
       g.setTransform(1, 0, 0, 1, 0, 0); const W = A.W, H = A.H, sk = H * 0.35, e = 1 - A.fade, x0 = -sk + (1 - (1 - e) * (1 - e)) * (W + sk * 2);

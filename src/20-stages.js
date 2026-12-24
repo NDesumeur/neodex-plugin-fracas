@@ -34,14 +34,14 @@ const STAGES = [
     plats: [{ x1: -430, x2: -270, y: -165, bounce: 17 }, { x1: 270, x2: 430, y: -165, bounce: 17 }, { x1: -85, x2: 85, y: -320, bounce: 19 }],
     spawn: [-330, 330, -120, 120], blast: { l: -1800, r: 1800, t: -1550, b: 1000 } },
 ];
-// à l'échelle de Smash : Battlefield fait 160 unités, environ 9,4 fois la taille de Marth (17) ; les arènes ci-dessus faisaient
+// à l'échelle de référence : l'arène de référence fait 160 unités, environ 9,4 fois la taille du modèle (17) ; les arènes ci-dessus faisaient
 // 6,5 fois Kael. On les élargit (sol, plateformes, départs, limites) ; la hauteur des plateformes reste (déjà 1,25 fois Kael).
 const STAGE_SX = 1.45;
 for (const st of STAGES) {
   for (const s of st.sol) { s.x1 *= STAGE_SX; s.x2 *= STAGE_SX; }
   for (const p of st.plats) { p.x1 *= STAGE_SX; p.x2 *= STAGE_SX; if (p.mv && p.mv.ax) p.mv.ax *= STAGE_SX; }
   st.spawn = st.spawn.map(x => x * STAGE_SX); st.blast.l *= 1.3; st.blast.r *= 1.3; st.blast.t *= 1.15;
-  // le bas plus loin (retour de Nolan, on mourait trop vite par le bas) : comme Smash, au moins 1000 px sous le dessous de l'île
+  // le bas plus loin (retour de Nolan, on mourait trop vite par le bas) : comme dans les jeux du genre, au moins 1000 px sous le dessous de l'île
   st.blast.b = Math.max(st.blast.b * 1.25, Math.max(...st.sol.map(s => s.y2)) + 1000);
 }
 for (const st of STAGES) st.ledges =st.sol.flatMap((s, i) => [{ x: s.x1, y: s.y1, side: -1, s: i }, { x: s.x2, y: s.y1, side: 1, s: i }]);

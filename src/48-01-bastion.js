@@ -14,7 +14,7 @@ const BAS = (() => {
 })();
 // les lianes : un coup à lianes dit, image par image, où est le bout de chaque liane (x vers l'avant, y négatif vers le haut).
 // Elles partent du bulbe (VO). Les zones qui frappent vont du milieu de la liane jusqu'à son bout ; le dessin suit les mêmes points.
-// SC : Bastion a la taille d'Herbizarre (retour de Nolan), toutes ses lianes sont à cette échelle
+// SC : Bastion a la taille du modèle (retour de Nolan), toutes ses lianes sont à cette échelle
 const SC = 1.1, VO = [-6, -140], NAIR_R = 84, UAIR_Y = -274, UAIR_R = 100;
 const vineAt = (V, f) => { if (f <= V[0][0]) return [V[0][1], V[0][2]]; for (let i = 1; i < V.length; i++) if (f <= V[i][0]) { const a = V[i - 1], b = V[i], k = (f - a[0]) / (b[0] - a[0] || 1); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } const z = V[V.length - 1]; return [z[1], z[2]]; };
 const vin = (...k) => [[0, VO[0], VO[1]]].concat(k.map(([f, x, y]) => [f, x * SC, y * SC]));
@@ -29,7 +29,7 @@ function vineHB(vines, s, e, r, d, a, b, g, o = {}) { const out = [];
 const bloomHB = (s, e, y1, y2, r, d, a, b, g, o = {}) => [{ s, e, x: VO[0] + 4, y: y1 * SC, x2: VO[0] + 4, y2: y2 * SC, r, d, a, b, g, t: 'n', id: o.id | 0 }];
 function quakeAt(S, F, dx) { evt(S, { t: 'quake', x: F.x + dx * F.face, y: F.y, p: F.port }); }
 // les coups de base de Bastion (à la place du kit à mains nues)
-// les coups de base de Bastion : ceux d'Herbizarre (Smash Ultimate, REF-SSBU.md), image par image et à sa portée
+// les coups de base de Bastion : ceux du modèle, image par image et à sa portée
 function bastionKit(C, o) {
   const { B, H, SHELL, TUCK, GP } = BAS, D = o.dm || 1, R = k => H * k, t = { t: 'n' };
   // deux lianes qui tournoient devant lui (l'incliné avant, le neutre aérien) : leurs bouts montent et descendent à tour de rôle
@@ -71,7 +71,7 @@ function bastionKit(C, o) {
     uair: { f: 51, box: 260, air: 1, ll: 11, boom: [12, 14], on: (S, F, f) => { if (f === 12) { F.vx = 0; F.vy = Math.min(F.vy, -1.5); } }, pose: [[0, B], [8, Q4({ t: 10, h: -26 })], [12, Q4({ t: 8, h: -40, y: -4 }), 'o'], [51, B]] },
     // bas aérien : les deux lianes fouettent sous lui et envoient droit vers le bas (11-12)
     dair: { f: 63, box: 330, air: 1, ll: 13, blast: [11, 13], on: (S, F, f) => { if (f === 11) F.vy = Math.min(F.vy, 0); }, pose: [[0, B], [6, Q4({ t: -4, h: -24 })], [10, Q4({ r: 180, y: -20, t: 0, h: 10 }), 'o'], [30, Q4({ r: 180, y: -20, t: 0, h: 10 })], [63, B]] },  // la tête en bas, le bulbe souffle sous lui
-    // la prise : une liane qui va chercher l'adversaire loin (13) ; les lancers d'Herbizarre (5 / 12 / 5 / 7)
+    // la prise : une liane qui va chercher l'adversaire loin (13) ; les lancers du modèle (5 / 12 / 5 / 7)
     grab: grabMv(C, { s: 13, f: 42, dx: 100 * SC, r: 0.13, hand: 'sh', teth: 'r', pose: GP }).grab,
     dgrab: grabMv(C, { s: 13, f: 42, dx: 100 * SC, r: 0.13, hand: 'sh', teth: 'r', pose: GP }).dgrab,
     fthrow: { f: 30, thr: { f: 10, d: 5 * D, a: 40, b: 80, g: 60 }, pose: [[0, GP], [5, Q4({ t: 4, h: -20, x: -6 })], [10, Q4({ t: 22, h: 56, x: 16 }), 'o'], [30, B]] },
@@ -119,10 +119,10 @@ function ledgeGrapple(S, F, f, K, fire, rel, miss, rg = [320, 340]) { const C = 
     else miss(); }
   if (F.m.vw && f > fire && f < rel) { const L = st.ledges[F.m.vi], tx = L.x + L.side * (C.r * 0.5 + 10), ty = L.y + C.h * 0.85, dx = tx - F.x, dy = ty - F.y, d = Math.hypot(dx, dy) || 1, sp = Math.min(rg[0] > 320 ? 26 : 20, d); F.vx = dx / d * sp; F.vy = dy / d * sp; }
   if (f === rel && F.m.vw) { F.m.vw = null; F.m.nograv = 0; } }
-MOVES.bastion = { pum: { d: 2.6, cd: 14 } };  // pas de type : ses coups gardent les images d'Herbizarre
+MOVES.bastion = { pum: { d: 2.6, cd: 14 } };  // pas de type : ses coups gardent les images du modèle
 // le temps d'attente entre deux soins (bas B) : 45 s
 const HEAL_T = 2700;
-// Herbizarre : poids 96, marche 1.103, course 1.595, air 0.998, chute 1.38 / 2.208, saut en 3 images (à l'échelle du jeu)
+// le modèle : poids 96, marche 1.103, course 1.595, air 0.998, chute 1.38 / 2.208, saut en 3 images (à l'échelle du jeu)
 mk({ id: 'bastion', bal: 0.95, nom: 'Bastion', titre: 'Tortue-forteresse', body: 'quad', h: 168, r: 54, w: 96, walk: 5.3, run: 10.1, dash: 11, air: 7.9, aacc: 0.45, adrag: 0.1, grav: 0.72, fall: 11.4, ffall: 17.5, jv: 17, shv: 11, djv: 16, trac: 0.85, roll: 8, jsq: 3,
   hurt: { torso: 1.15, head: 1.1, arm: 0.08, leg: 0.085 },
   // la jauge du soin (bas B) : pleine quand il peut se soigner
@@ -145,7 +145,7 @@ mk({ id: 'bastion', bal: 0.95, nom: 'Bastion', titre: 'Tortue-forteresse', body:
     jsq: () => Q4({ y: 12, t: 10, h: -10 }), land: (F) => Q4({ y: 14 * Math.max(0, 1 - F.af / Math.max(1, F.ll)) + 4, t: 10 }),
   },
   spec: {
-    // MITRAILLE DE GRAINES (Balle graine) : le bulbe crache des graines droit vers le haut, de 7 à 37 ; la première et la dernière
+    // MITRAILLE DE GRAINES : le bulbe crache des graines droit vers le haut, de 7 à 37 ; la première et la dernière
     // frappent plus (3), celles du milieu peu (1,5 puis 1,3)
     nspec: { f: 44, air: 1, ll: 16, upOnly: 1, pose: [[0, BAS.B], [6, Q4({ y: 8, t: 8, h: -30 }), 'o'], [38, Q4({ y: 6, t: 8, h: -28 })], [44, BAS.B]],
       on: (S, F, f) => { if (f >= 7 && f <= 37 && (f - 7) % 3 === 0) { const i = (f - 7) / 3, end = i === 0 || f === 37, last = f === 37;
@@ -160,8 +160,8 @@ mk({ id: 'bastion', bal: 0.95, nom: 'Bastion', titre: 'Tortue-forteresse', body:
       pose: [[0, BAS.B], [12, Q4({ t: 2, h: -30, y: -4 }), 'o'], [40, Q4({ t: 2, h: -30 })], [47, BAS.B]],
       st: (S, F) => { F.m.vw = null; },
       hb: vineHB([vin([8, 90, -60], [15, 60, -220], [17, 120, -300], [20, 110, -290], vback(30))], 15, 17, 16, 11, 80, 60, 70, { sw: { d: 13, a: 80, b: 70, g: 74 } }),
-      on: (S, F, f, K) => ledgeGrapple(S, F, f, K, 13, 40, () => { if (F.gnd < 0 && !F.vb) { F.vb = 1; rise(F, 13, K.sx * 3); } }, [560, 560]) },  // comme Herbizarre : la liane va très loin, le petit élan une fois par saut
-    // SÈVE (à lui, pas d'Herbizarre) : il se soigne de 1 à 20 % au hasard ; ensuite il faut attendre 45 s (la jauge sous son pourcentage)
+      on: (S, F, f, K) => ledgeGrapple(S, F, f, K, 13, 40, () => { if (F.gnd < 0 && !F.vb) { F.vb = 1; rise(F, 13, K.sx * 3); } }, [560, 560]) },  // comme le modèle : la liane va très loin, le petit élan une fois par saut
+    // SÈVE : il se soigne de 1 à 20 % au hasard ; ensuite il faut attendre 45 s (la jauge sous son pourcentage)
     dspec: { f: 50, air: 1, ll: 14, util: 1, pose: [[0, BAS.B], [10, Q4({ y: 10, t: 8, h: -30 })], [18, Q4({ y: 2, t: 4, h: -40 }), 'o'], [34, Q4({ y: 4, t: 4, h: -38 })], [50, BAS.B]],
       on: (S, F, f) => { if (f !== 18) return; if (F.hcd > 0) { evt(S, { t: 'pop', x: F.x, y: F.y - 90, k: 'abs', p: F.port }); return; }
         const v = 1 + Math.floor(rnd(S) * 20); F.dmg = Math.max(0, F.dmg - v); F.hcd = HEAL_T; evt(S, { t: 'heal', x: F.x, y: F.y - 90, d: v, p: F.port }); } },

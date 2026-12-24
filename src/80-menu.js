@@ -259,7 +259,7 @@ const MAIN = [
   ['tuto', 'TUTORIEL', 'Dix petites leçons pour apprendre à se battre : bouger, bouclier, prises, rebords, DI…', 930, 480, 440, 270, '#ffd23a'],
   ['coups', 'LISTE DES COUPS', 'Tous les coups de chaque combattant : comment les sortir, leurs dégâts et leur vitesse.', 1400, 480, 440, 270, '#a35cff'],
   ['trophees', 'SUCCÈS', 'Tes trophées, tes victoires et tes meilleurs combos.', 80, 775, 425, 200, '#ffc22e'],
-  ['profils', 'PROFILS', 'Un profil par joueur, comme dans Smash : son nom, ses touches, son perso préféré et ses statistiques.', 520, 775, 425, 200, '#ff5cb8'],
+  ['profils', 'PROFILS', 'Un profil par joueur : son nom, ses touches, son perso préféré et ses statistiques.', 520, 775, 425, 200, '#ff5cb8'],
   ['commandes', 'COMMANDES', 'Les touches de la manette et du clavier : choisis-les toi-même.', 960, 775, 425, 200, '#2ed3e0'],
   ['reglages', 'RÉGLAGES', "Volume, plein écran, qualité de l'image, tremblement de l'écran, vibration et zone morte des manettes.", 1400, 775, 440, 200, '#9aa3b5']
 ];
@@ -599,6 +599,7 @@ function stageThumb(i, t) {
   return c;
 }
 function scrStage(A, g, ev) {
+  const h0 = A.hits.length, guest = A.mode === 'net' && !A.net.host;  // l'invité regarde seulement : ses clics ne changent rien (l'hôte décide)
   for (const e of ev) {
     if (A.mode === 'net' && (e.d === 'net-them' || !A.net.host)) continue;
     if (e.k === 'left' || e.k === 'right') { A.stg = (A.stg + (e.k === 'left' ? STAGES.length - 1 : 1)) % STAGES.length; sfx('move'); }
@@ -648,7 +649,7 @@ function scrStage(A, g, ev) {
   if (A.evt && STAGE_EVENT[sid]) wrapTxt(g, A.tr(STAGE_EVENT[sid]), 1370, 828, 470, 29, 22, '#d8cdea');
   const ln = STAGE_INFO[sid]; if (ln) wrapTxt(g, A.tr(ln), 1370, 640, 470, 34, 26, '#e8e0f8');
   txt(g, A.tr(MODE_NAME[gm]), 1370, 962, 28, '#ffd34a', 'left', { it: 'italic' }); wrapTxt(g, A.tr(MODE_INFO[gm]), 1370, 996, 470, 30, 22, '#d8cdea');
-  if (A.mode === 'net' && !A.net.host) txt(g, A.tr("L'hôte choisit l'arène…"), 60, 1058, 26, '#ffffff', 'left', { st: false, w: 800 });
+  if (guest) { txt(g, A.tr("L'hôte choisit l'arène…"), 60, 1058, 26, '#ffffff', 'left', { st: false, w: 800 }); A.hits.length = h0; }
   A.hint = [['A', 'Combattre', 'Entrée'], ['◀▶', 'Arène'], ['L', 'Mode'], ['▲▼', 'Nombre'], ['Y', 'Événements'], ['R', 'Musique', 'N / M'], ['B', 'Retour', 'Échap']];
 }
 const MODE_NAME = { vies: 'Aux vies', temps: 'Au temps', endu: 'Endurance', ms: 'Mort subite' };

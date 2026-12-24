@@ -50,7 +50,7 @@ function readDev(dev) {
   const cx = p.axes[2] || 0, cy = p.axes[3] || 0;
   if (Math.hypot(cx, cy) > 0.6) { if (Math.abs(cx) > Math.abs(cy)) o.cx = Math.sign(cx); else o.cy = Math.sign(cy); }
   o.x = x; o.y = y;
-  // les boutons suivent ce qui est écrit dessus, comme dans Smash : sur une manette Nintendo, A est à droite et B en bas (l'inverse d'une manette Xbox)
+  // les boutons suivent ce qui est écrit dessus comme dans les jeux du genre : sur une manette Nintendo, A est à droite et B en bas (l'inverse d'une manette Xbox)
   const nin = padKind(p.id) === 'nin', M = IN.devMap[dev] || IN.pad || Object.assign({}, PAD0, nin ? { a: [1], b: [0] } : {}), on = k => M[k].some(bt);
   o.b = (on('a') ? B_A : 0) | (on('b') ? B_B : 0) | (on('j') ? B_J : 0) | (on('s') ? B_S : 0) | (on('g') ? B_G : 0) | (IN.tapj ? 0 : B_NJ) | (M.j.filter(bt).length > 1 ? B_SH : 0);
   o.pause = on('pause'); o.back = bt(8);

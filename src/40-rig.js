@@ -30,7 +30,7 @@ function fk(R, p) {
   else if (p.pl) { sa1 *= clamp(-f1[1] / (R.shin * 0.35), 0, 1); sa2 *= clamp(-f2[1] / (R.shin * 0.35), 0, 1); }  // pied posé : à plat sur le sol
   const wa = fa2 + p.w, wd = dirv(wa), tip = [w2[0] + wd[0] * R.wpn, w2[1] + wd[1] * R.wpn], mid = [w2[0] + wd[0] * R.wpn * 0.55, w2[1] + wd[1] * R.wpn * 0.55];
   const o = { hip, sh, hd, e1, w1, e2, w2, k1, f1, k2, f2, tip, mid, fa1, fa2, sa1, sa2, wa, ha: p.t + p.h, t: p.t, r: p.r || 0, pl: p.pl || 0 };
-  // la queue (Nyx, sur le corps de Mewtwo) : deux os depuis le bas du dos ; tm au milieu, tt au bout, qui frappent comme le reste
+  // la queue : deux os depuis le bas du dos ; tm au milieu, tt au bout, qui frappent comme le reste
   if (R.tail) { const tb = [hip[0] - tv[0] * R.torso * 0.08, hip[1] - tv[1] * R.torso * 0.08], u = dirv(p.q), v = dirv(p.q + p.qk), L = R.tail * 0.5;
     o.tb = tb; o.tm = [tb[0] + u[0] * L, tb[1] + u[1] * L]; o.tt = [o.tm[0] + v[0] * L, o.tm[1] + v[1] * L]; }
   if (p.r) {  // salto, vrille : tout le corps tourne autour du bassin
@@ -95,7 +95,7 @@ function bakeHits(C, M) {
   for (const h of M.hits) {
     for (let f = h.s; f <= h.e; f++) {
       const q = poseAt(M.pose, f), j = fk(R, groundMove(M) ? plantSupport(R, q) : q);
-      const ats = [].concat(h.at || 'w2'), blade = R.wpn > 0 && ats.includes('tip'), ts = blade && h.ts;  // ts : seul le bout de la lame (du milieu à la pointe), comme la pointe forte de Marth
+      const ats = [].concat(h.at || 'w2'), blade = R.wpn > 0 && ats.includes('tip'), ts = blade && h.ts;  // ts : seul le bout de la lame (du milieu à la pointe), comme la pointe forte du modèle
       for (const at of ats) {
         if (blade && at === 'mid') continue;  // la lame entière est déjà couverte par le segment de la pointe
         const pt = at === 'c' ? [0, -C.h * 0.5] : j[at], from = h.pt ? null : ts && at === 'tip' ? j.mid : SEG_FROM[at] && (at !== 'tip' && at !== 'mid' || R.wpn > 0) ? j[SEG_FROM[at]] : null;

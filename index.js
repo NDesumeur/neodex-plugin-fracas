@@ -57,14 +57,14 @@ const STAGES = [
     plats: [{ x1: -430, x2: -270, y: -165, bounce: 17 }, { x1: 270, x2: 430, y: -165, bounce: 17 }, { x1: -85, x2: 85, y: -320, bounce: 19 }],
     spawn: [-330, 330, -120, 120], blast: { l: -1800, r: 1800, t: -1550, b: 1000 } },
 ];
-// à l'échelle de Smash : Battlefield fait 160 unités, environ 9,4 fois la taille de Marth (17) ; les arènes ci-dessus faisaient
+// à l'échelle de référence : l'arène de référence fait 160 unités, environ 9,4 fois la taille du modèle (17) ; les arènes ci-dessus faisaient
 // 6,5 fois Kael. On les élargit (sol, plateformes, départs, limites) ; la hauteur des plateformes reste (déjà 1,25 fois Kael).
 const STAGE_SX = 1.45;
 for (const st of STAGES) {
   for (const s of st.sol) { s.x1 *= STAGE_SX; s.x2 *= STAGE_SX; }
   for (const p of st.plats) { p.x1 *= STAGE_SX; p.x2 *= STAGE_SX; if (p.mv && p.mv.ax) p.mv.ax *= STAGE_SX; }
   st.spawn = st.spawn.map(x => x * STAGE_SX); st.blast.l *= 1.3; st.blast.r *= 1.3; st.blast.t *= 1.15;
-  // le bas plus loin (retour de Nolan, on mourait trop vite par le bas) : comme Smash, au moins 1000 px sous le dessous de l'île
+  // le bas plus loin (retour de Nolan, on mourait trop vite par le bas) : comme dans les jeux du genre, au moins 1000 px sous le dessous de l'île
   st.blast.b = Math.max(st.blast.b * 1.25, Math.max(...st.sol.map(s => s.y2)) + 1000);
 }
 for (const st of STAGES) st.ledges =st.sol.flatMap((s, i) => [{ x: s.x1, y: s.y1, side: -1, s: i }, { x: s.x2, y: s.y1, side: 1, s: i }]);
@@ -185,11 +185,11 @@ function stageTick(S, st) {
 // Unités : pixels d'un écran 1080p (un perso fait 130 à 200 de haut), vitesses en pixels par image. y descend.
 const PSHIELD = 4, STALE = [0.08, 0.07594, 0.07188, 0.06782, 0.06376, 0.0597, 0.05564, 0.05158, 0.04752];
 const KB_SCALE = 0.24, KB_DECAY = 0.41, HITSTUN = 0.4, LEDGE_HANG = 300, SHIELD_MAX = 50, RESPAWN_Y = -470;
-const BUF = 9;  // une touche appuyée reste en mémoire 9 images : le coup sort dès que le perso peut agir (comme dans Smash)
+const BUF = 9;  // une touche appuyée reste en mémoire 9 images : le coup sort dès que le perso peut agir
 const AIR_ACTS = new Set(['fall', 'help', 'tumble', 'adodge', 'ledge', 'lget', 'lroll', 'plat', 'trump', 'dead']);
 
 const ORB_OFF = new Set(['shield', 'shst', 'adodge', 'roll', 'spot', 'held']);
-const FUEL_MAX = 143;  // Volt : images de vol de ses réacteurs (le Robo Burner de R.O.B.)
+const FUEL_MAX = 143;  // Volt : images de vol de ses réacteurs
 function newFighter(ci, port, x, face, stocks, cpu) {
   const C = CHARS[ci];
   return { ci, port, x, y: 0, py: 0, vx: 0, vy: 0, kx: 0, ky: 0, face, dmg: 0, stocks, cpu: cpu | 0,
@@ -222,10 +222,10 @@ const evt = (S, e) => { e.f = S.f; S.ev.push(e); };
 // la boîte qu'on peut toucher : une gélule verticale entre les pieds et la tête
 // la bulle du bouclier : centre décalé par le stick (bouclier incliné), rayon qui rétrécit quand il s'use
 function shieldBubble(F) { const C = CHARS[F.ci], k = F.sh / SHIELD_MAX; return [F.x + (F.shx || 0) * C.h * 0.16, F.y - C.h * 0.5 + (F.shy || 0) * C.h * 0.16, C.h * (0.32 + 0.3 * k)]; }
-// un coup qui passe hors de la bulle touche le corps (comme dans Smash : un bouclier usé laisse dépasser les pieds ou la tête)
+// un coup qui passe hors de la bulle touche le corps (comme dans les jeux du genre : un bouclier usé laisse dépasser les pieds ou la tête)
 function inBubble(F, x, y, r) { const [cx, cy, R] = shieldBubble(F); return Math.hypot(x - cx, y - cy) <= R + r * 0.6; }
 // le corps qu'on peut toucher : des gélules sur la tête, le buste, les bras et les jambes, prises sur la pose dessinée à l'écran
-// (comme dans Smash, l'arme elle-même ne se fait pas toucher). C.hurt peut grossir une partie (robe, gros bras de pierre…).
+// (comme dans les jeux du genre, l'arme elle-même ne se fait pas toucher). C.hurt peut grossir une partie (robe, gros bras de pierre…).
 const HURT = new WeakMap();
 function hurtCaps(S, F) {
   const c = HURT.get(F); if (c && c.f === S.f && c.a === F.act && c.af === F.af && c.x === F.x && c.y === F.y) return c.caps;
@@ -234,7 +234,7 @@ function hurtCaps(S, F) {
   const cap = (a, b, r) => [F.x + a[0] * F.face, F.y + a[1], F.x + b[0] * F.face, F.y + b[1], r];
   const caps = [cap(j.hd, j.hd, rh), cap(j.hip, j.sh, rt), cap(j.sh, j.e1, rl), cap(j.e1, j.w1, rl), cap(j.sh, j.e2, rl), cap(j.e2, j.w2, rl),
     cap(j.hip, j.k1, rg), cap(j.k1, j.f1, rg), cap(j.hip, j.k2, rg), cap(j.k2, j.f2, rg)];
-  // intArm / intHead : pendant ces images du coup, les bras (ou la tête) ne peuvent pas être touchés (smash haut de Sheik, smashs de Donkey Kong)
+  // intArm / intHead : pendant ces images du coup, les bras (ou la tête) ne peuvent pas être touchés
   const M = F.act === 'att' && C.moves[F.mv], in2 = w => w && F.af >= w[0] && F.af <= w[1];
   if (M && (in2(M.intArm) || in2(M.intHead))) { const arm = in2(M.intArm), hd = in2(M.intHead); for (let i = caps.length - 1; i >= 0; i--) if (arm && i >= 2 && i <= 5 || hd && i === 0) caps.splice(i, 1); }
   HURT.set(F, { f: S.f, a: F.act, af: F.af, x: F.x, y: F.y, caps }); return caps;
@@ -283,7 +283,7 @@ function startMove(S, F, key) {
   const C = CHARS[F.ci], M = C.moves[key]; if (!M) return false;
   if (M.once) { if (F.vb) return false; F.vb = 1; }  // une seule fois avant de retoucher le sol, une plateforme ou un rebord (F.vb)
   if (F.m && F.m.tb) F.face = -F.face; F.act = 'att'; F.mv = key; F.af = 0; F.hit = []; F.chg = 0; F.m = {};
-  // la charge gardée : pleine (ou sans plein, comme Gorrok), elle part tout de suite ; à moitié (canon de Volt, comme Samus), il reprend la charge là où il l'avait laissée
+  // la charge gardée : pleine (ou sans plein, comme Gorrok), elle part tout de suite ; à moitié, il reprend la charge là où il l'avait laissée
   if (M.store && F.store) { F.chg = F.store; F.store = 0; if (!M.chgT || F.chg >= M.chgT) F.m.stored = 1; }
   if (M.st) M.st(S, F, C);
   if (/smash$/.test(key)) F.st.smash++; if (/spec$/.test(key)) F.st.spec++;
@@ -300,7 +300,7 @@ function land(S, st, F, g) {
   F.gnd = g; F.y = surfY(st, g); F.vy = 0; F.ky = 0; F.ff = 0; F.dj = C.jumps - 1; F.ad = 0; F.lc = 0; F.vb = 0;
   if (a === 'hurt' || a === 'tumble') {
     if (F.tech <= 20) { setAct(F, 'tech'); F.vx = 0; F.kx = 0; evt(S, { t: 'tech', x: F.x, y: F.y }); return; }
-    if (a === 'tumble' || F.kb >= 80) { setAct(F, 'knock');  // à terre seulement après une vraie culbute (comme Smash) : un lancer à 0 % ne couche pas
+    if (a === 'tumble' || F.kb >= 80) { setAct(F, 'knock');  // à terre seulement après une vraie culbute (comme dans les jeux du genre) : un lancer à 0 % ne couche pas
     F.kx *= 0.3; F.vx = 0; evt(S, { t: 'thud', x: F.x, y: F.y }); return; }
     if (a === 'hurt' && F.hs > 0) return;  // retombé pendant qu'il est touché : il reste sonné jusqu'au bout (ce qui permet d'enchaîner)
   }
@@ -314,16 +314,16 @@ function land(S, st, F, g) {
   if (a === 'help') { F.ll = F.m.hll || 22; setAct(F, 'land'); return; }
   if (a === 'adodge') { F.ll = F.m.dir ? 10 : 4; setAct(F, 'land'); F.vx *= 0.5; return; }
   if (a === 'dizzyair') { setAct(F, 'dizzy'); F.dizzy = 230; return; }
-  F.ll = 2; setAct(F, 'land');  // un atterrissage simple : 2 images au sol (comme dans Smash Ultimate)
+  F.ll = 2; setAct(F, 'land');  // un atterrissage simple : 2 images au sol
   evt(S, { t: 'land', x: F.x, y: F.y, p: F.port });
 }
 
-// la jauge de Pip (comme la Limite de Cloud) : pleine, 15 s plus rapide et plus fort, puis elle repart de 0
+// la jauge de Pip : pleine, 15 s plus rapide et plus fort, puis elle repart de 0
 const LIMIT_T = 900, BUFC = [];
 const buffed = ci => BUFC[ci] || (BUFC[ci] = Object.assign(Object.create(CHARS[ci]), { walk: CHARS[ci].walk * 1.2, run: CHARS[ci].run * 1.2, dash: CHARS[ci].dash * 1.2, air: CHARS[ci].air * 1.15, aacc: CHARS[ci].aacc * 1.2, jv: CHARS[ci].jv * 1.05, djv: CHARS[ci].djv * 1.05 }));
 // les postures de Runa (bas B) : chacune change ses forces et ses faiblesses pendant 15 s, puis 4 s d'attente avant la suivante
 // st : ses stats (multipliées) ; dm : dégâts portés ; kd : éjection portée ; dt : dégâts reçus ; kt : éjection reçue
-const STANCES = [null,  // les Arts Monado de Shulk (Smash Ultimate) : t, leur durée en images
+const STANCES = [null,  // les postures du modèle : t, leur durée en images
   { nom: 'Vitesse', col: '#5ad8ff', t: 480, st: { walk: 1.6, run: 1.8, dash: 1.8, air: 1.4, aacc: 1.4, jv: 0.85, djv: 0.85 }, dm: 0.7 },
   { nom: 'Saut', col: '#b8ff5a', t: 360, st: { jv: 1.35, djv: 1.35, shv: 1.25, grav: 0.85, air: 1.3 }, dt: 1.3 },
   { nom: 'Armure', col: '#ffb04a', t: 480, st: { walk: 0.75, run: 0.72, dash: 0.75, air: 0.8, jv: 0.86, djv: 0.86 }, kt: 0.68 },
@@ -351,7 +351,7 @@ function stepFighter(S, st, F, I) {
   const C = F.buf > 0 ? buffed(F.ci) : F.stc ? stanceC(F.ci, F.stc) : CHARS[F.ci], P = F.pin;
   if (F.flash > 0) F.flash--;
   bufIn(F, I, P);
-  // le temps ralenti (bas B de Kiri, comme le Witch Time de Bayonetta) : il ne bouge qu'une image sur quatre
+  // le temps ralenti (bas B de Kiri, comme le du modèle) : il ne bouge qu'une image sur quatre
   if (F.wt > 0 && --F.wt % 4) { F.pin = I; F.din = I; return; }
   if (F.hl > 0) {
     if (F.act === 'hurt' && (Math.abs(P.x) < 0.7 && Math.abs(I.x) > 0.7 || Math.abs(P.y) < 0.7 && Math.abs(I.y) > 0.7)) {
@@ -377,7 +377,7 @@ function stepFighter(S, st, F, I) {
   F.af++;
   F.py = F.y;
   const a0 = F.act, m0 = F.mv, f0 = F.af;
-  // un état qui se termine rend la main à l'image même (comme dans Smash) : la touche en mémoire part tout de suite, sans image perdue
+  // un état qui se termine rend la main à l'image même : la touche en mémoire part tout de suite, sans image perdue
   const free = () => { setAct(F, 'idle'); groundAct(S, st, F, C, K); };
   switch (F.act) {
     case 'idle': case 'walk': case 'dash': case 'run': case 'skid': case 'crouch': groundAct(S, st, F, C, K); break;
@@ -413,7 +413,7 @@ function stepFighter(S, st, F, I) {
       F.inv = Math.max(F.inv, 1); F.x = L.x + L.side * C.r * 0.8 + d * (C.r * 1.4 + (F.act === 'lroll' ? 140 : 0)) * EASE.io(t); F.y = L.y + C.h * 0.72 * (1 - EASE.o(Math.min(1, t * 1.6)));
       if (F.af >= T) { F.y = L.y; F.gnd = L.s; leaveLedge(S, F); free(); } break; }
     case 'trump': if (F.af > 28) setAct(F, 'fall'); break;
-    case 'plat': F.vx = F.vy = 0; F.inv = Math.max(F.inv, 90); if (F.af > 30 && (I.b || Math.abs(sx) > 0.3 || Math.abs(sy) > 0.3) || F.af > 300) { setAct(F, 'fall'); F.inv = 100; } break;
+    case 'plat': F.vx = F.vy = 0; F.inv = Math.max(F.inv, 90); if (F.af > 30 && (I.b || Math.abs(sx) > 0.3 || Math.abs(sy) > 0.3) || F.af > 300) { setAct(F, 'fall'); F.inv = 150; } break;  // 150 : 2,5 s d'invincibilité en quittant la plateforme de retour
   }
   if (used && (F.act !== a0 || F.mv !== m0 || F.af !== f0)) { for (let i = 0; i < 5; i++) if (used & (1 << i)) F.bb[i] = 0; if (used & 32) F.bc = 0; }
   physics(S, st, F, C, K);
@@ -428,7 +428,7 @@ function bufIn(F, I, P) {
   F.nx = Math.abs(sx) < 0.3 ? 0 : Math.min(99, (F.nx | 0) + 1); F.ny = Math.abs(sy) < 0.3 ? 0 : Math.min(99, (F.ny | 0) + 1);
   const run = F.hl <= 0;
   for (let i = 0; i < 5; i++) { const b = 1 << i; if ((I.b & b) && !(P.b & b)) F.bb[i] = BUF; else if (run && F.bb[i] > 0) F.bb[i]--; }
-  // le saut gardé appuyé pendant un coup ou une prise au sol reste en mémoire jusqu'à la fin (comme Smash) : sinon, appuyé tôt, il se perdait
+  // le saut gardé appuyé pendant un coup ou une prise au sol reste en mémoire jusqu'à la fin (comme dans les jeux du genre) : sinon, appuyé tôt, il se perdait
   if ((I.b & B_J) && F.gnd >= 0 && (F.act === 'att' || F.act === 'hold') && F.bb[2] < 2) F.bb[2] = 2;
   if ((I.cx || I.cy) && !(P.cx || P.cy)) { F.bc = BUF; F.bcx = I.cx; F.bcy = I.cy; } else if (run && F.bc > 0) F.bc--;
   // l'attaque retient si c'était un smash (stick donné d'un coup sec juste avant ou en même temps) : même sortie en retard, elle reste un smash
@@ -532,7 +532,7 @@ function airAct(S, st, F, C, K, ia) {
   airDrift(F, C, K);
   if (K.tapDown && F.vy > -2 && !F.ff) { F.ff = 1; F.vy = C.ffall; }
 }
-// le saut sur la tête (comme dans Smash) : en l'air, sauter au-dessus d'un adversaire rebondit sur lui sans user le double saut ;
+// le saut sur la tête : en l'air, sauter au-dessus d'un adversaire rebondit sur lui sans user le double saut ;
 // au sol il reste plié un instant, en l'air il est plaqué vers le bas
 function footstool(S, F, C) {
   if (F.vy < -4) return false;
@@ -605,20 +605,20 @@ function release(S, H, T) {
 const CANCEL = { jab: 1, jab2: 1, jab3: 1, ftilt: 1, utilt: 1, dtilt: 1 };
 function moveAct(S, st, F, C, K) {
   const M = C.moves[F.mv], { hold, press, edge, I } = K;
-  // retourner un spécial (comme dans Smash) : stick en arrière au tout début, le perso se retourne ; en l'air, son élan aussi
+  // retourner un spécial : stick en arrière au tout début, le perso se retourne ; en l'air, son élan aussi
   if (M.brev && F.af <= 3 && !F.m.brev && Math.abs(K.sx) > 0.5 && sgn(K.sx) === -F.face) { F.face = -F.face; F.m.brev = 1; if (F.gnd < 0) F.vx = -F.vx; }
   // charge gardée : pendant la charge, le bouclier (ou une roulade) l'arrête et la garde pour plus tard
-  if (M.store && F.af === M.chg && !F.m.stored && F.chg > 0 && (press(B_S) || M.chgT && press(B_J))) {  // le canon de Volt se range aussi en sautant (Samus) ; au sol, il saute aussitôt
+  if (M.store && F.af === M.chg && !F.m.stored && F.chg > 0 && (press(B_S) || M.chgT && press(B_J))) {  // le canon de Volt se range aussi en sautant ; au sol, il saute aussitôt
     F.store = F.chg; if (F.gnd >= 0 && press(B_J)) { setAct(F, 'jsq'); F.m.tapj = 0; } else setAct(F, F.gnd < 0 ? 'fall' : 'idle'); evt(S, { t: 'charge', p: F.port }); return; }
-  // charge à la Samus (chgT : le plein, en images) : elle monte seule ; B tire, pleine elle se range d'elle-même
+  // charge à la manière du modèle (chgT : le plein, en images) : elle monte seule ; B tire, pleine elle se range d'elle-même
   if (M.chgT && F.af === M.chg && !F.m.stored) {
     if (F.chg >= M.chgT) { F.store = M.chgT; setAct(F, F.gnd < 0 ? 'fall' : 'idle'); evt(S, { t: 'full', p: F.port, x: F.x, y: F.y - C.h * 0.5 }); return; }
     if (!(F.chg > 0 && press(B_B))) { F.chg++; F.af--; if (F.chg % 10 === 1) evt(S, { t: 'charge', p: F.port }); }
   }
   if (M.chg && !M.chgT && F.af === M.chg && F.chg < 60 && !F.m.stored && (M.chgB ? hold(B_B) : (hold(B_A) || I.cx || I.cy))) { F.chg++; F.af--; if (F.chg % 10 === 1) evt(S, { t: 'charge', p: F.port }); }
-  if (M.turn && F.af === M.turn) F.face = -F.face;  // il se retourne pendant le coup (l'arrière aérien de Kael, comme Marth)
+  if (M.turn && F.af === M.turn) F.face = -F.face;  // il se retourne pendant le coup
   if (M.turnB && F.af === M.turn) F.m.tb = 1;
-  if (M.turnB && F.af === M.turnB && F.m.tb) { F.face = -F.face; F.m.tb = 0; }  // et se remet dans son sens (l'arrière aérien de Morgane, comme Cloud)
+  if (M.turnB && F.af === M.turnB && F.m.tb) { F.face = -F.face; F.m.tb = 0; }  // et se remet dans son sens
   if (M.on) M.on(S, F, F.af, K, C);
   if (F.act !== 'att') return;  // le coup a changé l'action (prise réussie, contre…)
   if (M.thr && F.hold >= 0) { const T = S.fs[F.hold], o = M.thr.at ? M.thr.at(F.af) : [1.3, 0]; T.x = F.x + F.face * (C.r + CHARS[T.ci].r) * o[0]; T.y = F.y - o[1]; }
@@ -630,7 +630,7 @@ function moveAct(S, st, F, C, K) {
   if (M.jf && F.m.con) { const j = M.jf, o = j.rel ? 0 : F.m.cf | 0;
     if (F.af >= o + j.lo && F.af <= o + j.hi && edge(j.b) && (!j.dy || K.sy * j.dy > 0.5)) { startMove(S, F, j.to); evt(S, { t: 'ember', x: F.x, y: F.y - C.h * 0.5, n: j.n || 1 }); return; } }
   if (M.nxB && press(B_B) && F.af >= M.nw && F.af < M.f) { const k = M.nxB, v = K.sy < -0.5 && C.moves[k + 'u'] ? k + 'u' : K.sy > 0.5 && C.moves[k + 'd'] ? k + 'd' : k; startMove(S, F, v); return; }
-  // annuler sur coup (comme dans Smash, en plus léger) : un coup au sol qui a touché s'annule en spécial, l'attaque haute aussi en saut
+  // annuler sur coup : un coup au sol qui a touché s'annule en spécial, l'attaque haute aussi en saut
   if (F.m.con && F.gnd >= 0 && CANCEL[F.mv] && (press(B_B) || (F.mv === 'utilt' && press(B_J)))) { setAct(F, 'idle'); groundAct(S, st, F, C, K); return; }
   if (F.gnd < 0) { if (!M.nodrift) airDrift(F, C, K); if (K.tapDown && F.vy > -2 && !F.ff && !M.noff) { F.ff = 1; F.vy = C.ffall; } }
   else if (!M.keepv) groundFric(F, C);
@@ -667,7 +667,7 @@ function ledgeAct(S, st, F, C, K) {
 function leaveLedge(S, F) { if (F.ledge >= 0 && S.lo[F.ledge] === F.port) S.lo[F.ledge] = -1; F.ledge = -1; }
 function tryLedge(S, st, F, C) {
   // lgUp : ce coup attrape le rebord même en montant (Pip qui bat des ailes collé au bord s'y accroche)
-  // help : une recovery (up B) attrape aussi le rebord en montant, comme dans Smash
+  // help : une recovery (up B) attrape aussi le rebord en montant comme dans les jeux du genre
   if (F.lgc > 0 || F.pin.y > 0.6 || F.vy < -1 && !(F.act === 'att' && (C.moves[F.mv].lgUp || C.moves[F.mv].help))) return false;
   const ok = F.act === 'fall' || F.act === 'help' || F.act === 'tumble' || (F.act === 'adodge' && F.af > 20) || (F.act === 'att' && C.moves[F.mv].lg && F.af > (C.moves[F.mv].lg | 0));
   if (!ok) return false;
@@ -728,12 +728,12 @@ function physics(S, st, F, C, K) {
   }
   // les côtés et le dessous du sol : on ne passe pas au travers
   for (const s0 of st.sol) {
-    // comme le dessin (et Smash), l'île se rétrécit sous le rebord : le mur penche vers l'intérieur, on glisse dessus
+    // comme le dessin, l'île se rétrécit sous le rebord : le mur penche vers l'intérieur, on glisse dessus
     const ins = Math.max(0, F.y - C.h - s0.y1 - 30) * 0.45, s = { x1: s0.x1 + ins, x2: s0.x2 - ins, y1: s0.y1, y2: s0.y2 };
     const w = C.r * 0.6;
     if (s.x1 < s.x2 && F.y > s.y1 + 0.5 && F.y - C.h < s.y2 && F.x > s.x1 - w && F.x < s.x2 + w) {
       if (py - C.h >= s.y2 - 1 && F.y - C.h < s.y2) {
-        // comme Smash : près du bord, la tête glisse sous le sol vers l'extérieur sans perdre la montée
+        // comme dans les jeux du genre : près du bord, la tête glisse sous le sol vers l'extérieur sans perdre la montée
         const dl = F.x - (s.x1 - w), dr = s.x2 + w - F.x;
         if (F.act !== 'hurt' && Math.min(dl, dr) < C.r + 70) { F.x = dl < dr ? Math.max(s.x1 - w, F.x - 14) : Math.min(s.x2 + w, F.x + 14); if (F.x > s.x1 - w && F.x < s.x2 + w) F.y = s.y2 + C.h; F.vx = 0; continue; }
         F.y = s.y2 + C.h; F.vy = Math.max(0, F.vy); F.ky = Math.abs(F.ky) * 0.5; continue;
@@ -783,7 +783,7 @@ function resolveHits(S) {
     }
   }
 }
-// deux coups au sol qui se croisent s'entrechoquent (comme dans Smash) : moins de 9 % d'écart, les deux reculent ; sinon seul le plus faible
+// deux coups au sol qui se croisent s'entrechoquent : moins de 9 % d'écart, les deux reculent ; sinon seul le plus faible
 const activeHb = F => { if (F.act !== 'att' || F.hl > 0 || F.gnd < 0) return []; const M = CHARS[F.ci].moves[F.mv]; return (M.hb || []).filter(h => h.t !== 'g' && F.af >= h.s && F.af <= h.e); };
 function clanks(S) {
   const fs = S.fs;
@@ -820,7 +820,7 @@ function pshield(S, A, T, h, hx, hy) {
   if (A && !h.proj) { A.hl = Math.floor(clamp(h.d * 0.45 + 4, 3, 14)); if (A.gnd >= 0) A.vx = -sgn(T.x - A.x) * Math.min(4, h.d * 0.12); moveMul(A); }
   evt(S, { t: 'parry', x: hx, y: hy, p: T.port, ps: 1 });
 }
-// les coups répétés s'usent (comme dans Smash) : la file des 9 derniers coups qui ont touché ; un coup absent de la file est « frais »
+// les coups répétés s'usent : la file des 9 derniers coups qui ont touché ; un coup absent de la file est « frais »
 function staleMul(A) { if (!A || !A.mv) return 1; let m = 1, fresh = 1; A.stq.forEach((k, i) => { if (k === A.mv) { m -= STALE[i]; fresh = 0; } }); return fresh ? 1.05 : m; }
 // le multiplicateur est calculé au premier coup qui porte, puis le coup entre dans la file (un coup à plusieurs touches compte une fois)
 function moveMul(A) { if (!A || !A.mv) return 1; if (A.m.stm == null) { A.m.stm = staleMul(A); A.stq.unshift(A.mv); if (A.stq.length > 9) A.stq.length = 9; } return A.m.stm; }
@@ -881,10 +881,10 @@ function applyHit(S, A, T, h, dir, hx, hy, isThrow, chg = 1) {
   T.lnk = h.ln ? 1 : 0;  // pris dans un coup à plusieurs touches : il ne tombe pas tant qu'il est sonné (même un lourd qui tombe vite reste dedans)
   T.tum = kb >= 80 ? 1 : 0;
   setAct(T, 'hurt'); T.mv = '';
-  // jab lock (comme Smash) : un petit coup sur un perso qui vient de tomber à terre (8 premières images) le garde au sol ; il se
+  // jab lock (comme dans les jeux du genre) : un petit coup sur un perso qui vient de tomber à terre (8 premières images) le garde au sol ; il se
   // relève ensuite tout seul, et on ne peut pas le bloquer deux fois de suite (pas de boucle)
   if (down && kb < 60 && T.gnd >= 0 && downAf <= 8 && !T.jl) { setAct(T, 'knock'); T.jl = 1; T.kx = dir * 1.5; T.ky = 0; T.hs = 0; T.tum = 0; }
-  // flip : le coup le retourne (Confusion) ; dz : il reste étourdi s'il regardait l'attaquant et qu'il est au sol (Entrave, comme Mewtwo)
+  // flip : le coup le retourne (Confusion) ; dz : il reste étourdi s'il regardait l'attaquant et qu'il est au sol
   if (h.flip) T.face = -T.face;
   if (h.dz && T.gnd >= 0 && T.face === -dir) { setAct(T, 'dizzy'); T.dizzy = Math.min(200, h.dz + p * 0.6); T.kx = T.ky = 0; T.hs = 0; }
   if (T.gnd >= 0) { if (T.ky < -3.5 || kb >= 60) { toAir(T); T.y -= 1; } else { T.ky = 0; } }
@@ -912,7 +912,7 @@ function spawnProj(S, F, o) {
 function stepProj(S, st) {
   for (const p of S.pr) {
     p.age++; p.vy += p.g || 0; p.vx += p.ax || 0; p.x += p.vx; p.y += p.vy;
-    // walk : il marche sur le sol (walk = sa demi-hauteur), fait demi-tour au bord, tombe s'il n'a plus de sol et saute s'il vole trop longtemps (le Mékakoopa)
+    // walk : il marche sur le sol (walk = sa demi-hauteur), fait demi-tour au bord, tombe s'il n'a plus de sol et saute s'il vole trop longtemps
     if (p.walk && !p.lt) { const g0 = st.sol.find(s => p.x > s.x1 && p.x < s.x2 && p.y + p.walk >= s.y1 - 2 && p.y + p.walk <= s.y1 + Math.max(14, p.vy + 2));
       if (g0) { p.y = g0.y1 - p.walk; p.vy = 0; p.air = 0; p.g = 0; const ah = p.x + sgn(p.vx) * p.walk; if (ah <= g0.x1 || ah >= g0.x2) p.vx = -p.vx; }
       else { p.vy = Math.min(p.vy + 0.9, 18); if ((p.air = (p.air | 0) + 1) > 50) p.dead = 1; } }
@@ -1023,7 +1023,7 @@ function fk(R, p) {
   else if (p.pl) { sa1 *= clamp(-f1[1] / (R.shin * 0.35), 0, 1); sa2 *= clamp(-f2[1] / (R.shin * 0.35), 0, 1); }  // pied posé : à plat sur le sol
   const wa = fa2 + p.w, wd = dirv(wa), tip = [w2[0] + wd[0] * R.wpn, w2[1] + wd[1] * R.wpn], mid = [w2[0] + wd[0] * R.wpn * 0.55, w2[1] + wd[1] * R.wpn * 0.55];
   const o = { hip, sh, hd, e1, w1, e2, w2, k1, f1, k2, f2, tip, mid, fa1, fa2, sa1, sa2, wa, ha: p.t + p.h, t: p.t, r: p.r || 0, pl: p.pl || 0 };
-  // la queue (Nyx, sur le corps de Mewtwo) : deux os depuis le bas du dos ; tm au milieu, tt au bout, qui frappent comme le reste
+  // la queue : deux os depuis le bas du dos ; tm au milieu, tt au bout, qui frappent comme le reste
   if (R.tail) { const tb = [hip[0] - tv[0] * R.torso * 0.08, hip[1] - tv[1] * R.torso * 0.08], u = dirv(p.q), v = dirv(p.q + p.qk), L = R.tail * 0.5;
     o.tb = tb; o.tm = [tb[0] + u[0] * L, tb[1] + u[1] * L]; o.tt = [o.tm[0] + v[0] * L, o.tm[1] + v[1] * L]; }
   if (p.r) {  // salto, vrille : tout le corps tourne autour du bassin
@@ -1088,7 +1088,7 @@ function bakeHits(C, M) {
   for (const h of M.hits) {
     for (let f = h.s; f <= h.e; f++) {
       const q = poseAt(M.pose, f), j = fk(R, groundMove(M) ? plantSupport(R, q) : q);
-      const ats = [].concat(h.at || 'w2'), blade = R.wpn > 0 && ats.includes('tip'), ts = blade && h.ts;  // ts : seul le bout de la lame (du milieu à la pointe), comme la pointe forte de Marth
+      const ats = [].concat(h.at || 'w2'), blade = R.wpn > 0 && ats.includes('tip'), ts = blade && h.ts;  // ts : seul le bout de la lame (du milieu à la pointe), comme la pointe forte du modèle
       for (const at of ats) {
         if (blade && at === 'mid') continue;  // la lame entière est déjà couverte par le segment de la pointe
         const pt = at === 'c' ? [0, -C.h * 0.5] : j[at], from = h.pt ? null : ts && at === 'tip' ? j.mid : SEG_FROM[at] && (at !== 'tip' && at !== 'mid' || R.wpn > 0) ? j[SEG_FROM[at]] : null;
@@ -1249,10 +1249,10 @@ function poseRaw(F, C, t) {
 // chute…) est commun. Rien ici ne touche à la partie : c'est seulement le dessin.
 // idle(t) et win(t) donnent une pose (t en images) ; walk donne les bras, l'arme et le buste pendant la marche (s1, s2 : balancement des bras).
 const STYLE = {
-  kael: {  // la garde de Marth : droit, le poids sur la jambe de derrière, la lame tenue bas devant lui, pointe vers le sol en biais, la main libre près de la hanche
+  kael: {  // la garde du modèle : droit, le poids sur la jambe de derrière, la lame tenue bas devant lui, pointe vers le sol en biais, la main libre près de la hanche
     idle: t => { const b = Math.sin(t * 0.045); return { t: 4, h: -3, y: 15 + b * 1.4, l1: -28, k1: 22, l2: 26, k2: 24, a1: -26, e1: 36 + b * 3, a2: 40 + b * 2, e2: 12, w: 4 - b * 2 }; },
     walk: { t: 4, h: -2, a1: -24, e1: 34, s1: 8, a2: 40, e2: 12, s2: 3, w: 4 },
-    // la course de Marth : penché en avant, l'épée tenue en arrière et basse, la lame presque à l'horizontale derrière lui ; la main libre balance devant
+    // la course du modèle : penché en avant, l'épée tenue en arrière et basse, la lame presque à l'horizontale derrière lui ; la main libre balance devant
     run: (sw, bob) => ({ t: 20 + bob * 2, h: -6 - bob, x: 6, a2: -52 + sw * 5, e2: 12, w: -42 - sw * 4, a1: 34 + sw * 34, e1: 64 - sw * 14 }),
     win: t => { const b = Math.sin(t * 0.06); return { t: -5, h: -12, y: 4, l1: -16, l2: 20, a1: -46, e1: 104, a2: 172 + b * 2, e2: 0, w: 0 }; },  // la lame levée droit vers le ciel, la main libre sur la hanche
   },
@@ -1384,7 +1384,7 @@ function kit(C, o = {}) {
   };
   const set = Object.assign({}, blade ? sw : fist);
   if (o.mix) for (const k of o.mix) set[k] = (blade ? fist : sw)[k];  // un perso à arme qui garde quelques coups de pied, et l'inverse
-  // pour les enchaînements (comme dans Smash) : on peut agir avant la fin de l'animation des coups aériens et inclinés, et on retombe vite
+  // pour les enchaînements : on peut agir avant la fin de l'animation des coups aériens et inclinés, et on retombe vite
   for (const k of ['nair', 'fair', 'bair', 'uair', 'dair', 'ftilt', 'utilt', 'dtilt']) {
     const M = set[k] = Object.assign({}, set[k]), e = Math.max(...M.hits.map(h => h.e)), air = /air$/.test(k);
     const ia = e + (air ? 13 : 12); if (ia < M.f) M.ia = ia;
@@ -1418,7 +1418,7 @@ function ledgeClimb(S, F, f) {
 // ===== 45-moves.js =====
 // Ce qui rend chaque perso unique en dehors de ses spéciaux : son rythme (un lourd frappe plus tard, un léger plus vite), sa prise
 // (portée, vitesse, chaîne ou ombre qui attrape de loin), ses coups de genou, ses lancers et quelques coups à lui (enchaînement rapide,
-// pointe de l'épée plus forte, armure sur le smash…). Repères : les valeurs de Smash Ultimate, à l'échelle de ce jeu.
+// pointe de l'épée plus forte, armure sur le smash…). Repères : les valeurs de référence, à l'échelle de ce jeu.
 const NORMALS = ['jab', 'jab2', 'jab3', 'jabr', 'jabf', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair'];
 // le même coup, plus lent (k > 1) ou plus rapide (k < 1)
 function retime(M, k) {
@@ -1430,8 +1430,8 @@ function retime(M, k) {
   if (M.hits) o.hits = M.hits.map(h => Object.assign({}, h, { s: r(h.s), e: Math.max(r(h.s), r(h.e)) }));
   return o;
 }
-// Les images des coups, par type de perso, d'après Smash Ultimate : [premier coup actif, images actives, première image où l'on peut agir,
-// retombée pour les aériens]. épée : Marth, Ike ; combattant : Mario, Ryu ; léger : Sheik, Pikachu ; lourd : Bowser, Ganondorf.
+// Les images des coups, par type de perso, de référence : [premier coup actif, images actives, première image où l'on peut agir,
+// retombée pour les aériens]. quatre types : épée, combattant, léger, lourd.
 const FRAMES = {
   sword: { jab: [5, 2, 20], jab2: [5, 2, 24], jab3: [6, 3, 34], ftilt: [7, 3, 30], utilt: [6, 6, 34], dtilt: [7, 2, 24], dashatk: [10, 4, 40],
     fsmash: [10, 4, 49], usmash: [13, 4, 50], dsmash: [6, 10, 52], nair: [6, 11, 39, 7], fair: [4, 4, 27, 7], bair: [7, 4, 33, 9], uair: [5, 5, 36, 8], dair: [7, 4, 49, 14] },
@@ -1454,7 +1454,7 @@ function reframe(M, fr) {
   o.hits = hs.map(h => Object.assign({}, h, { s: map(h.s), e: Math.max(map(h.s), map(h.e)) }));
   return o;
 }
-// le coup incliné de côté, orienté vers le haut (u = 1) ou le bas (u = -1) comme dans Smash : le membre qui frappe monte ou descend,
+// le coup incliné de côté, orienté vers le haut (u = 1) ou le bas (u = -1) comme dans les jeux du genre : le membre qui frappe monte ou descend,
 // le buste suit un peu, l'éjection part plus haut ou plus à plat
 function angleTilt(M, u) {
   const kick = M.hits.some(h => [].concat(h.at).some(a => a === 'f2' || a === 'k2')), d = 24 * u, s0 = Math.min(...M.hits.map(h => h.s));
@@ -1512,11 +1512,11 @@ const tipper = (M, s, e, r, tip, sour, a, b, g, el) => tune(M, {}, [hit(s, e, ['
 
 const MOVES = {
   // Kael : tous ses coups sont des arcs d'épée amples ; la pointe (tip) frappe plus fort que le milieu de la lame
-  // Kael : la prise et les lancers de Marth (prise 6, en courant 8 ; lancers 4 / 4 / 5 / 4) ; ses coups sont dans 45-signes.js
+  // Kael : la prise et les lancers du modèle (prise 6, en courant 8 ; lancers 4 / 4 / 5 / 4) ; ses coups sont dans 45-signes.js
   kael: { arch: 'sword', tempo: 1, pum: { d: 1.6, cd: 10, t: 'l' }, mv: (C, b, dm) => Object.assign(grabMv(C, { s: 6 }), {
     fthrow: thrw(b, 'fthrow', { d: 4, a: 45, b: 65, g: 62, t: 'l' }), bthrow: thrw(b, 'bthrow', { d: 4, a: 45, b: 60, g: 80 }),
     uthrow: thrw(b, 'uthrow', { d: 5, a: 90, b: 70, g: 72 }), dthrow: thrw(b, 'dthrow', { d: 4, a: 75, b: 55, g: 40 }) }) },
-  // Lyse : la prise et les lancers de Sheik (prise 6-7, finie à 36 ; en courant 8, finie à 44 ; chaque lancer : un coup puis le lancer,
+  // Lyse : la prise et les lancers du modèle (prise 6-7, finie à 36 ; en courant 8, finie à 44 ; chaque lancer : un coup puis le lancer,
   // avant 20 / 22, arrière 15 / 17, haut 19 / 21, bas 26 / 30) ; ses autres coups sont dans 45-signes.js
   lyse: { arch: 'light', tempo: 0.85, pum: { d: 1, cd: 6, t: 'v' }, mv: (C, b, dm) => { const GD = P(STYLE.lyse.idle(0)), G = P({ t: 28, x: 14, a1: 64, e1: 6, a2: 18, e2: 26, w: -70, l1: -32, k1: 18, l2: 36, k2: 24 });
     const KS = { y: 6, l1: -8, k1: 6 }, A = (...a) => P(Object.assign({}, ...a)), D = { a1: 40, e1: 10, a2: 10, e2: 30, w: -70 };
@@ -1539,7 +1539,7 @@ const MOVES = {
       pose: [[0, G], [10, A({ t: 50, y: 30, a1: 40, e1: 20, a2: 30, e2: 30, w: -40, l1: -40, k1: 40, l2: 50, k2: 70 })], [20, A({ t: 50, y: 30, a1: 40, e1: 20, a2: 30, e2: 30, w: -40, l1: -40, k1: 40, l2: 50, k2: 70 })],
         [26, A(KS, { t: 0, a1: -40, e1: 40, a2: 40, e2: 40, w: -6, l2: 70, k2: 30 }), 'o'], [30, A(KS, { t: -16, a1: -50, e1: 30, a2: 30, e2: 40, w: -6, l2: 120, k2: 0 }), 'o'],
         [38, A(KS, { t: -14, a1: -50, e1: 30, a2: 30, e2: 40, w: -6, l2: 116, k2: 4 })], [53, GD]] } }); } },
-  // Gorrok : la prise et les lancers de Ganondorf (prise 8-10, finie à 38 ; en courant 10, finie à 46 ; avant : un coup de poing puis le
+  // Gorrok : la prise et les lancers du modèle (prise 8-10, finie à 38 ; en courant 10, finie à 46 ; avant : un coup de poing puis le
   // lancer à 11 ; arrière : un coup de coude derrière, lancé à 12 ; haut : un coup qui le soulève à 11 ; bas : plaqué au sol à 23) ;
   // ses autres coups sont dans 45-signes.js
   gorrok: { arch: 'heavy', tempo: 1.22, pum: { d: 1.6, cd: 14 }, mv: (C, b, dm) => { const G = P({ t: 30, x: 12, a1: 40, e1: 30, a2: 46, e2: 6, w: 90, l1: -26, k1: 16, l2: 34, k2: 24 }), GD = P(STYLE.gorrok.idle(0));
@@ -1559,10 +1559,10 @@ const MOVES = {
     const S = (...a) => { const q = A({ a2: 30, e2: 52, sa: 180 }, ...a); q.w = q.sa - (q.a2 + q.e2 + (q.t || 0) * 0.6); delete q.sa; return P(q); };
     const ST = { l1: -30, k1: 16, l2: 34, k2: 24 }, LG = { y: 20, l1: -44, k1: 6, l2: 50, k2: 50 };
     const G = S({ t: 24, x: 16, a1: 76, e1: 6 }, ST);
-    const gm = grabMv(C, { s: 7, act: 1, f: 38, r: 0.1, hand: 'w1', pose: G });  // Palutena : la prise sort à 7, en courant à 10
+    const gm = grabMv(C, { s: 7, act: 1, f: 38, r: 0.1, hand: 'w1', pose: G });  // le modèle : la prise sort à 7, en courant à 10
     gm.dgrab = Object.assign({}, gm.dgrab, { pose: gm.dgrab.pose.map(([f, q, e], i) => [f, i === 1 ? Object.assign({}, q, { y: q.y + 5 }) : q, e]) });
     return Object.assign(gm, rapidJab(C, b, dm, 'a'), {
-      // les lancers de Palutena, raccourcis (retour de Nolan : ceux de Palutena, lâchés à 17-25 images, semblaient figer le jeu) et donnés au bâton
+      // les lancers du modèle, raccourcis (retour de Nolan : ceux du modèle, lâchés à 17-25 images, semblaient figer le jeu) et donnés au bâton
       // avant : elle arme le bâton puis le balaie devant elle, l'éclat le repousse (12)
       fthrow: { f: 36, thr: { f: 12, d: 9, a: 45, b: 60, g: 60, t: 'a' }, pose: [[0, G], [6, S({ t: -10, x: -4, a1: 60, e1: 60, a2: 150, e2: 30, sa: 200 }, ST)], [12, S({ t: 22, x: 12, a1: 70, e1: 40, a2: 96, e2: 0, sa: 90 }, LG), 'o'],
         [18, S({ t: 20, x: 12, a1: 70, e1: 40, a2: 90, e2: 4, sa: 84 }, LG)], [36, GD]] },
@@ -1578,10 +1578,10 @@ const MOVES = {
         pose: [[0, G], [8, S({ t: -6, h: -8, a1: 120, e1: 30, a2: 160, e2: 10, sa: 190 }, ST)], [16, S({ t: 34, a1: 60, e1: 20, a2: 60, e2: 0, sa: 20 }, LG, { y: 34 }), 'o'], [22, S({ t: 32, a1: 62, e1: 20, a2: 62, e2: 4, sa: 22 }, LG, { y: 34 })], [38, GD]] } }); } },
   volt: { arch: 'fighter', tempo: 1.05, pum: { d: 1.3, cd: 12, t: 'e' }, mv: (C, b, dm) => { const GD = P(STYLE.volt.idle(0)), A = (...a) => P(Object.assign({}, ...a));
     const ST = { l1: -24, k1: 14, l2: 28, k2: 18 }, LG = { y: 22, l1: -46, k1: 6, l2: 52, k2: 50 }, G = A({ t: 26, x: 18, a1: 30, e1: 70, a2: 72, e2: 6 }, ST);
-    const gm = grabMv(C, { s: 6, act: 1, f: 36, r: 0.12, pose: G });  // la prise de Mega Man : elle sort à 6, en courant à 9
+    const gm = grabMv(C, { s: 6, act: 1, f: 36, r: 0.12, pose: G });  // la prise du modèle : elle sort à 6, en courant à 9
     gm.dgrab = Object.assign({}, gm.dgrab, { pose: gm.dgrab.pose.map(([f, q, e], i) => [f, i === 1 ? Object.assign({}, q, { y: q.y + 6 }) : q, e]) });
     return Object.assign(gm, {
-      // les lancers de Mega Man ; avant : un direct du poing qui le repousse (10)
+      // les lancers du modèle ; avant : un direct du poing qui le repousse (10)
       fthrow: { f: 31, thr: { f: 10, d: 8, a: 45, b: 60, g: 66, t: 'e' }, pose: [[0, G], [6, A({ t: -6, x: -4, a1: 40, e1: 90, a2: 30, e2: 120 }, ST)], [10, A({ t: 26, x: 16, a1: -30, e1: 40, a2: 88, e2: 0 }, LG), 'o'], [16, A({ t: 24, x: 16, a1: -30, e1: 40, a2: 86, e2: 4 }, LG)], [31, GD]] },
       // arrière : il le fait passer par-dessus sa tête et le plaque derrière lui (18)
       bthrow: { f: 42, thr: { f: 18, d: 11, a: 45, b: 60, g: 78, t: 'e', at: f => [Math.cos(Math.min(1, f / 16) * Math.PI) * 0.95, Math.sin(Math.min(1, f / 16) * Math.PI) * 90] },
@@ -1599,13 +1599,13 @@ const MOVES = {
     jab3: tune(b.jab3, {}, [hit(6, 8, ['f2', 'k2'], C.h * 0.1, 5 * dm, 45, 58, 95, { t: 'f' })]),
     fthrow: thrw(b, 'fthrow', { d: 9, a: 40, b: 65, g: 60, t: 'f' }), bthrow: thrw(b, 'bthrow', { d: 9, a: 45, b: 58, g: 76, t: 'f' }),
     uthrow: thrw(b, 'uthrow', { d: 7, a: 90, b: 65, g: 55 }), dthrow: thrw(b, 'dthrow', { d: 6, a: 85, b: 45, g: 35, t: 'f' }) }) },
-  morgane: { arch: 'heavy', tempo: 1.1, pum: { d: 2.2, cd: 12, t: 'w' }, mv: (C, b) => Object.assign(grabMv(C, { s: 9, act: 1, f: 36, r: 0.11 }), {  // prise et lancers de Cloud (ultimateframedata) : prise 9-10, finie à 36
+  morgane: { arch: 'heavy', tempo: 1.1, pum: { d: 2.2, cd: 12, t: 'w' }, mv: (C, b) => Object.assign(grabMv(C, { s: 9, act: 1, f: 36, r: 0.11 }), {  // prise et lancers du modèle : prise 9-10, finie à 36
     fsmash: tune(b.fsmash, {}, b.fsmash.hits.map(h => Object.assign({}, h, { d: h.d * 1.1, b: h.b + 4 }))),  // l'ancre : lente et très lourde
     dair: tune(b.dair, {}, b.dair.hits.map((h, i) => Object.assign({}, h, i ? {} : { b: h.b + 8, d: h.d + 2 }))),
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 9, d: 3, a: 45, b: 62, g: 70, pre: [[7, 4]] }), { f: 35 }), bthrow: Object.assign(thrw(b, 'bthrow', { f: 15, d: 3, a: 45, b: 60, g: 84, pre: [[13, 3]] }), { f: 31 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 15, d: 4, a: 90, b: 66, g: 66, pre: [[8, 2], [13, 2.5]] }), { f: 50 }), dthrow: Object.assign(thrw(b, 'dthrow', { f: 18, d: 7, a: 70, b: 60, g: 50, t: 'w' }), { f: 43 }) }) },
   // Nyx : ses mains deviennent de grandes griffes d'ombre quand elle frappe ; les coups touchent sur toute la griffe
-  // Nyx (Mewtwo) : prise 7-8 (finie à 39), en courant 10 ; lancers de Mewtwo : avant = elle le jette puis tire cinq petites boules d'ombre,
+  // Nyx : prise 7-8 (finie à 39), en courant 10 ; lancers du modèle : avant = elle le jette puis tire cinq petites boules d'ombre,
   // arrière 30, haut 43 (le lancer qui éjecte), bas 16 puis 18. Les coups normaux sont dans 45-signes.js (SIG.nyx).
   nyx: { arch: 'fighter', tempo: 1, pum: { d: 1.3, cd: 6, t: 'd' }, mv: (C, b, dm) => Object.assign(grabMv(C, { s: 7, f: 39, r: 0.11 }), rapidJab(C, b, dm, 'd'), {
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 19, d: 3, a: 45, b: 50, g: 40, t: 'd' }), { f: 81,
@@ -1613,13 +1613,13 @@ const MOVES = {
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 30, d: 10, a: 45, b: 60, g: 74, t: 'd' }), { f: 54 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 43, d: 12, a: 90, b: 70, g: 92, t: 'd' }), { f: 79 }),
     dthrow: Object.assign(thrw(b, 'dthrow', { f: 18, d: 5, a: 75, b: 60, g: 45, pre: [[16, 4]], t: 'd' }), { f: 41 }) }) },
-  // Pip : la prise et les lancers de Falco (prise 6, finie à 34 ; lancers : un coup puis le lancer)
+  // Pip : la prise et les lancers du modèle (prise 6, finie à 34 ; lancers : un coup puis le lancer)
   pip: { arch: 'light', tempo: 0.85, pum: { d: 1.3, cd: 5 }, mv: (C, b, dm) => Object.assign(grabMv(C, { s: 6, f: 34, r: 0.13 }), rapidJab(C, b, dm, 'v'), {
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 12, d: 3, a: 45, b: 60, g: 60, pre: [[10, 4]] }), { f: 33 }),
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 11, d: 3, a: 45, b: 60, g: 75, pre: [[9, 6]] }), { f: 41 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 9, d: 4, a: 90, b: 70, g: 70, pre: [[7, 4]] }), { f: 38 }),
     dthrow: Object.assign(thrw(b, 'dthrow', { f: 33, d: 3, a: 80, b: 60, g: 45, pre: [[26, 2]] }), { f: 43 }) }) },
-  // Sable : la prise au fouet plasma de ZSS (longue, 15-25) et ses lancers
+  // Sable : la prise au fouet plasma du modèle (longue, 15-25) et ses lancers
   sable: { arch: 'light', tempo: 1, pum: { d: 1.3, cd: 5 }, mv: (C, b) => Object.assign(grabMv(C, { s: 15, act: 10, f: 58, dx: 110, r: 0.12, teth: 'm' }), {
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 9, d: 4, a: 33, b: 58, g: 75, pre: [[8, 5]], t: 'e' }), { f: 39 }),
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 11, d: 6, a: 45, b: 72, g: 45, pre: [[9, 2]], t: 'e' }), { f: 47 }),
@@ -1642,13 +1642,13 @@ const aer = o => { const e = Math.max(...o.hits.map(h => h.e)), ia = e + 13; ret
 const TUCK = { l1: -20, k1: 80, l2: 30, k2: 90 };
 
 const SIG = {
-  // Kael : l'escrimeur de l'aube, sur les images de Marth (Smash Ultimate, REF-SSBU.md) : chaque coup sort, touche et finit aux mêmes
+  // Kael : l'escrimeur de l'aube, sur les images du modèle : chaque coup sort, touche et finit aux mêmes
   // images ; la pointe de l'épée frappe plus fort que le reste (KAEL_TP : dégâts pointe / reste). Les arcs et le corps suivent les
-  // animations de Marth (ultimateframedata.com) : K(S, …) tient la lame à l'angle S (0 en bas, 90 devant, 180 en haut, 270 derrière).
+  // animations du modèle : K(S, …) tient la lame à l'angle S (0 en bas, 90 devant, 180 en haut, 270 derrière).
   kael: (C, b, dm) => { const R = C.h * 0.1, TP = KAEL_TP, K = KAEL_K, A = (...a) => Object.assign({}, ...a),
       TK = { l1: 22, k1: 116, l2: 56, k2: 104 },  // en l'air, genoux ramenés sous lui
       GD = P(STYLE.kael.idle(0)),  // chaque coup part de sa garde et y revient
-      // Marth frappe bas et large : genoux pliés, fentes profondes, la main libre part devant pour l'équilibre
+      // le modèle frappe bas et large : genoux pliés, fentes profondes, la main libre part devant pour l'équilibre
       ST = { y: 18, l1: -30, k1: 24, l2: 34, k2: 40 },                           // campé, genoux pliés
       WD = { y: 24, l1: -40, k1: 12, l2: 42, k2: 50 },                           // large, après un coup
       LG = { y: 38, l1: -60, k1: 4, l2: 66, k2: 96 },                            // la fente profonde
@@ -1708,7 +1708,7 @@ const SIG = {
       dsmash: own({ f: 55, chg: 4, pose: [[0, GD], [4, K(230, A({ t: 10, A: 40, E: 120, a1: 40 }, CR))], [6, K(86, A({ t: 34, x: 8, A: 82, E: 2, a1: -90 }, KN)), 'o'], [11, K(84, A({ t: 34, x: 8, A: 80, E: 2, a1: -90 }, KN))],
           [17, K(266, A({ t: 24, A: 160, E: 92, a1: 40 }, KN))], [21, K(-86, A({ t: 20, x: -8, A: -80, E: 2, a1: 90 }, KN)), 'o'], [30, K(-88, A({ t: 20, x: -8, A: -82, E: 2, a1: 90 }, KN))], [55, GD]],
         hits: TP(6, 7, R, 12 * dm, 8 * dm, 30, 32, 92, { id: 1 }).concat(TP(21, 23, R, 17 * dm, 12 * dm, 30, 34, 96, { id: 2, ax: 1 })) }),
-      // neutre aérien (Marth) : genoux ramenés haut, bras en croix (3-4, la lame en arrière vers le bas), la lame passe au-dessus de lui et
+      // neutre aérien : genoux ramenés haut, bras en croix (3-4, la lame en arrière vers le bas), la lame passe au-dessus de lui et
       // tranche devant (6-7) ; bras en croix à nouveau, la lame levée derrière (10-14) ; puis un tour complet : devant (15-16), derrière (17-18),
       // de nouveau devant (19-21) ; il retombe recroquevillé, les bras ouverts
       nair: (NT => own({ f: 49, ll: 7, pose: [[0, GD], [1, K(-36, A({ t: -2, A: -50, E: 12, a1: 60, e1: 24 }, NT))], [3, K(-58, A({ t: -4, A: -92, E: 6, a1: 84, e1: 10 }, NT))], [4, K(-62, A({ t: -4, A: -96, E: 6, a1: 86, e1: 8 }, NT))],
@@ -1723,7 +1723,7 @@ const SIG = {
           [7, K(94, A({ t: 8, A: 94, E: 2 }, TK)), 'lin'], [8, K(46, A({ t: 14, A: 58, E: 0 }, TK)), 'lin'], [11, K(12, A({ t: 16, A: 30, E: 4 }, TK)), 'o'], [18, K(10, A({ t: 14, A: 28, E: 6 }, TK))], [37, GD]],
         hits: TP(6, 8, R, 11.5 * dm, 8 * dm, 361, 30, 92) }, 1),
       // arrière aérien : la lame dressée devant son visage, il se retourne (image 5, turn) et tranche en remontant, du bas jusqu'au-dessus
-      // de lui (7-11) ; il reste tourné ensuite, comme Marth
+      // de lui (7-11) ; il reste tourné ensuite, comme le modèle
       bair: own({ f: 39, ll: 10, turn: 5, pose: [[0, GD], [3, K(166, A({ t: -4, A: 96, E: 64 }, TK))], [5, K(-4, A({ t: 8, A: 4, E: 16 }, TK))], [7, K(50, A({ t: 10, A: 52, E: 2 }, TK)), 'lin'],
           [9, K(96, A({ t: 6, A: 94, E: 4 }, TK)), 'lin'], [11, K(142, A({ t: 0, A: 136, E: 8 }, TK)), 'o'], [17, K(166, A({ t: -4, A: 156, E: 12 }, TK))], [39, GD]],
         hits: TP(7, 11, R, 12.5 * dm, 9 * dm, 361, 30, 98) }, 1),
@@ -1736,8 +1736,8 @@ const SIG = {
           [11, K(0, A({ t: 10, A: 2, E: 2 }, TK)), 'lin'], [12, K(40, A({ t: 8, A: 40, E: 2 }, TK)), 'lin'], [13, K(62, A({ t: 6, A: 60, E: 2 }, TK)), 'o'], [20, K(80, A({ t: 4, A: 76, E: 4 }, TK))], [59, GD]],
         hits: [hit(11, 11, ['tip'], R * 1.15, 15 * dm, 270, 30, 84, { t: 'l', id: 1 })].concat(TP(9, 13, R, 14 * dm, 12 * dm, 361, 30, 84, { id: 1 })) }, 1),
     }; },
-  // Lyse : la ninja du vent, sur les images de Sheik (Smash Ultimate, ultimateframedata.com) : chaque coup sort, touche et finit aux
-  // mêmes images, avec les dégâts de Sheik. La dague dans la main de devant, les coups de pied comme Sheik ; au sol, le pied d'appui
+  // Lyse : la ninja du vent, sur les images du modèle : chaque coup sort, touche et finit aux
+  // mêmes images, avec les dégâts du modèle. La dague dans la main de devant, les coups de pied comme le modèle ; au sol, le pied d'appui
   // reste posé (le genou ne passe jamais sous le sol), en l'air les genoux sont ramenés.
   lyse: (C, b, dm) => { const R = C.h * 0.1, BL = ['tip', 'mid'], BW = ['tip', 'mid', 'w2'], FT = ['f2', 'k2'], BK = ['f1', 'k1'], A = (...a) => Object.assign({}, ...a);
     const GD = P(STYLE.lyse.idle(0)), V = { t: 'v' }, v = o => A(V, o),
@@ -1763,7 +1763,7 @@ const SIG = {
       jabf: own({ exact: 1, f: 35, pose: [[0, s2], [3, P(A({ t: 10, a2: 20, e2: 30, w: 30, a1: 30, e1: 60 }, ST, { y: 34 }))], [5, P(A({ t: 34, x: 18, a2: 100, e2: 0, w: 0, a1: -70, e1: 20 }, LG)), 'o'],
           [12, P(A({ t: 34, x: 18, a2: 104, e2: 4, w: 0, a1: -70, e1: 20 }, LG))], [35, GD]],
         hits: [hit(5, 6, BL, R * 1.1, 2, 361, 42, 110, V)] }),
-      // les inclinés de Sheik : un coup de pied vif devant qui enchaîne sur lui-même (5-8), un coup de pied tout droit vers le haut
+      // les inclinés du modèle : un coup de pied vif devant qui enchaîne sur lui-même (5-8), un coup de pied tout droit vers le haut
       // qui touche deux fois (5-8 puis 16-23), et un balayage au ras du sol qui soulève (5-6)
       ftilt: own({ exact: 1, f: 24, pose: [[0, GD], [3, P(A({ t: -10, l2: 60, k2: 90, a1: -30, a2: 40, e2: 50 }, KS))], [5, P(A({ t: -22, l2: 112, k2: 0, a1: -40, e1: 30, a2: 20, e2: 40, w: 0 }, KS)), 'o'],
           [9, P(A({ t: -22, l2: 110, k2: 4, a1: -40, e1: 30, a2: 20, e2: 40, w: 0 }, KS))], [24, GD]],
@@ -1795,7 +1795,7 @@ const SIG = {
           [8, P(A({ t: 4, x: 4, a2: 30, e2: 20, a1: -70, e1: 20, w: 0 }, CR)), 'o'], [9, P(A({ t: 4, x: 4, a2: 30, e2: 20, a1: -70, e1: 20, w: 0 }, CR))], [12, P(A({ t: 10, a2: 50, e2: 30, a1: -40, e1: 40, w: 0 }, LW))],
           [15, P(A({ t: 30, x: -4, a2: 80, e2: 20, a1: -40, e1: 30, w: 0 }, CB)), 'o'], [16, P(A({ t: 30, x: -4, a2: 80, e2: 20, a1: -40, e1: 30, w: 0 }, CB))], [30, P(A({ t: 10, a2: 50, e2: 30, a1: -40, e1: 40, w: 0 }, LW, { y: 36 }))], [48, GD]],
         hits: [hit(8, 9, FT, R * 1.1, 4, 361, 55, 90, v({ id: 1 })), hit(15, 16, BK, R * 1.1, 6, 361, 62, 110, v({ id: 2 }))] }),
-      // neutre aérien (Sheik) : un coup de pied tendu en tournant, net au début (3-6), plus faible ensuite (7-30) ; moins fort qu'avant (retour de Nolan)
+      // neutre aérien : un coup de pied tendu en tournant, net au début (3-6), plus faible ensuite (7-30) ; moins fort qu'avant (retour de Nolan)
       nair: own({ exact: 1, f: 49, ll: 6, pose: [[0, AG], [2, P({ t: -6, l2: 70, k2: 60, l1: -20, k1: 90, a1: -60, a2: -40, e2: 30, w: 0 })],
           [3, P({ t: -14, l2: 96, k2: 0, l1: -20, k1: 100, a1: -70, e1: 20, a2: -50, e2: 30, w: 0, r: 0 }), 'o'], [12, P({ t: -14, l2: 96, k2: 0, l1: -20, k1: 100, a1: -70, e1: 20, a2: -50, e2: 30, w: 0, r: -360 }), 'lin'],
           [30, P({ t: -14, l2: 92, k2: 6, l1: -20, k1: 100, a1: -70, e1: 20, a2: -50, e2: 30, w: 0, r: -360 })], [49, Object.assign({}, AG, { r: -360 })]],
@@ -1818,7 +1818,7 @@ const SIG = {
         hits: raps(4, 12, 4, ['f2', 'f1'], R * 1.05, 1, 'v').concat([hit(23, 24, ['f2', 'k2', 'f1'], R * 1.15, 4, 85, 55, 130, v({ id: 20 }))]) }),
       // bas aérien (retour de Nolan : plus vif, il enfonce) : un court arrêt en l'air, elle se ramasse, puis plonge en biais le pied en
       // avant (9-12, il enfonce fort) ; plus faible ensuite (13-25)
-      // posée pendant la plongée : un coup au ras du sol (1-2), comme Sheik, puis la retombée
+      // posée pendant la plongée : un coup au ras du sol (1-2), comme le modèle, puis la retombée
       dair: aer({ exact: 1, f: 44, ll: 18, land: (S, F, C) => { if (F.af >= 9 && F.af <= 25) { startMove(S, F, 'dairl'); return; }
           F.ll = F.af < 8 || F.af > 31 ? 3 : 18; if (C.alc && F.m.con) F.ll = Math.max(3, Math.ceil(F.ll / 2)); setAct(F, 'land'); },
         on: (S, F, f) => { if (F.gnd >= 0) return; if (f < 9) { F.vy = Math.min(F.vy, 2); F.vx *= 0.9; } else if (f <= 25) { F.vy = 24; F.vx = F.face * 7; } },
@@ -1829,8 +1829,8 @@ const SIG = {
       dairl: own({ exact: 1, f: 22, pose: [[0, P(A({ t: 30, a2: 120, e2: 30, a1: 100, e1: 30, w: 0 }, LW))], [2, P(A({ t: 24, a2: 60, e2: 20, a1: -40, e1: 40, w: 0 }, LW)), 'o'], [22, GD]],
         hits: [hit(1, 2, ['f2', 'k2', 'f1', 'k1'], R * 1.2, 4, 45, 60, 50, V)] }) };
   },
-  // Gorrok : le golem des cimes, sur les images de Ganondorf (Smash Ultimate, ultimateframedata.com) : chaque coup sort, touche et finit
-  // aux mêmes images, avec les dégâts de Ganondorf. Là où Ganondorf a son épée (les smashs), Gorrok frappe des deux poings. Au sol, le pied
+  // Gorrok : le golem des cimes, sur les images du modèle : chaque coup sort, touche et finit
+  // aux mêmes images, avec les dégâts du modèle. Là où le modèle a son épée (les smashs), Gorrok frappe des deux poings. Au sol, le pied
   // d'appui reste posé ; en l'air, les genoux sont ramenés.
   gorrok: (C, b, dm) => { const R = C.h * 0.1, FS = ['w2', 'e2'], BF = ['w2', 'w1'], FT = ['f2', 'k2'], A = (...a) => Object.assign({}, ...a);
     const GD = P(STYLE.gorrok.idle(0)),
@@ -1844,32 +1844,32 @@ const SIG = {
       B1 = { a1: 12, e1: 20 }, B2 = { a2: 22, e2: 24 };                    // le bras de derrière, celui de devant, au repos
     const HUP = P(A({ t: -16, a1: 190, e1: 10, a2: 186, e2: 10 }, WD, { y: 22 }));  // les deux poings levés au-dessus de la tête
     return {
-      // jab (Ganondorf) : le bras de devant ramené contre la poitrine, puis un revers du poing devant, à hauteur d'épaule, en avançant
+      // jab : le bras de devant ramené contre la poitrine, puis un revers du poing devant, à hauteur d'épaule, en avançant
       // d'un pas (7-8) ; l'autre bras ne bouge pas
       jab: own({ exact: 1, f: 26, nx: '', pose: [[0, GD], [4, P(A({ t: 10, a2: 150, e2: 120 }, B1, ST))], [7, P(A({ t: 26, x: 10, a2: 84, e2: 0 }, B1, LG)), 'o'],
           [12, P(A({ t: 24, x: 10, a2: 88, e2: 6 }, B1, LG))], [26, GD]],
         hits: [hit(7, 8, FS, R * 1.1, 11, 361, 40, 70)] }),
-      // avant incliné (Ganondorf) : un coup de pied tendu devant à hauteur de hanche, le buste en arrière, les bras restent le long du corps
+      // avant incliné : un coup de pied tendu devant à hauteur de hanche, le buste en arrière, les bras restent le long du corps
       // (10-12), le pied plus fort que le genou
       ftilt: own({ exact: 1, f: 39, pose: [[0, GD], [6, P(A({ t: 6 }, B1, B2, KS, { l2: 70, k2: 110 }))], [10, P(A({ t: -14 }, B1, B2, KS, { l2: 96, k2: 0 })), 'o'],
           [16, P(A({ t: -14 }, B1, B2, KS, { l2: 94, k2: 4 }))], [39, GD]],
         hits: [hit(10, 12, ['f2'], R * 1.1, 14, 361, 30, 92, { id: 1 }), hit(10, 12, ['k2'], R, 13, 361, 30, 90, { id: 1 })] }),
-      // haut incliné (le coup de pied volcan de Ganondorf) : les poings serrés le long du corps, il lève la jambe tendue très lentement
+      // haut incliné : les poings serrés le long du corps, il lève la jambe tendue très lentement
       // devant lui, puis la détend vers le ciel dans une explosion (60-61, plus faible 62-63)
       utilt: own({ exact: 1, f: 95, pose: [[0, GD], [6, P(A({ t: 8 }, B1, B2, KS, { l2: 20, k2: 10 }))], [30, P(A({ t: 2 }, B1, B2, KS, { l2: 80, k2: 0 }))],
           [56, P(A({ t: -6 }, B1, B2, KS, { l2: 120, k2: 0 }))], [60, P(A({ t: -14 }, B1, B2, KS, { l2: 140, k2: 0 })), 'o'], [62, P(A({ t: -22 }, B1, B2, KS, { l2: 170, k2: 0 }))],
           [72, P(A({ t: -20 }, B1, B2, KS, { l2: 166, k2: 4 }))], [95, GD]],
         on: (S, F, f) => { if (f === 60) evt(S, { t: 'quake', x: F.x + F.face * 40, y: F.y - C.h * 1.1 }); },
         hits: [hit(60, 61, FT, R * 1.5, 24, 80, 30, 88, { id: 1 }), hit(62, 63, FT, R * 1.3, 13, 80, 30, 80, { id: 1 })] }),
-      // bas incliné (Ganondorf) : accroupi, la jambe de devant part au ras du sol (10-12), les bras restent près du corps
+      // bas incliné : accroupi, la jambe de devant part au ras du sol (10-12), les bras restent près du corps
       dtilt: own({ exact: 1, f: 35, pose: [[0, GD], [6, P(A({ t: 20 }, B1, B2, CR, { l2: 30, k2: 70 }))], [10, P(A({ t: 12, x: 6 }, B1, B2, CR)), 'o'],
           [16, P(A({ t: 12, x: 6 }, B1, B2, CR))], [35, GD]],
         hits: [hit(10, 12, FT, R * 1.1, 14, 30, 50, 70)] }),
-      // attaque en course (Ganondorf) : une charge de l'épaule, penché en avant, le bras de devant collé au corps (10-12 net, 13-19 plus faible)
+      // attaque en course : une charge de l'épaule, penché en avant, le bras de devant collé au corps (10-12 net, 13-19 plus faible)
       dashatk: Object.assign({}, b.dashatk, own({ exact: 1, f: 37, pose: [[0, P(A({ t: 30 }, B1, B2, ST))], [7, P(A({ t: 16, x: -6, a2: 10, e2: 60 }, B1, WD))],
           [10, P(A({ t: 44, x: 18, a2: 0, e2: 30 }, B1, LG)), 'o'], [19, P(A({ t: 42, x: 18, a2: 2, e2: 32 }, B1, LG))], [37, GD]],
         hits: [hit(10, 12, ['c', 'e2'], R * 1.35, 15, 40, 50, 80, { id: 1 }), hit(13, 19, ['c', 'e2'], R * 1.2, 11, 40, 40, 70, { id: 1 })] })),
-      // les smashs de Donkey Kong, à deux bras :
+      // les smashs du modèle, à deux bras :
       // smash avant : les deux bras armés loin derrière (charge à l'image 14), puis lancés devant pour frapper des deux mains jointes
       // (22-23) ; les bras et la tête ne peuvent pas être touchés de 20 à 26, il encaisse pendant l'élan
       fsmash: own({ exact: 1, f: 54, chg: 14, arm: [3, 19], intArm: [20, 26], intHead: [20, 26], pose: [[0, GD], [14, P(A({ t: -10, x: -10, a1: -60, e1: 20, a2: -50, e2: 20 }, WD))],
@@ -1888,7 +1888,7 @@ const SIG = {
         on: (S, F, f) => { if (f === 11) for (const d of [1, -1]) evt(S, { t: 'thud', x: F.x + F.face * d * C.h * 0.35, y: F.y }); },
         hits: [hit(11, 12, ['w2'], R * 1.3, 17, 32, 40, 90, { id: 1, ax: 1 }), hit(11, 12, ['w1'], R * 1.3, 17, 32, 40, 90, { id: 2, ax: 1 }),
           hit(13, 14, ['w2', 'e2'], R * 1.2, 18, 32, 42, 92, { id: 1, ax: 1 }), hit(13, 14, ['w1', 'e1'], R * 1.2, 18, 32, 42, 92, { id: 2, ax: 1 })] }),
-      // neutre aérien (Ganondorf) : deux coups de pied, le pied de devant (7-8 net, 9-12 plus faible) puis l'autre, plus haut et plus fort
+      // neutre aérien : deux coups de pied, le pied de devant (7-8 net, 9-12 plus faible) puis l'autre, plus haut et plus fort
       // (17-18 net, 19-26) ; en descendant vite après le premier, il touche le sol avant le second (qui ne sort pas) ; ac : sans retombée
       // s'il se pose avant l'image 4 ou dès la 37
       nair: own({ exact: 1, f: 40, ll: 10, ac: [4, 37], pose: [[0, AG], [4, P({ t: -4, l2: 40, k2: 100, l1: -10, k1: 90, a1: -40, e1: 60, a2: 40, e2: 60 })],
@@ -1897,12 +1897,12 @@ const SIG = {
           [26, P({ t: -20, l1: 100, k1: 6, l2: -30, k2: 80, a1: -60, e1: 30, a2: -40, e2: 40 })], [40, AG]],
         hits: [hit(7, 8, ['f2', 'k2'], R * 1.1, 7, 361, 30, 60, { id: 1 }), hit(9, 12, ['f2', 'k2'], R, 5.25, 361, 20, 50, { id: 1 }),
           hit(17, 18, ['f1', 'k1'], R * 1.15, 12, 361, 30, 98, { id: 2 }), hit(19, 26, ['f1', 'k1'], R * 1.05, 9.5, 361, 26, 90, { id: 2 })] }, 1),
-      // avant aérien (Ganondorf) : le poing de devant levé au-dessus de la tête, puis abattu devant lui en arc (14-19), le bout plus fort ;
+      // avant aérien : le poing de devant levé au-dessus de la tête, puis abattu devant lui en arc (14-19), le bout plus fort ;
       // l'autre bras ne bouge pas
       fair: aer({ exact: 1, f: 44, ll: 13, pose: [[0, AG], [10, P(A({ t: -16, a2: 200, e2: 10 }, B1, TK))], [14, P(A({ t: 20, a2: 100, e2: 0 }, B1, TK)), 'o'],
           [19, P(A({ t: 28, a2: 40, e2: 4 }, B1, TK)), 'lin'], [28, P(A({ t: 24, a2: 36, e2: 10 }, B1, TK))], [44, AG]],
         hits: [hit(14, 19, ['w2'], R * 1.35, 18, 361, 32, 90, { id: 1 }), hit(14, 19, ['e2'], R * 1.15, 17, 361, 30, 88, { id: 1 })] }),
-      // arrière aérien (Ganondorf, relevé image par image sur le gif d'ultimateframedata) : il ne se retourne pas. Ramassé, les deux
+      // arrière aérien (le modèle, relevé image par image sur le gif d' : il ne se retourne pas. Ramassé, les deux
       // poings devant la poitrine (1-5), il arme le bras de derrière en travers (7), puis penche tout le buste vers l'arrière et lance un revers,
       // le bras de derrière tendu à l'horizontale derrière lui, la jambe de devant tendue devant pour l'équilibre (10 net, 11-12) ; il tient
       // la pose jusqu'à 25 puis se ramasse. ax : l'adversaire part du côté où il est touché (derrière)
@@ -1920,7 +1920,7 @@ const SIG = {
           [16, P(A({ t: 0, a1: 150, e1: 30, a2: 140, e2: 30 }, { l1: -6, k1: 4, l2: 12, k2: 4 })), 'o'], [24, P(A({ t: 0, a1: 150, e1: 30, a2: 140, e2: 30 }, { l1: -6, k1: 8, l2: 12, k2: 8 }))], [44, AG]],
         hits: [hit(16, 18, ['f1', 'f2'], R * 1.2, 19, 270, 30, 80, { id: 1 }), hit(16, 18, ['k1', 'k2'], R * 1.1, 17, 270, 28, 76, { id: 1 })] }) };
   },
-  // Astra suit les images de Palutena, mais frappe avec son bâton (retour de Nolan) : il est dans la main de devant (bras 2) ;
+  // Astra suit les images du modèle, mais frappe avec son bâton (retour de Nolan) : il est dans la main de devant (bras 2) ;
   // l'aide S garde le bâton à l'angle voulu (sa : 0 vers le bas, 90 devant, 180 vers le ciel). Les éclats de lumière sont des points (pt) au bout du bâton.
   astra: (C, b, dm) => { const R = C.h * 0.1, A = (...a) => Object.assign({}, ...a), L = { t: 'a' }, l = o => A(L, o), ST = ['tip', 'w2'];
     const S = (...a) => { const q = A({ a2: 30, e2: 52, sa: 180 }, ...a); q.w = q.sa - (q.a2 + q.e2 + (q.t || 0) * 0.6); delete q.sa; return P(q); };
@@ -1976,7 +1976,7 @@ const SIG = {
       dsmash: own({ exact: 1, f: 67, chg: 13, pose: [[0, GD], [13, S({ t: -8, h: -10, a1: 150, e1: 20, a2: 172, e2: 0, sa: 180 }, WS)], [17, S({ t: 22, h: 8, a1: 90, e1: 30, a2: 70, e2: 0, sa: 4 }, WS, { y: 18 }), 'o'],
           [24, S({ t: 20, h: 8, a1: 92, e1: 30, a2: 68, e2: 4, sa: 4 }, WS, { y: 18 })], [67, GD]],
         hits: [-1, 1].flatMap(s => [hit(17, 19, ['c'], R * 1.7, 15, 30, 35, 95, l({ id: 1, pt: 1, dx: s * 60, dy: 60, ax: 1 })), hit(17, 19, ['c'], R * 1.8, 13, 30, 32, 92, l({ id: 1, pt: 1, dx: s * 125, dy: 60, ax: 1 }))]) }),
-      // neutre aérien (Palutena) : le bâton fait des tours autour d'elle, bras tendu (5-26, un coup toutes les 3 images), puis il éjecte (29-30)
+      // neutre aérien : le bâton fait des tours autour d'elle, bras tendu (5-26, un coup toutes les 3 images), puis il éjecte (29-30)
       nair: own({ exact: 1, f: 50, ll: 12, pose: [[0, AG], [3, spin(120)], [5, spin(90), 'lin'], [9, spin(-90), 'lin'], [13, spin(-270), 'lin'], [17, spin(-450), 'lin'], [21, spin(-630), 'lin'], [25, spin(-810), 'lin'],
           [29, spin(-990, { t: 8 }), 'o'], [31, spin(-1000, { t: 8 })], [50, S(AGo, TK, { a2: 30 - 1080, sa: 180 - 1080 })]],
         hits: raps(5, 26, 3, ['c'], R * 1.9, 1.2, 'a').concat(raps(5, 26, 3, ['tip'], R * 1.2, 1.2, 'a'), [hit(29, 31, ['tip', 'c'], R * 1.5, 5, 361, 40, 110, l({ id: 2 }))]) }, 1),
@@ -1996,9 +1996,9 @@ const SIG = {
       dair: aer({ exact: 1, f: 57, ll: 11, pose: [[0, AG], [7, S(F1, { t: -8, a2: 150, e2: 20, sa: 180 }, TK)], [10, S(F1, { t: 8, a2: 20, e2: 0, sa: 2 }, TK), 'o'], [15, S(F1, { t: 8, a2: 22, e2: 4, sa: 4 }, TK)], [57, AG]],
         hits: [hit(10, 11, ST, R * 1.3, 11, 270, 28, 80, l({ id: 1 })), glow(10, 11, 'tip', 0, 4, R * 1.6, 11, 270, 28, 80, { id: 1 })] }),
     }; },
-  // Volt : un mélange de Samus et de Mega Man (retour de Nolan), images exactes. De Samus : le jab en deux coups, le coup de pied
+  // Volt : un mélange de deux modèles (retour de Nolan), images exactes. Du premier modèle : le jab en deux coups, le coup de pied
   // incliné, la charge à l'épaule, le canon du smash avant, le balayage du smash bas, les aériens neutre, arrière (avec la décharge
-  // dans le dos), haut (la perceuse) et bas. De Mega Man : l'uppercut (incliné haut), la glissade (incliné bas), la sphère
+  // dans le dos), haut (la perceuse) et bas. Du second modèle : l'uppercut (incliné haut), la glissade (incliné bas), la sphère
   // électrique au-dessus de la tête (smash haut) et la lame qui s'abat devant (avant aérien).
   volt: (C, b, dm) => { const R = C.h * 0.1, E = 'e', A = (...a) => Object.assign({}, ...a), e = o => A({ t: E }, o);
     const GD = P(STYLE.volt.idle(0)),
@@ -2021,56 +2021,56 @@ const SIG = {
           [9, P(A({ t: 10, x: 10, a1: 30, e1: 100, a2: 136, e2: 0 }, LG))], [28, GD]],
         on: (S, F, f) => { if (f === 6) zap(S, F, 110, 150, 50); },
         hits: [hit(6, 9, ['w2', 'e2'], R * 1.3, 8, 50, 40, 80, e({ id: 1 }))] }),
-      // incliné avant (Samus) : un coup de pied tendu à hauteur de poitrine (8-10), le pied plus fort ; incliné vers le haut ou le bas
+      // incliné avant : un coup de pied tendu à hauteur de poitrine (8-10), le pied plus fort ; incliné vers le haut ou le bas
       ftilt: ft(90), ftiltU: ft(118), ftiltD: ft(66),
-      // incliné haut (Mega Man) : accroupi, puis un uppercut qui le soulève (6, puis plus faible 7-9 et 10-16) ; long à finir
+      // incliné haut : accroupi, puis un uppercut qui le soulève (6, puis plus faible 7-9 et 10-16) ; long à finir
       utilt: own({ exact: 1, f: 69, pose: [[0, GD], [3, P(A({ t: 24, a1: 20, e1: 100, a2: -10, e2: 120 }, CR))], [6, P(A({ t: 16, x: 10, h: -4, a1: -40, e1: 60, a2: 70, e2: 10 }, { y: 30, l1: -30, k1: 60, l2: 30, k2: 60 })), 'o'], [8, P(A({ t: -8, x: 6, h: -10, a1: -40, e1: 60, a2: 170, e2: 0 }, { y: 0, l1: -14, k1: 6, l2: 10, k2: 20 }))],
           [10, P(A({ t: -10, x: 6, h: -12, a1: -40, e1: 60, a2: 180, e2: 0 }, { y: 0, l1: -14, k1: 6, l2: 10, k2: 20 }))], [16, P(A({ t: -8, x: 6, a1: -40, e1: 60, a2: 176, e2: 4 }, ST))], [40, P(A({ t: 4, a1: 30, e1: 90, a2: 120, e2: 40 }, ST))], [69, GD]],
         on: (S, F, f) => { if (f === 6) zap(S, F, 30, 230, 60); },
         hits: [hit(6, 6, ['w2', 'e2'], R * 1.3, 17, 82, 32, 92, e({ id: 1 })), hit(7, 9, ['w2', 'e2'], R * 1.2, 12, 82, 30, 86, e({ id: 1 })), hit(10, 16, ['w2'], R * 1.1, 8, 82, 26, 70, e({ id: 1 }))] }),
-      // incliné bas (Mega Man) : il glisse au ras du sol, le pied devant (5-8, puis plus faible 9-21)
+      // incliné bas : il glisse au ras du sol, le pied devant (5-8, puis plus faible 9-21)
       dtilt: own({ exact: 1, f: 45, keepv: 1, slide: 1, on: (S, F, f) => { if (f >= 5 && f <= 21) F.vx = F.face * Math.max(2, 12 - (f - 5) * 0.6); else if (f > 21) F.vx *= 0.8; },
         pose: [[0, GD], [3, P(A(ARM, { t: 20 }, CR))], [5, P({ y: 66, t: -34, h: 16, a1: -70, e1: 30, a2: -50, e2: 30, l2: 70, k2: 0, l1: -80, k1: -20 }), 'o'], [21, P({ y: 66, t: -32, h: 16, a1: -68, e1: 34, a2: -48, e2: 34, l2: 70, k2: 4, l1: -80, k1: -18 })],
           [30, P(A(ARM, { t: 16 }, CR))], [45, GD]],
         hits: [hit(5, 8, ['f2', 'k2'], R * 1.1, 8, 70, 60, 40, e({ id: 1 })), hit(9, 21, ['f2', 'k2'], R, 5, 70, 40, 30, e({ id: 1 }))] }),
-      // attaque en course (Samus) : une charge à l'épaule (8-9, puis plus faible 10-18)
+      // attaque en course : une charge à l'épaule (8-9, puis plus faible 10-18)
       dashatk: Object.assign({}, b.dashatk, own({ exact: 1, f: 40, pose: [[0, P(A(ARM, { t: 20 }, ST))], [5, P(A({ t: 30, a1: 20, e1: 110, a2: 0, e2: 120 }, ST))], [8, P(A({ t: 42, x: 18, h: 10, a1: -20, e1: 110, a2: -10, e2: 120 }, LG)), 'o'],
           [18, P(A({ t: 40, x: 18, h: 10, a1: -18, e1: 110, a2: -8, e2: 120 }, LG))], [40, GD]],
         hits: [hit(8, 9, ['e2', 'e1'], R * 1.5, 10, 65, 60, 60, e({ id: 1 })), hit(10, 18, ['e2', 'e1'], R * 1.3, 6, 65, 40, 50, e({ id: 1 }))] })),
-      // smash avant (Samus) : le poing ramené à la poitrine (charge à 4), puis le bras-canon tendu : une décharge au bout (10-11)
+      // smash avant : le poing ramené à la poitrine (charge à 4), puis le bras-canon tendu : une décharge au bout (10-11)
       fsmash: own({ exact: 1, f: 47, chg: 4, pose: [[0, GD], [4, P(A({ t: -10, x: -8, a1: 40, e1: 100, a2: 10, e2: 140 }, ST, { l2: 36, k2: 30 }))], [10, P(A({ t: 20, x: 16, h: 6, a1: -30, e1: 40, a2: 90, e2: 0 }, LG)), 'o'],
           [16, P(A({ t: 18, x: 16, h: 6, a1: -30, e1: 40, a2: 88, e2: 4 }, LG))], [47, GD]],
         on: (S, F, f) => { if (f === 10) zap(S, F, 150, 110, 90); },
         hits: [hit(10, 11, ['w2', 'e2'], R * 1.3, 12, 361, 30, 100, e({ id: 1 })), hit(10, 11, ['w2'], R * 1.6, 14, 361, 32, 102, e({ id: 1, pt: 1, dx: 30 }))] }),
-      // smash haut (Mega Man) : les deux mains au ciel, une sphère électrique au-dessus de lui frappe 6 fois (8-28), puis éclate (31)
+      // smash haut : les deux mains au ciel, une sphère électrique au-dessus de lui frappe 6 fois (8-28), puis éclate (31)
       usmash: own({ exact: 1, f: 67, chg: 5, pose: [[0, GD], [5, P(A({ t: 16, a1: 20, e1: 90, a2: 30, e2: 90 }, ST, { y: 26 }))], [8, P(A({ t: -4, h: -14, a1: 168, e1: 10, a2: 172, e2: 10 }, ST)), 'o'],
           [28, P(A({ t: -4, h: -14, a1: 166, e1: 14, a2: 170, e2: 14 }, ST))], [31, P(A({ t: -8, h: -16, a1: 176, e1: 0, a2: 178, e2: 0 }, ST, { y: 2 })), 'o'], [40, P(A({ t: -6, a1: 170, e1: 6, a2: 172, e2: 6 }, ST))], [67, GD]],
         on: (S, F, f) => { if ([8, 11, 15, 19, 23, 27, 31].includes(f)) zap(S, F, 10, C.h + 40, f === 31 ? 110 : 60); },
         hits: [8, 11, 15, 19, 23, 27].map((f, i) => rap(f, ['w2'], R * 2.2, i < 2 ? 2 : 1.5, E, 10 + i, { pt: 1, dy: -30 })).concat([rap(8, ['c'], R * 1.8, 2, E, 10, { dx: 30 })], [hit(31, 32, ['w2'], R * 2.4, 6, 90, 50, 120, e({ id: 20, pt: 1, dy: -30 }))]) }),
-      // smash bas (Samus) : accroupi, un balayage du pied devant (9-10), puis derrière (17-18)
+      // smash bas : accroupi, un balayage du pied devant (9-10), puis derrière (17-18)
       dsmash: own({ exact: 1, f: 43, chg: 3, pose: [[0, GD], [3, P(A(ARM, { t: 20 }, CR))], [9, P(A({ t: 20, a1: -60, e1: 30, a2: 40, e2: 60 }, CR, { l2: 86, k2: 0 })), 'o'], [12, P(A(ARM, { t: 20 }, CR))],
           [17, P(A({ t: 24, a1: 60, e1: 40, a2: -40, e2: 40 }, CR, { l1: -88, k1: 0, l2: 40, k2: 110 })), 'o'], [20, P(A({ t: 24, a1: 60, e1: 40, a2: -40, e2: 40 }, CR, { l1: -86, k1: 4, l2: 40, k2: 110 }))], [43, GD]],
         hits: [hit(9, 10, ['f2', 'k2'], R * 1.2, 10, 30, 40, 90, e({ id: 1 })), hit(17, 18, ['f1', 'k1'], R * 1.2, 12, 30, 42, 95, e({ id: 2, ax: 1 }))] }),
-      // neutre aérien (Samus) : un coup de pied devant (8-11), puis il tourne et frappe derrière (14-15, plus faible 16-22)
+      // neutre aérien : un coup de pied devant (8-11), puis il tourne et frappe derrière (14-15, plus faible 16-22)
       nair: own({ exact: 1, f: 44, ll: 9, pose: [[0, AG], [5, P(A(ARM, { t: 4, l2: 80, k2: 120, l1: -10, k1: 80 }))], [8, P(A({ t: -14, a1: 60, e1: 60, a2: 30, e2: 80, l2: 92, k2: 0, l1: -20, k1: 90 })), 'o'],
           [11, P(A({ t: -14, a1: 60, e1: 60, a2: 30, e2: 80, l2: 90, k2: 6, l1: -20, k1: 90 }))], [14, P(A({ t: 16, a1: 40, e1: 60, a2: 60, e2: 80, l1: -94, k1: 0, l2: 30, k2: 100 })), 'o'],
           [22, P(A({ t: 16, a1: 40, e1: 60, a2: 60, e2: 80, l1: -90, k1: 6, l2: 30, k2: 100 }))], [44, AG]],
         hits: [hit(8, 11, ['f2', 'k2'], R * 1.1, 10, 361, 30, 90, e({ id: 1 })), hit(14, 15, ['f1', 'k1'], R * 1.1, 9, 361, 30, 90, e({ id: 2, ax: 1 })), hit(16, 22, ['f1', 'k1'], R, 8, 361, 26, 80, e({ id: 2, ax: 1 }))] }, 1),
-      // avant aérien (Mega Man) : une lame électrique sort de son poing et s'abat devant lui en arc (9-11), plus faible ensuite (12-17)
+      // avant aérien : une lame électrique sort de son poing et s'abat devant lui en arc (9-11), plus faible ensuite (12-17)
       fair: aer({ exact: 1, f: 39, ll: 11, pose: [[0, AG], [5, P(A({ t: -12, a1: 30, e1: 100, a2: 176, e2: 20 }, TK))], [9, P(A({ t: 4, a1: 30, e1: 100, a2: 140, e2: 0 }, TK)), 'o'], [11, P(A({ t: 16, a1: 30, e1: 100, a2: 60, e2: 0 }, TK)), 'lin'],
           [17, P(A({ t: 18, a1: 30, e1: 100, a2: 40, e2: 10 }, TK))], [39, AG]],
         on: (S, F, f) => { if (f === 10) zap(S, F, 100, 110, 50); },
         hits: [hit(9, 11, ['w2', 'e2'], R * 1.4, 8.5, 45, 40, 80, e({ id: 1 })), hit(9, 11, ['w2'], R * 1.5, 8, 45, 40, 80, e({ id: 1, pt: 1, dx: 26 })), hit(12, 17, ['w2'], R * 1.1, 5, 45, 30, 60, e({ id: 1 }))] }),
-      // arrière aérien (Samus) : un coup de pied en arrière (9-10, plus faible 11-14) et une décharge électrique qui sort de son dos
+      // arrière aérien : un coup de pied en arrière (9-10, plus faible 11-14) et une décharge électrique qui sort de son dos
       bair: aer({ exact: 1, f: 40, ll: 14, pose: [[0, AG], [6, P(A(ARM, { t: 10, l1: -40, k1: 120, l2: 30, k2: 90 }))], [9, P(A({ t: 30, x: 4, a1: -60, e1: 40, a2: -50, e2: 40, l1: -104, k1: 0, l2: 30, k2: 100 })), 'o'],
           [14, P(A({ t: 28, x: 4, a1: -58, e1: 44, a2: -48, e2: 44, l1: -100, k1: 6, l2: 30, k2: 100 }))], [40, AG]],
         on: (S, F, f) => { if (f === 9) zap(S, F, -C.r * 1.6, C.h * 0.55, 100); },
         hits: [hit(9, 10, ['f1'], R * 1.2, 14, 361, 30, 95, e({ id: 1, ax: 1 })), hit(9, 10, ['k1'], R * 1.1, 12, 361, 30, 92, e({ id: 1, ax: 1 })), hit(9, 10, ['c'], R * 1.5, 12, 361, 30, 92, e({ id: 1, ax: 1, dx: -C.r * 1.5 })),
           hit(11, 14, ['f1', 'k1'], R * 1.05, 9, 361, 26, 80, e({ id: 1, ax: 1 }))] }),
-      // haut aérien (Samus) : LA PERCEUSE, les poings joints au-dessus de la tête, il tourne en vrille (5, puis 7-14 toutes les 3 images, puis 16-17)
+      // haut aérien : LA PERCEUSE, les poings joints au-dessus de la tête, il tourne en vrille (5, puis 7-14 toutes les 3 images, puis 16-17)
       uair: aer({ exact: 1, f: 38, ll: 18, pose: [[0, AG], [4, P(A({ t: -6, a1: 172, e1: 0, a2: 178, e2: 0 }, TK)), 'o']].concat([6, 8, 10, 12, 14, 16].map((f, i) => [f, P(A({ t: i % 2 ? -2 : -8, a1: i % 2 ? 178 : 168, e1: 0, a2: i % 2 ? 168 : 182, e2: 0 }, TK))]), [[26, P(A({ t: 0, a1: 150, e1: 20, a2: 154, e2: 20 }, TK))], [38, AG]]),
         hits: [rap(5, ['w2', 'w1'], R * 1.2, 3, E, 9)].concat(raps(7, 14, 3, ['w2', 'w1'], R * 1.3, 1.2, E), [hit(16, 17, ['w2', 'w1'], R * 1.4, 4, 88, 45, 130, e({ id: 30 }))]) }),
-      // bas aérien (Samus) : le bras-canon levé s'abat sous lui ; au milieu du geste il envoie vers le bas (19-21)
+      // bas aérien : le bras-canon levé s'abat sous lui ; au milieu du geste il envoie vers le bas (19-21)
       dair: aer({ exact: 1, f: 47, ll: 12, pose: [[0, AG], [10, P(A({ t: -10, a1: 40, e1: 100, a2: 170, e2: 30 }, TK))], [17, P(A({ t: 8, a1: 40, e1: 100, a2: 60, e2: 0 }, TK)), 'o'], [19, P(A({ t: 12, a1: 40, e1: 100, a2: 10, e2: 0 }, TK)), 'lin'],
           [23, P(A({ t: 12, a1: 40, e1: 100, a2: -10, e2: 4 }, TK))], [47, AG]],
         hits: [hit(17, 18, ['w2', 'e2'], R * 1.2, 10, 361, 30, 80, e({ id: 1 })), hit(19, 21, ['w2'], R * 1.4, 14, 270, 24, 80, e({ id: 1 })), hit(22, 23, ['w2', 'e2'], R * 1.1, 10, 361, 30, 80, e({ id: 1 }))] }),
@@ -2089,19 +2089,19 @@ const SIG = {
           [5, P({ y: 40, t: 34, x: 10, a2: 70, e2: 0, a1: 20, e1: 90, l1: 10, k1: 104, l2: 60, k2: 30 }), 'o'], [11, P({ y: 40, t: 34, x: 10, a2: 68, e2: 4, a1: 20, e1: 90, l1: 10, k1: 104, l2: 60, k2: 30 })], [24, P()]],
         hits: [hit(5, 7, ['w2', 'e2'], R * 1.05, 7 * dm, 78, 50, 45, { t: F_ })] }) };
   },
-  // Morgane : la capitaine des abysses, sur les images de Cloud (Smash Ultimate, ultimateframedata.com) : l'ancre se manie comme la
-  // grande épée de Cloud, à deux mains, large et lourde. Chaque coup sort, touche et finit aux mêmes images, avec les dégâts de Cloud ;
+  // Morgane : la capitaine des abysses, sur les images du modèle : l'ancre se manie comme la
+  // grande épée du modèle, à deux mains, large et lourde. Chaque coup sort, touche et finit aux mêmes images, avec les dégâts du modèle ;
   // la tête de l'ancre frappe un peu plus fort que le manche. M2(S, …) tient l'ancre à l'angle S (0 en bas, 90 devant, 180 en haut,
   // 270 derrière) avec la main libre sur le manche ; M1 la tient d'une seule main.
-  // Nyx : la sorcière de l'ombre sur le corps et les coups de Mewtwo (ultimateframedata) : longues jambes fines, une queue d'ombre qui
-  // fouette (ftilt, utilt, dtilt, bair, uair), les griffes et la magie pour le reste. Tous `exact` : mêmes images et dégâts que Mewtwo.
+  // Nyx : la sorcière de l'ombre sur le corps et les coups du modèle : longues jambes fines, une queue d'ombre qui
+  // fouette (ftilt, utilt, dtilt, bair, uair), les griffes et la magie pour le reste. Tous `exact` : mêmes images et dégâts que le modèle.
   // N(a2, o) : bras de devant tendu à l'angle a2, la griffe dans son prolongement ; TL(q, qk, o) : la queue à l'angle q (0 bas, 90 devant,
   // 180 haut, 270 derrière), courbée de qk au bout.
   nyx: (C, b, dm) => { const R = C.h * 0.1, D = { t: 'd' }, A = (...a) => Object.assign({}, ...a), CL = ['tip', 'mid', 'w2'], BOTH = ['tip', 'mid', 'w2', 'w1'], TT = ['tt', 'tm'],
       GD = P(STYLE.nyx.idle(0)), N = (a2, o) => NYX_P(a2, o), TL = (q, qk, o) => P(A({ q, qk }, o)),
       ST = { y: 12, l1: -24, k1: 20, l2: 28, k2: 30 }, LG = { y: 30, l1: -50, k1: 6, l2: 56, k2: 70 }, CR = { y: 36, l1: -20, k1: 90, l2: 40, k2: 96 },
       TK = { l1: 10, k1: 100, l2: 40, k2: 96 }, two = o => P(A({ e1: 0, e2: 0, w: 0 }, o)),
-      // la queue frappe plus fort au bout (tt) qu'au milieu (tm), comme les coups de queue de Mewtwo (près / loin)
+      // la queue frappe plus fort au bout (tt) qu'au milieu (tm), comme les coups de queue du modèle (près / loin)
       TQ = (s, e, r, dt, dm2, a, bb, g, o) => [hit(s, e, ['tt'], r, dt, a, bb, g, A({}, D, o)), hit(s, e, ['tm'], r * 1.1, dm2, a, bb - 2, g - 4, A({}, D, o))];
     return {
       // jab : un revers de griffe (5-6), puis la rafale de magie (B_A gardé) et la poussée finale
@@ -2132,7 +2132,7 @@ const SIG = {
       dsmash: own({ exact: 1, f: 40, chg: 15, on: (S, F, f) => { if (f === 21) evt(S, { t: 'quake', x: F.x, y: F.y }); },
         pose: [[0, GD], [12, two(A({ t: -6, a1: 150, a2: 160, e1: 30, e2: 30 }, ST))], [15, two(A({ t: -8, a1: 160, a2: 170, e1: 30, e2: 30 }, ST))], [21, two(A({ t: 40, x: 6, a1: 20, a2: 30 }, CR)), 'o'], [28, two(A({ t: 40, x: 6, a1: 22, a2: 32 }, CR))], [40, GD]],
         hits: [hit(21, 23, BOTH, R * 1.5, 16 * dm, 30, 40, 90, D), hit(21, 23, ['f1', 'f2'], R * 1.5, 16 * dm, 30, 40, 90, A({ ax: 1 }, D))] }),
-      // neutre aérien (Mewtwo) : elle se roule en boule, bras croisés, genoux remontés, la queue enroulée autour d'elle ; une boule
+      // neutre aérien : elle se roule en boule, bras croisés, genoux remontés, la queue enroulée autour d'elle ; une boule
       // d'éclairs d'ombre l'entoure (7 à 27, six touches) et la dernière repousse
       nair: aer({ exact: 1, f: 49, ll: 10, on: (S, F, f) => { if ([7, 11, 15, 19, 23, 27].includes(f)) evt(S, { t: 'aura', x: F.x, y: F.y - C.h * 0.55, r: C.h * 0.55, big: f === 27 ? 1 : 0 }); },
         pose: [[0, GD], [4, P(A({ t: 20, a1: 40, e1: 110, a2: 50, e2: 110, w: 0, q: 250, qk: -60 }, TK))], [7, P({ t: 34, y: -10, a1: 50, e1: 130, a2: 60, e2: 130, w: 0, l1: 60, k1: 140, l2: 76, k2: 140, q: 200, qk: -80 }), 'o'],
@@ -2184,14 +2184,14 @@ const SIG = {
           [8, M2(200, A({ t: -6, A: 180, E: 14 }, ST)), 'lin'], [9, M2(240, A({ t: -10, A: 200, E: 30 }, ST)), 'o'], [18, M2(250, A({ t: -8, A: 204, E: 38 }, ST))], [32, GD]],
         hits: AN(6, 9, R * 1.05, 8 * dm, 7 * dm, 88, 40, 100, { id: 1 }) }),
       // incliné bas : une glissade les pieds devant, l'ancre traînée derrière elle d'une main (7-8, puis plus faible jusqu'à 17)
-      dtilt: own({ exact: 1, f: 40, on: (S, F, f) => { if (F.gnd >= 0 && f >= 6 && f <= 18) F.vx = F.face * (f < 12 ? 14 : 8); },  // une longue glissade, comme Cloud
+      dtilt: own({ exact: 1, f: 40, on: (S, F, f) => { if (F.gnd >= 0 && f >= 6 && f <= 18) F.vx = F.face * (f < 12 ? 14 : 8); },  // une longue glissade, comme le modèle
         pose: [[0, GD], [4, M1(-80, A({ t: -10, A: -60, E: 30, a1: 80, e1: 20 }, CR))], [7, M1(-110, A({ t: -30, A: -90, E: 20, a1: 110, e1: 10 }, SL)), 'o'], [17, M1(-112, A({ t: -30, A: -92, E: 20, a1: 110, e1: 10 }, SL))], [40, GD]],
         hits: [hit(7, 8, FT, R * 1.3, 7 * dm, 78, 56, 45, { t: W, id: 1 }), hit(9, 17, FT, R * 1.15, 5 * dm, 78, 44, 40, { t: W, id: 1 })] }),
       // en courant : l'ancre levée (5) s'abat devant elle en pleine course (9-13, puis plus faible jusqu'à 18)
       dashatk: own({ exact: 1, f: 45, keepv: 1, slide: 1, on: (S, F) => { F.vx *= 0.92; }, pose: [[0, P({ t: 10 })], [5, M2(210, A({ t: -6, A: 190, E: 16 }, TOE))], [9, M2(130, A({ t: 10, x: 10, A: 126, E: 4 }, ST)), 'lin'],
           [11, M2(80, A({ t: 24, x: 16, A: 80, E: 2 }, LG)), 'lin'], [13, M2(40, A({ t: 34, x: 20, A: 46, E: 2 }, LG)), 'o'], [18, M2(30, A({ t: 34, x: 20, A: 40, E: 4 }, LG))], [30, M2(40, A({ t: 22, x: 14, A: 44, E: 10 }, WD))], [45, GD]],
         hits: AN(9, 13, R * 1.05, 11 * dm, 9 * dm, 60, 50, 70, { id: 1 }).concat(AN(14, 18, R, 8 * dm, 6.5 * dm, 60, 40, 60, { id: 1 })) }),
-      // smash avant : trois coups comme Cloud ; l'ancre basse derrière elle (la charge, 5), un revers devant (19), elle remonte (24),
+      // smash avant : trois coups comme le modèle ; l'ancre basse derrière elle (la charge, 5), un revers devant (19), elle remonte (24),
       // passe au-dessus de sa tête et s'abat devant en fente profonde (28-31)
       fsmash: own({ exact: 1, f: 66, chg: 5, pose: [[0, GD], [5, M2(250, A({ t: -12, x: -8, A: 200, E: 30 }, CR))], [16, M2(232, A({ t: -14, A: 196, E: 20 }, ST))], [19, M2(90, A({ t: 16, x: 10, A: 88, E: 4 }, ST)), 'o'],
           [21, M2(40, A({ t: 18, x: 12, A: 46, E: 6 }, ST))], [24, M2(150, A({ t: 6, x: 12, A: 140, E: 8 }, ST)), 'o'], [26, M2(220, A({ t: -10, x: 8, A: 190, E: 24 }, TOE))],
@@ -2214,7 +2214,7 @@ const SIG = {
       fair: own({ exact: 1, f: 53, ll: 11, pose: [[0, GD], [6, M2(150, A({ t: -6, A: 140, E: 30 }, TK))], [14, M2(200, A({ t: -14, A: 184, E: 20 }, TK))], [18, M2(110, A({ t: 8, A: 106, E: 2 }, TK)), 'lin'],
           [19, M2(40, A({ t: 18, A: 46, E: 2 }, TK)), 'lin'], [22, M2(-10, A({ t: 22, A: 6, E: 4 }, TK)), 'o'], [32, M2(-14, A({ t: 20, A: 2, E: 6 }, TK))], [53, GD]],
         hits: [hit(18, 19, ['tip'], R * 1.15, 14 * dm, 270, 30, 84, { t: W, id: 1 }), hit(18, 19, ['mid', 'w2'], R * 1.05, 13 * dm, 361, 30, 90, { t: W, id: 1 }), hit(20, 25, BL, R, 11 * dm, 361, 24, 84, { t: W, id: 1 })] }, 1),
-      // arrière aérien (Cloud) : l'épée-ancre levée au-dessus de la tête, elle se retourne (5) et l'abat en grand arc derrière elle,
+      // arrière aérien : l'épée-ancre levée au-dessus de la tête, elle se retourne (5) et l'abat en grand arc derrière elle,
       // du haut vers le bas (11-12), puis se remet dans son sens (30)
       bair: own({ exact: 1, f: 42, ll: 8, turn: 5, turnB: 30, pose: [[0, GD], [4, M2(176, A({ t: -8, A: 168, E: 14 }, TK))], [9, M2(216, A({ t: -16, A: 196, E: 20 }, TK))],
           [11, M2(130, A({ t: 10, x: 6, A: 124, E: 4 }, TK)), 'lin'], [12, M2(56, A({ t: 22, x: 10, A: 60, E: 2 }, TK)), 'o'], [22, M2(40, A({ t: 20, x: 8, A: 46, E: 6 }, TK))],
@@ -2228,8 +2228,8 @@ const SIG = {
         hits: [hit(11, 13, ['tip'], R * 1.15, 13 * dm, 270, 30, 84, { t: W, id: 1 }), hit(11, 13, ['mid', 'w2'], R * 1.05, 12 * dm, 280, 26, 80, { t: W, id: 1 }), hit(14, 39, BL, R, 8 * dm, 280, 20, 70, { t: W, id: 1 })] }, 1)
     }; },
   // Nyx : la sorcière fait jaillir des épines d'ombre du sol, tourne dans son voile et trace une lune noire au-dessus d'elle
-  // Pip : le petit coursier ailé, sur Falco (coups de pied, coups d'aile, salto) et Banjo-Kazooie (la roulade, le coup de bec en
-  // avant aérien, les trois coups de pattes derrière). Tous `exact` : mêmes images et dégâts que le modèle (ultimateframedata).
+  // Pip : le petit coursier ailé, sur le modèle (coups de pied, coups d'aile, salto) et le modèle (la roulade, le coup de bec en
+  // avant aérien, les trois coups de pattes derrière). Tous `exact` : mêmes images et dégâts que le modèle.
   pip: (C, b, dm) => { const R = C.h * 0.1, A = (...a) => Object.assign({}, ...a), GD = P(STYLE.pip.idle(0)),
       ST = { y: 10, l1: -20, k1: 20, l2: 24, k2: 30 }, CR = { y: 30, l1: -20, k1: 90, l2: 40, k2: 96 }, TK = { l1: 10, k1: 100, l2: 40, k2: 96 },
       FT = ['f2', 'k2'], FB = ['f1', 'k1'], LEGS = ['f1', 'f2', 'k1', 'k2'], WG = ['w2', 'e2'],
@@ -2237,55 +2237,55 @@ const SIG = {
       // un petit coup qui garde l'adversaire dans le coup suivant (comme rap, sur plusieurs images)
       lk = (s, e, at, r, d, id, o) => hit(s, e, at, r, d * dm, 100, 6, 0, A({ id, w: 0, hl: 0.5, ln: 1 }, o));
     return {
-      // jab (Falco) : un coup d'aile devant (2), un coup de l'autre aile (3), puis la rafale de coups de pied et le coup final
+      // jab : un coup d'aile devant (2), un coup de l'autre aile (3), puis la rafale de coups de pied et le coup final
       jab: own({ exact: 1, f: 22, nx: 'jab2', nw: 7, pose: [[0, GD], [1, P(A(ST, { t: 10, a2: 40, e2: 60 }))], [2, P(A(ST, { t: 18, x: 6, a2: 92, e2: 0, w: 0, a1: -20 })), 'o'], [6, P(A(ST, { t: 18, x: 6, a2: 90, e2: 4, w: 0, a1: -20 }))], [22, GD]],
         hits: [hit(2, 3, WG, R * 1.1, 1.5 * dm, 361, 10, 20)] }),
       jab2: own({ exact: 1, f: 25, nx: 'jabr', nw: 7, pose: [[0, P(A(ST, { t: 18, x: 6, a2: 90, e2: 4, a1: -20 }))], [3, P(A(ST, { t: 20, x: 8, a1: 92, e1: 0, a2: -20, e2: 30 })), 'o'], [7, P(A(ST, { t: 20, x: 8, a1: 90, e1: 4, a2: -20, e2: 30 }))], [25, GD]],
         hits: [hit(3, 4, ['w1', 'e1'], R * 1.1, 1.5 * dm, 361, 10, 20)] }),
-      // incliné avant (Falco) : un coup de pied tendu à hauteur de taille (6-8)
+      // incliné avant : un coup de pied tendu à hauteur de taille (6-8)
       ftilt: own({ exact: 1, f: 24, pose: [[0, GD], [3, P(A(ST, { t: -6, l2: 60, k2: 90, a1: -30, a2: 40 }))], [6, P(A(ST, { t: -12, l2: 88, k2: 0, a1: -40, a2: 30 }, { y: 4 })), 'o'], [10, P(A(ST, { t: -12, l2: 86, k2: 4, a1: -40, a2: 30 }, { y: 4 }))], [24, GD]],
         hits: [hit(6, 8, FT, R * 1.15, 6 * dm, 361, 30, 90), hit(6, 8, ['hip'], R * 1.2, 6 * dm, 361, 30, 90)] }),
-      // incliné haut (Falco) : la patte passe devant (5) puis au-dessus de sa tête (12) et l'envoie en l'air
+      // incliné haut : la patte passe devant (5) puis au-dessus de sa tête (12) et l'envoie en l'air
       utilt: own({ exact: 1, f: 29, pose: [[0, GD], [3, P(A(ST, { t: -4, l2: 70, k2: 80, a1: -30, a2: 30 }))], [5, P(A(ST, { t: -16, l2: 130, k2: 10, a1: -40, a2: 20 })), 'o'], [12, P(A(ST, { t: -30, l2: 190, k2: 0, a1: -50, a2: 10 })), 'lin'], [16, P(A(ST, { t: -30, l2: 200, k2: 4, a1: -50, a2: 10 }))], [29, GD]],
         hits: [lk(5, 9, FT, R * 1.1, 3.5, 1), hit(12, 16, FT, R * 1.15, 4 * dm, 88, 50, 120, { id: 2 })] }),
-      // incliné bas (Falco) : accroupi, il balaie le sol d'un coup de patte (8-10) et l'envoie en l'air
+      // incliné bas : accroupi, il balaie le sol d'un coup de patte (8-10) et l'envoie en l'air
       dtilt: own({ exact: 1, f: 29, pose: [[0, GD], [5, P(A(CR, { t: 20, l2: 30, k2: 100 }))], [8, P(A(CR, { t: 24, l2: 92, k2: 0, a1: 60, a2: 60 }, { y: 40 })), 'o'], [12, P(A(CR, { t: 24, l2: 90, k2: 4, a1: 60, a2: 60 }, { y: 40 }))], [29, GD]],
         hits: [hit(8, 10, FT, R * 1.2, 13 * dm, 78, 40, 80), hit(8, 10, ['hip'], R * 1.1, 10.5 * dm, 78, 40, 76)] }),
-      // en courant (Banjo) : il se roule en boule et file en avant (9-12, puis plus faible jusqu'à 20)
+      // en courant : il se roule en boule et file en avant (9-12, puis plus faible jusqu'à 20)
       dashatk: own({ exact: 1, f: 36, keepv: 1, slide: 1, on: (S, F) => { F.vx *= 0.94; },
         pose: [[0, P({ t: 20 })]].concat(spinTo(P(BALL), 6, 22, 0, 720), [[30, P(A(BALL, { r: 720 }))], [36, GD]]),
         hits: [hit(9, 12, ['c'], 40, 12 * dm, 45, 50, 70, { id: 1 }), hit(13, 20, ['c'], 36, 8 * dm, 45, 40, 60, { id: 1 })] }),
-      // smash avant (Falco) : l'aile ramenée derrière (la charge), puis un grand coup d'aile devant (17-19)
+      // smash avant : l'aile ramenée derrière (la charge), puis un grand coup d'aile devant (17-19)
       fsmash: own({ exact: 1, f: 48, chg: 10, pose: [[0, GD], [10, P(A(ST, { t: -14, x: -6, a2: 200, e2: 20, a1: 60 }))], [17, P(A(ST, { t: 26, x: 12, a2: 80, e2: 0, w: 0, a1: -40 }, { l2: 50, k2: 40, y: 18 })), 'o'], [24, P(A(ST, { t: 26, x: 12, a2: 60, e2: 10, a1: -40 }, { l2: 50, k2: 40, y: 18 }))], [48, GD]],
         hits: [hit(17, 19, ['w2'], R * 1.4, 16 * dm, 361, 30, 98), hit(17, 19, ['e2'], R * 1.1, 12 * dm, 361, 28, 92)] }),
-      // smash haut (Falco) : un salto arrière, un premier coup de patte (7) puis le grand (13-20)
+      // smash haut : un salto arrière, un premier coup de patte (7) puis le grand (13-20)
       usmash: own({ exact: 1, f: 49, chg: 4, noPlant: 1, pose: [[0, GD], [4, P(A({ t: 20, l1: -20, k1: 80, l2: 30, k2: 90, a1: 30, a2: 30 }, { y: 20 }))],
           [7, P({ y: -20, t: 0, l2: 150, k2: 0, l1: -20, k1: 60, a1: -60, a2: -50, r: -90 }), 'o'], [13, P({ y: -24, t: 0, l2: 170, k2: 0, l1: -20, k1: 60, a1: -60, a2: -50, r: -200 }), 'lin'],
           [20, P({ y: -10, t: 0, l2: 160, k2: 10, l1: -20, k1: 60, a1: -60, a2: -50, r: -330 }), 'lin'], [28, P(A(ST, {}, { r: -360 }))], [49, P({ r: -360 })]],
         hits: [lk(7, 12, FT, R * 1.2, 4, 1), hit(13, 20, FT, R * 1.3, 13 * dm, 85, 40, 105, { id: 2 })] }),
-      // smash bas (Falco) : le grand écart, une patte de chaque côté (8-10)
+      // smash bas : le grand écart, une patte de chaque côté (8-10)
       dsmash: own({ exact: 1, f: 46, chg: 4, pose: [[0, GD], [4, P(A(CR, { t: 10, a1: 120, a2: 120 }))], [8, P({ y: 44, t: 0, l1: -96, k1: 0, l2: 96, k2: 0, a1: 150, a2: 150 }), 'o'], [14, P({ y: 44, t: 0, l1: -94, k1: 2, l2: 94, k2: 2, a1: 150, a2: 150 })], [46, GD]],
         hits: [hit(8, 10, FT, R * 1.2, 15 * dm, 30, 30, 92), hit(8, 10, FB, R * 1.2, 15 * dm, 30, 30, 92, { ax: 1 })] }),
-      // neutre aérien (Falco) : il tourne sur lui-même pattes tendues (3, 6, 10) et la dernière touche repousse (17-18)
+      // neutre aérien : il tourne sur lui-même pattes tendues (3, 6, 10) et la dernière touche repousse (17-18)
       nair: aer({ exact: 1, f: 46, ll: 9, pose: [[0, GD]].concat(spinTo(P({ t: 0, a1: -90, e1: 0, a2: 90, e2: 0, w: 0, l1: -60, k1: 0, l2: 60, k2: 0 }), 3, 18, 0, 1080), [[24, P(A(TK, { r: 1080 }))], [46, P({ r: 1080 })]]),
         hits: [lk(3, 5, LEGS, R * 1.05, 3, 10, { ln: 2 }), lk(6, 9, LEGS, R * 1.05, 2, 11, { ln: 2 }), lk(10, 13, LEGS, R * 1.05, 2, 12, { ln: 2 }), hit(17, 18, LEGS, R * 1.15, 4 * dm, 361, 30, 100, { id: 20 })] }),
-      // avant aérien (Banjo, le coup de bec de Kazooie) : il se ramasse puis plonge la tête la première, bec en avant (15-17)
+      // avant aérien : il se ramasse puis plonge la tête la première, bec en avant (15-17)
       fair: aer({ exact: 1, f: 51, ll: 11, pose: [[0, GD], [8, P(A(TK, { t: -24, h: -20, a1: 150, a2: 160 }))], [15, P(A(TK, { t: 60, h: 20, x: 10, a1: -100, a2: -90, e1: 0, e2: 0 })), 'o'], [22, P(A(TK, { t: 56, h: 16, x: 8, a1: -100, a2: -90 }))], [51, GD]],
         hits: [hit(15, 17, ['hd'], R * 1.4, 15 * dm, 361, 30, 96), hit(15, 17, ['sh'], R * 1.2, 12 * dm, 361, 28, 90)] }),
-      // arrière aérien (Banjo) : trois coups de pattes derrière lui (8, 12, puis le dernier qui éjecte à 16)
+      // arrière aérien : trois coups de pattes derrière lui (8, 12, puis le dernier qui éjecte à 16)
       bair: aer({ exact: 1, f: 43, ll: 18, pose: [[0, GD], [5, P(A(TK, { t: 20 }))], [8, P({ t: 26, l1: -110, k1: 0, l2: 40, k2: 96 }), 'o'], [11, P(A(TK, { t: 24 }))], [12, P({ t: 26, l1: 10, k1: 100, l2: -110, k2: 0 }), 'o'], [15, P(A(TK, { t: 24 }))],
           [16, P({ t: 30, l1: -116, k1: 0, l2: -104, k2: 0 }), 'o'], [24, P({ t: 28, l1: -112, k1: 4, l2: -100, k2: 4 })], [43, GD]],
         hits: [lk(8, 9, FB, R * 1.1, 1.6, 1, { ax: 1 }), lk(12, 13, FT, R * 1.1, 1.6, 2, { ax: 1 }), hit(16, 17, LEGS, R * 1.2, 4.8 * dm, 361, 45, 110, { id: 3, ax: 1 })] }),
-      // haut aérien (Falco) : un salto, la patte frappe au-dessus de sa tête (7-11)
+      // haut aérien : un salto, la patte frappe au-dessus de sa tête (7-11)
       uair: aer({ exact: 1, f: 33, ll: 9, pose: [[0, GD], [4, P(A(TK, { t: 10 }))], [7, P({ t: -10, l2: 170, k2: 0, l1: 10, k1: 100, a1: -60, a2: -40, r: -40 }), 'o'], [11, P({ t: -10, l2: 200, k2: 0, l1: 10, k1: 100, a1: -60, a2: -40, r: -90 }), 'lin'], [20, P(A(TK, { r: -360 }))], [33, P({ r: -360 })]],
         hits: [hit(7, 11, FT, R * 1.2, 9 * dm, 85, 35, 110)] }),
-      // bas aérien (Falco) : les deux pattes tendues vers le bas (10-14, envoie vers le sol), puis plus faible
+      // bas aérien : les deux pattes tendues vers le bas (10-14, envoie vers le sol), puis plus faible
       dair: aer({ exact: 1, f: 43, ll: 11, pose: [[0, GD], [6, P(A(TK, { t: 0, a1: 150, a2: 160 }))], [10, P({ t: 0, l1: -8, k1: 0, l2: 8, k2: 0, a1: 160, a2: 170, y: -10 }), 'o'], [24, P({ t: 0, l1: -8, k1: 4, l2: 8, k2: 4, a1: 160, a2: 170, y: -10 })], [43, GD]],
         hits: [hit(10, 14, ['f1', 'f2'], R * 1.15, 13 * dm, 280, 25, 85), hit(15, 24, ['f1', 'f2'], R, 8 * dm, 60, 30, 70)] }),
     };
   },
-  // Sable : la chasseuse de primes sur le corps et les coups de Zero Suit Samus (ultimateframedata) : de longues jambes qui frappent
-  // presque tout (bottes à réacteurs), le pistolet paralysant dans la main de devant. Tous `exact` : mêmes images et dégâts que ZSS.
+  // Sable : la chasseuse de primes sur le corps et les coups du modèle : de longues jambes qui frappent
+  // presque tout (bottes à réacteurs), le pistolet paralysant dans la main de devant. Tous `exact` : mêmes images et dégâts que le modèle.
   sable: (C, b, dm) => { const R = C.h * 0.1, A = (...a) => Object.assign({}, ...a), GD = P(STYLE.sable.idle(0)),
       ST = { y: 12, l1: -24, k1: 20, l2: 28, k2: 30 }, CR = { y: 34, l1: -20, k1: 90, l2: 40, k2: 96 }, TK = { l1: 10, k1: 100, l2: 40, k2: 96 },
       FT = ['f2', 'k2'], FB = ['f1', 'k1'], LEGS = ['f1', 'f2', 'k1', 'k2'], US = LEGS.concat(['hip', 'w1', 'w2']), E = { t: 'e' },
@@ -2355,7 +2355,7 @@ const SIG = {
 // Les 10 combattants : leurs mensurations, leur façon de bouger (poids, vitesse, sauts, gravité) et leurs quatre coups spéciaux.
 // Poids : plus il est haut, moins on part loin. Gravité et chute : un perso « flottant » tombe lentement.
 // les grands envols (haut + B) montent 10 % plus vite, donc environ 20 % plus haut : on revient de plus bas (retour de Nolan, 26/11)
-// l'uppercut façon Ryu : armé bas (0), poing devant à hauteur de menton (a), poing vers le haut au décollage (b), puis tout droit en l'air
+// l'uppercut à la manière du modèle : armé bas (0), poing devant à hauteur de menton (a), poing vers le haut au décollage (b), puis tout droit en l'air
 const shoP = (f, a, b) => { const up = P({ y: -10, t: -8, a2: 172, e2: 0, a1: -40, e1: 60, w: 0, l1: -10, k1: 50, l2: 30, k2: 100 });
   return [[0, P({ y: 24, t: 20, x: 4, a2: -30, e2: 100, a1: 40, e1: 80, w: 0, l1: -30, k1: 80, l2: 40, k2: 80 })], [a, P({ y: 14, t: 24, x: 10, a2: 78, e2: 28, a1: -20, e1: 60, w: 0, l1: -40, k1: 50, l2: 50, k2: 60 }), 'o'],
     [b, P({ y: 0, t: 6, x: 6, a2: 128, e2: 10, a1: -30, e1: 50, w: 0, l1: -30, k1: 60, l2: 30, k2: 90 }), 'o'], [b + 3, up], [b + 18, up], [f, P()]]; };
@@ -2387,8 +2387,8 @@ function mk(c) {
   if (X.mv) Object.assign(base, X.mv(C, base, (c.kit && c.kit.dm) || 1));
   if (SIG[c.id]) Object.assign(base, SIG[c.id](C, base, (c.kit && c.kit.dm) || 1));  // ses coups signatures (45-signes.js)
   if (X.pum) C.pum = X.pum;
-  // les coups normaux sur les images de leur type (Smash Ultimate) ; un coup sans image de référence garde le rythme du perso
-  // (exact : un coup recopié image par image sur son modèle de Smash Ultimate garde ses images telles quelles)
+  // les coups normaux sur les images de leur type ; un coup sans image de référence garde le rythme du perso
+  // (exact : un coup recopié image par image sur son modèle garde ses images telles quelles)
   for (const k of NORMALS) if (base[k] && !base[k].exact) base[k] = X.arch && FRAMES[X.arch][k] && !base[k].own ? reframe(base[k], FRAMES[X.arch][k]) : retime(base[k], X.tempo || 1);
   if (base.ftilt && base.ftilt.hits) { base.ftiltU = angleTilt(base.ftilt, 1); base.ftiltD = angleTilt(base.ftilt, -1); }
   else if (base.ftilt) base.ftiltU = base.ftiltD = base.ftilt;  // un coup sans os qui frappe (les lianes de Bastion) : pas de version inclinée
@@ -2402,7 +2402,7 @@ function mk(c) {
       if (!i || i === L.length - 1) return [f, q, e];
       const o = Object.assign({}, q, { l1: q.l1 - d * 0.8, k1: q.k1 + d * 0.3, l2: q.l2 + d, k2: q.k2 + d * 0.5, t: q.t + d * 0.7, a2: q.a2 - d * 0.5, a1: q.a1 - d * 0.3, x: q.x + d * 0.3 });
       o.y += low(q) - low(o); return [f, o, e]; }) }); });
-  // tous les spéciaux se retournent (B-reverse de Smash), le side B aussi pour revenir vers le rebord
+  // tous les spéciaux se retournent, le side B aussi pour revenir vers le rebord
   for (const k of ['nspec', 'sspec', 'uspec', 'dspec']) if (C.moves[k]) C.moves[k] = Object.assign({}, C.moves[k], { brev: 1 });
   // l'élan : un coup qui passait tout droit du repos à la frappe recule d'abord un peu dans l'autre sens (anticipation), sans changer ses images
   for (const k in C.moves) { const M = C.moves[k], hs = (M.hits || []).filter(h => h.t !== 'g');
@@ -2416,7 +2416,7 @@ function mk(c) {
   // les coups vers le haut balaient d'abord devant : la zone suit le bras (ou l'arme) dès qu'il passe devant le perso en montant,
   // sinon un adversaire debout collé (surtout un petit) n'est jamais touché
   for (const k of ['utilt', 'usmash']) { const M = C.moves[k], hs = M && (M.hits || []).filter(h => h.t !== 'g');
-    if (!M || !M.pose || !hs.length || C.body || M.exact) continue;  // exact : un coup recopié image par image (Kael, Marth)  // un autre corps : ses coups vers le haut sont faits pour
+    if (!M || !M.pose || !hs.length || C.body || M.exact) continue;  // exact : un coup recopié image par image // un autre corps : ses coups vers le haut sont faits pour
     const s0 = Math.min(...hs.map(h => h.s)), dir = f => { const q = poseAt(M.pose, f); return q.a2 + (q.t || 0) * 0.6; };
     let f = s0; while (f - 1 >= 2 && f > s0 - 8 && dir(f - 1) >= 40 && dir(f - 1) <= dir(f) + 1) f--;
     // le bras saute d'en bas à au-dessus de l'horizontale en une image : on ajoute l'image où il passe devant (vers 65°),
@@ -2441,15 +2441,15 @@ function mk(c) {
 }
 
 // 1. Kael, chevalier de l'aube : épée longue, équilibré
-mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r: 27, w: 90, wpn: 96, grav: 0.95, fall: 16, ffall: 25.5, jv: 25.4, shv: 17.6, djv: 25.4,  // sauts de Marth : complet et double 2 fois sa taille, petit saut 1 fois
-  // les chiffres de Marth (1 unité de Smash = 10,1 px, Battlefield = 160 unités) : poids 90, marche 1,575, course 1,964, premier pas 2,1,
+mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r: 27, w: 90, wpn: 96, grav: 0.95, fall: 16, ffall: 25.5, jv: 25.4, shv: 17.6, djv: 25.4,  // sauts du modèle : complet et double 2 fois sa taille, petit saut 1 fois
+  // les chiffres du modèle (1 unité de référence = 10,1 px, l'arène de référence = 160 unités) : poids 90, marche 1,575, course 1,964, premier pas 2,1,
   // air 1,071, chute 1,58 / 2,528
   walk: 15.9, run: 19.8, dash: 21.2, air: 10.8, aacc: 0.6,
-  kit: { el: 'l' }, bones: { thigh: 0.27, shin: 0.265, torso: 0.255, head: 0.1, sw: 0.105 },  // le corps de Marth : tout en jambes, taille haute et fine
+  kit: { el: 'l' }, bones: { thigh: 0.27, shin: 0.265, torso: 0.255, head: 0.1, sw: 0.105 },  // le corps du modèle : tout en jambes, taille haute et fine
   spec: (() => { const R = 172 * 0.1, K = KAEL_K, GD = P(STYLE.kael.idle(0)), lg = { l2: 40, k2: 26, l1: -30, k1: 0 }, A = (...a) => Object.assign({}, ...a);
     // la danse de l'épée en l'air : elle freine la chute
     const dance = (S, F, f) => { F.vx *= 0.86; if (F.gnd < 0 && f < 14) F.vy = Math.min(F.vy, 1.5); };
-    // chaque coup : l'élan (s - 2), la lame qui balaie pendant les 2 images de frappe, la pose tenue, puis la garde ; poses relevées sur les gifs de Marth
+    // chaque coup : l'élan (s - 2), la lame qui balaie pendant les 2 images de frappe, la pose tenue, puis la garde ; poses relevées sur les gifs du modèle
     const step = (f, nx, nw, from, [wd, h0, h1, hd], s, d, a, b, g, o) => Object.assign({ f, air: 1, ll: 10, keepv: 1, on: dance,
       pose: [[0, from], [s - 2, wd], [s, h0, 'lin'], [s + 1, h1, 'o'], [s + 6, hd], [f - 12, hd], [f, GD]],
       hits: [hit(s, s + 1, ['tip', 'mid'], R * 1.15, d, a, b, g, { t: 'l' })] }, nx ? { nxB: nx, nw } : {}, o || {});
@@ -2464,15 +2464,15 @@ mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r
       d4u = [K(30, A({ t: 24, A: 40, E: 20, a1: -40, e1: 40 }, CR)), K(132, A({ t: 4, A: 130, E: 4, a1: -50, e1: 30 }, HI, { y: -10 })), K(178, A({ t: -12, A: 176, E: 2, a1: -40, e1: 40 }, HI, { y: -14 })), K(176, A({ t: -12, A: 174, E: 4, a1: -40, e1: 44 }, HI, { y: -14 }))],
       dx = K(88, A({ t: 38, A: 86, E: 0, a1: -100, e1: 10 }, L4, { y: 30 })), dr = K(80, A({ t: 30, A: 30, E: 70, a1: -80, e1: 20 }, L4, { y: 30 }));  // bas : l'estoc tendu, le bras ramené
     return {
-    // BRISE-GARDE (Shield Breaker) : garde B pour charger (jusqu'à 1 s), puis un estoc droit devant 8 images après ; 8 % sans charge,
+    // BRISE-GARDE : garde B pour charger (jusqu'à 1 s), puis un estoc droit devant 8 images après ; 8 % sans charge,
     // 24 % chargé à fond (chgK : la charge triple les dégâts) ; il fend les boucliers
-    // (Marth : en fente, la lame ramenée à l'horizontale le long de la hanche, la main libre tendue devant ; puis tout le corps s'allonge)
-    nspec: { f: 49, chg: 10, chgB: 1, chgK: 2, air: 1, ll: 14, land: () => {},  // comme le Brise-bouclier de Marth : lancé en l'air, il continue une fois au sol
+    // (le modèle : en fente, la lame ramenée à l'horizontale le long de la hanche, la main libre tendue devant ; puis tout le corps s'allonge)
+    nspec: { f: 49, chg: 10, chgB: 1, chgK: 2, air: 1, ll: 14, land: () => {},  // comme le Brise-bouclier du modèle : lancé en l'air, il continue une fois au sol
       pose: [[0, GD], [10, K(-90, { t: 16, x: -8, y: 28, A: -40, E: 40, a1: 96, e1: 16, l1: -50, k1: 8, l2: 52, k2: 74 })],
         [18, K(91, { t: 46, x: 26, y: 24, A: 90, E: 0, a1: -100, e1: 6, l2: 62, k2: 76, l1: -66, k1: 0 }), 'o'], [26, K(91, { t: 46, x: 26, y: 24, A: 90, E: 0, a1: -100, e1: 6, l2: 62, k2: 76, l1: -66, k1: 0 })], [49, GD]],
       on: (S, F, f) => { if (f >= 17 && f <= 20) F.vx = F.face * 6; },
       hits: [hit(18, 21, ['tip'], 22, 9, 361, 50, 70, { t: 'l', sd: 34 }), hit(18, 21, ['mid', 'w2'], 20, 8, 361, 44, 62, { t: 'l', sd: 22 })] },
-    // DANSE DE L'ÉPÉE (Dancing Blade) : quatre coups, B encore à chaque fois (sorties 9 / 5 / 4 / 7) ; le stick vers le haut ou le bas
+    // DANSE DE L'ÉPÉE : quatre coups, B encore à chaque fois (sorties 9 / 5 / 4 / 7) ; le stick vers le haut ou le bas
     // change les trois derniers ; le quatrième éjecte (bas : une rafale d'estocs puis un dernier)
     sspec: step(40, 'sspec2', 12, GD, d1, 9, 3, 70, 30, 10, { on: (S, F, f) => { if (f === 4) F.vx = F.face * 7; dance(S, F, f); } }),
     sspec2: step(36, 'sspec3', 8, d1[3], d2, 5, 3, 60, 30, 10), sspec2u: step(36, 'sspec3', 8, d1[3], d2u, 5, 3, 88, 45, 20),
@@ -2481,14 +2481,14 @@ mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r
     sspec4d: Object.assign(step(56, '', 0, d3d[3], [dr, dx, dx, dx], 7, 2, 100, 6, 0), { pose: [[0, d3d[3]], [5, dr], [7, dx, 'o'], [9, dr], [11, dx, 'o'], [13, dr], [15, dx, 'o'], [17, dr], [19, dx, 'o'], [20, dr],
         [22, K(96, A({ t: 40, A: 94, E: 0, a1: -110, e1: 10 }, L4, { y: 32, x: 28 })), 'o'], [34, K(98, A({ t: 40, A: 96, E: 0, a1: -110, e1: 10 }, L4, { y: 32, x: 28 }))], [56, GD]],
       hits: [7, 11, 15, 19].map((f, n) => hit(f, f, ['tip', 'mid'], R * 1.1, 2, 100, 6, 0, { t: 'l', id: 10 + n, w: 0, hl: 0.5, ln: 1 })).concat([hit(22, 23, ['tip', 'mid'], R * 1.2, 5, 361, 48, 88, { t: 'l', id: 20 })]) }),
-    // COUP DU DAUPHIN (Dolphin Slash) : il jaillit tout droit en tranchant (sortie 5, invincible jusque-là) ; le plus fort au départ
-    // (Marth : ramassé très bas, la lame en arrière ; elle passe sous lui et frappe devant au ras du sol, puis il monte tout droit, corps tendu, lame au-dessus de la tête)
+    // COUP DU DAUPHIN : il jaillit tout droit en tranchant (sortie 5, invincible jusque-là) ; le plus fort au départ
+    // (le modèle : ramassé très bas, la lame en arrière ; elle passe sous lui et frappe devant au ras du sol, puis il monte tout droit, corps tendu, lame au-dessus de la tête)
     uspec: { f: 40, air: 1, help: 1, lg: 14, hll: 24, st: (S, F) => { F.inv = Math.max(F.inv, 5); }, pose: [[0, GD],
       [2, K(-140, { t: 44, y: 40, A: -70, E: 20, a1: 40, e1: 40, l1: -6, k1: 110, l2: 62, k2: 122 })], [4, K(-60, { t: 54, y: 48, A: -30, E: 10, a1: 30, e1: 60, l1: -10, k1: 124, l2: 72, k2: 134 })],
       [5, K(60, { t: 40, y: 30, A: 50, E: 4, a1: -40, e1: 40, l1: -10, k1: 86, l2: 50, k2: 96 }), 'lin'], [6, K(130, { t: 18, y: 2, A: 124, E: 2, a1: -60, e1: 30, l1: -10, k1: 20, l2: 10, k2: 30 }), 'o'],
       [8, K(180, { t: -4, y: -10, A: 178, E: 0, a1: -30, e1: 50, l1: -4, k1: 6, l2: 6, k2: 10 })], [11, K(182, { t: -6, y: -10, A: 178, E: 2, a1: -30, e1: 50, l1: -6, k1: 10, l2: 8, k2: 14 })],
       [16, K(150, { t: 4, A: 140, E: 20, a1: -40, e1: 60, l1: -20, k1: 50, l2: 20, k2: 60 })], [28, K(170, { t: 6, A: 150, E: 20, a1: -30, e1: 50, l1: -30, k1: 90, l2: 40, k2: 100 })], [40, GD]],
-    on: (S, F, f, Kb) => { if (f === 5) rise(F, 27.6, Kb.sx * 3); },  // comme Marth : un peu plus haut que la plateforme du haut (environ 470 px)
+    on: (S, F, f, Kb) => { if (f === 5) rise(F, 27.6, Kb.sx * 3); },  // comme le modèle : un peu plus haut que la plateforme du haut (environ 470 px)
       hits: [hit(5, 6, ['tip', 'mid', 'w2'], 22, 11, 80, 70, 70, { id: 1, t: 'l' }), hit(7, 11, ['tip', 'mid'], 22, 7, 80, 50, 80, { id: 1, t: 'l' })] },
     // CONTRE : la garde tient des images 6 à 27 ; touché, il riposte 4 images plus tard avec 1,2 fois les dégâts reçus (8 % au moins)
     dspec: { f: 63, air: 1, ll: 10, ctr: [6, 27], pose: (g => [[0, GD], [5, g, 'o'], [28, g], [63, GD]])(K(176, { t: -6, y: 14, A: 60, E: 96, a1: -50, e1: 40, l1: -30, k1: 30, l2: 32, k2: 42 })),  // la lame dressée devant lui
@@ -2498,7 +2498,7 @@ mk({ id: 'kael', bal: 0.83, nom: 'Kael', titre: "Chevalier de l'aube", h: 172, r
   }; })() });
 
 // 2. Lyse, ninja du vent : deux dagues, très rapide et légère
-// le corps de Sheik : fine, longues jambes, petite tête, épaules étroites
+// le corps du modèle : fine, longues jambes, petite tête, épaules étroites
 const LYSE_BONES = { thigh: 0.265, shin: 0.26, torso: 0.26, head: 0.095, sw: 0.095 };
 mk({ id: 'lyse', bal: 1.25, alc: 1, nom: 'Lyse', titre: 'Ninja du vent', h: 156, r: 23, bones: LYSE_BONES, w: 80, wpn: 42, walk: 8.6, run: 16, dash: 16.5, air: 9.6, aacc: 0.7, grav: 0.86, fall: 14.5, ffall: 22, jv: 20, shv: 13, djv: 19, trac: 1.15, roll: 10.5,
   kit: { dm: 0.88, el: 'v', mix: ['ftilt', 'nair', 'bair', 'uair', 'dtilt'] },
@@ -2506,8 +2506,8 @@ mk({ id: 'lyse', bal: 1.25, alc: 1, nom: 'Lyse', titre: 'Ninja du vent', h: 156,
   spec: (() => { const RG = rigOf({ h: 156, wpn: 42, bones: LYSE_BONES }), pl = o => plantSupport(RG, P(o)), A = (...a) => Object.assign({}, ...a), GD = pl(STYLE.lyse.idle(0)),
     ST = { y: 26, l1: -34, k1: 12, l2: 34, k2: 16 }, LG = { y: 36, l1: -52, k1: 4, l2: 58, k2: 66 }, LW = { y: 40, l1: 30, k1: 110, l2: 50, k2: 70 };
     return {
-    // les kunaïs (Sheik : l'aiguille armée derrière la tête, lancée d'un coup de bras à l'horizontale)
-    // moins fort qu'avant (retour de Nolan : on pouvait les lancer en boucle) : plus long à finir (comme les aiguilles de Sheik), moins de dégâts
+    // les kunaïs (le modèle : l'aiguille armée derrière la tête, lancée d'un coup de bras à l'horizontale)
+    // moins fort qu'avant (retour de Nolan : on pouvait les lancer en boucle) : plus long à finir, moins de dégâts
     nspec: { f: 40, air: 1, ll: 6, pose: [[0, GD], [5, pl(A({ t: 6, a2: 200, e2: 60, w: 20, a1: 40, e1: 60 }, ST))], [9, pl(A({ t: 32, x: 8, a2: 70, e2: 0, w: 0, a1: -60, e1: 40 }, LG)), 'o'],
       [16, pl(A({ t: 32, x: 8, a2: 66, e2: 4, w: 0, a1: -60, e1: 40 }, LG))], [40, GD]], on: (S, F, f) => { if (f === 9) for (const vy of [-2.2, 0, 2.2]) spawnProj(S, F, { k: 'kunai', dx: 50, dy: -90, vx: 19, vy, life: 30, r: 11, d: 1.8, a: 361, b: 14, kg: 30 }); } },
     sspec: { f: 40, air: 1, ll: 12, keepv: 1, pose: [[0, GD], [6, pl(A({ t: 40, a2: 160, e2: 40, w: -10, a1: -40, e1: 60 }, LW))], [8, pl(A({ t: 46, x: 20, a2: 66, e2: 0, w: 0, a1: -90, e1: 10 }, LG)), 'o'],
@@ -2519,7 +2519,7 @@ mk({ id: 'lyse', bal: 1.25, alc: 1, nom: 'Lyse', titre: 'Ninja du vent', h: 156,
       on: (S, F, f, K) => { if (f < 10) { F.vy = Math.min(F.vy, 1.5); F.vx *= 0.9; }
         if (f === 10) { F.m.hide = 1; F.inv = Math.max(F.inv, 14); F.m.nograv = 1; F.vx = F.vy = 0; evt(S, { t: 'boom', x: F.x, y: F.y - 70, r: 58 }); }
         if (f > 10 && f < 22) { F.vx = 0; F.vy = 0; }
-        // comme la Disparition de Sheik : invisible, elle file 10 images dans la direction du stick (550 px, plus haut que le up B
+        // comme la Disparition du modèle : invisible, elle file 10 images dans la direction du stick (550 px, plus haut que le up B
         // de Kael, retour de Nolan) ; elle glisse contre les murs et sous le bord, et attrape le rebord en route
         if (f === 22) { const [dx, dy] = stickDir(K, [0, -1]); toAir(F); F.m.tx = dx * 55; F.m.ty = Math.min(dy, 0.25) * 55; F.inv = Math.max(F.inv, 10); evt(S, { t: 'tele', x: F.x, y: F.y - 70, p: F.port }); }
         if (f >= 22 && f < 32) { F.vx = F.m.tx; F.vy = F.m.ty; F.m.nograv = 1; }
@@ -2545,7 +2545,7 @@ mk({ id: 'gorrok', bal: 1.02, nom: 'Gorrok', titre: 'Golem des cimes', h: 212, r
       hits: [hit(26, 29, ['w2', 'e2'], 34, 19, 361, 42, 92)] },
     // le rocher (retour de Nolan) : il ne rebondit qu'une fois, et seulement s'il retombe à moins de 350 px de Gorrok (sur une plateforme proche) ; lancé au sol, il retombe vers 460 px et se brise ; 5 images de plus à la fin
     sspec: { f: 55, air: 1, ll: 16, pose: castP(55, 18, { wind: { a2: 200, e2: 10, a1: 180, e1: 10 }, hit: { a2: 110, a1: 100 } }), on: (S, F, f) => { if (f === 18) spawnProj(S, F, { k: 'boulder', dx: 50, dy: -170, vx: 10, vy: -8, g: 0.55, life: 100, r: 32, d: 13, a: 50, b: 55, kg: 75, bounce: 0.45, bnear: 350, bmax: 1 }); } },
-    uspec: { f: 52, air: 1, help: 1, lg: 18, hll: 28, pose: riseP(52, 10, { hit: { a1: 178, e1: 0 } }), on: (S, F, f, K) => { if (f === 10) { rise(F, 25, K.sx * 3);  // comme le Plongeon des ténèbres de Ganondorf : jusqu'à la plateforme du haut (environ 430 px)
+    uspec: { f: 52, air: 1, help: 1, lg: 18, hll: 28, pose: riseP(52, 10, { hit: { a1: 178, e1: 0 } }), on: (S, F, f, K) => { if (f === 10) { rise(F, 25, K.sx * 3);  // comme le Plongeon des ténèbres du modèle : jusqu'à la plateforme du haut (environ 430 px)
  evt(S, { t: 'pillar', x: F.x, y: F.y, p: F.port }); } },
       hits: [hit(8, 16, ['f1', 'f2', 'c'], 38, 10, 80, 60, 70, { id: 1 }), hit(17, 26, ['w2', 'w1'], 30, 6, 70, 40, 80, { id: 2 })] },
     dspec: { f: 54, air: 1, ll: 22, pose: [[0, P()], [14, P({ y: -10, t: -10, a1: 175, e1: 0, a2: 175, e2: 0, l2: 60, k2: 90 })], [20, P({ y: 40, t: 40, a1: 60, e1: 10, a2: 70, e2: 10, l1: -40, k1: 90, l2: 50, k2: 100 }), 'o'], [34, P({ y: 40, t: 40, a1: 60, a2: 70, l1: -40, k1: 90, l2: 50, k2: 100 })], [54, P()]],
@@ -2564,7 +2564,7 @@ mk({ id: 'astra', bal: 1.15, nom: 'Astra', titre: 'Mage des étoiles', h: 168, r
     // ÉCLAT STELLAIRE : un coup sec du bâton, un éclat d'étoile file tout droit, très vite ; en l'air, elle s'arrête un instant
     sspec: { f: 42, air: 1, ll: 12, pose: castP(42, 13, { wind: { t: -10, a2: 150, e2: 10, w: 0, a1: 60, e1: 40 }, hit: { t: 18, a2: 92, e2: 0, w: 0, a1: 40, e1: 40, l1: -20, k1: 10, l2: 30, k2: 20 } }),
       on: (S, F, f) => { if (f < 18 && F.gnd < 0) F.vy = Math.min(F.vy, 1); if (f === 13) spawnProj(S, F, { k: 'shard', dx: 80, dy: -104, vx: 17, life: 34, r: 15, d: 7, a: 40, b: 36, kg: 50, t: 'a' }); } },
-    // TÉLÉPORTATION (Palutena) : elle lève le bâton, disparaît (16), file 16 images dans la direction du stick (720 px, bien plus haut
+    // TÉLÉPORTATION : elle lève le bâton, disparaît (16), file 16 images dans la direction du stick (720 px, bien plus haut
     // que la Volute de Lyse) et réapparaît (32) ; intouchable pendant le trajet ; elle glisse contre les murs et attrape le rebord en route
     uspec: { f: 66, air: 1, help: 1, lg: 22, hll: 22, pose: [[0, GD], [12, P({ y: 6, t: -6, a1: 160, e1: 10, a2: 166, e2: 6, w: 8, l1: -16, k1: 20, l2: 18, k2: 24 }), 'o'], [16, P({ y: -6, t: -6, a1: 170, e1: 4, a2: 172, e2: 4, w: 4, l1: -10, k1: 30, l2: 14, k2: 40 })],
         [32, P({ t: 4, a1: 70, e1: 50, a2: 40, e2: 50, w: 90, l1: -20, k1: 60, l2: 30, k2: 70 })], [48, P({ t: 4, a1: 62, e1: 60, a2: 32, e2: 52, w: 96, l1: -14, k1: 40, l2: 20, k2: 50 })], [66, GD]],
@@ -2583,7 +2583,7 @@ mk({ id: 'astra', bal: 1.15, nom: 'Astra', titre: 'Mage des étoiles', h: 168, r
 mk({ id: 'volt', bal: 0.97, alc: 1, nom: 'Volt', titre: 'Automate éclair', h: 180, r: 31, w: 114, walk: 6.2, run: 10.6, dash: 11.4, air: 7.4, grav: 0.82, fall: 13.6, ffall: 21, jv: 18.5, djv: 17.5, kit: { dm: 1.04, el: 'e' }, bones: { head: 0.1, ua: 0.17, fa: 0.17 },
   // les spéciaux partent de sa garde et y reviennent, pieds posés
   spec: (() => { const RG = rigOf({ h: 180, bones: { head: 0.1, ua: 0.17, fa: 0.17 } }), GD = plantSupport(RG, P(STYLE.volt.idle(0))), sp = {
-    // CANON À PLASMA (le tir chargé de Samus) : B pour se mettre en charge (13 images), la charge monte toute seule jusqu'au plein
+    // CANON À PLASMA : B pour se mettre en charge (13 images), la charge monte toute seule jusqu'au plein
     // (125 images) ; B encore : le tir part 3 images après ; bouclier (ou esquive en l'air) : il range la charge et la garde.
     // Pleine, la charge se range d'elle-même et Volt brille. En l'air aussi ; se poser n'arrête pas la charge.
     // Avec une charge gardée, B tire tout de suite (16 images à pleine charge) ; de 5 % sans charge à 28 % chargé à fond.
@@ -2593,7 +2593,7 @@ mk({ id: 'volt', bal: 0.97, alc: 1, nom: 'Volt', titre: 'Automate éclair', h: 1
           spawnProj(S, F, { k: 'plasma', dx: 75, dy: -112, vx: 14 + c * 4, life: 72, r: 12 + c * 30, d: 5 + c * 23, a: 361, b: 28 + c * 62, kg: 72, t: 'e', ch: c * 60 }); }
         if (f === 20 && F.m.big && !F.m.lag) { F.m.lag = 1; F.af -= 16; } } },  // à pleine charge, il met plus longtemps à se remettre du tir
     sspec: { f: 40, air: 1, ll: 12, pose: castP(40, 12, { hit: { a2: 100 } }), on: (S, F, f) => { if (f === 12) spawnProj(S, F, { k: 'disc', dx: 60, dy: -100, vx: 16, ax: -0.75, life: 64, r: 19, d: 6, a: 50, b: 40, kg: 40, pierce: 1, rehit: 26, t: 'e' }); } },
-    // RÉACTEURS (le Robo Burner de R.O.B., retour de Nolan) : tant que B reste appuyé, il monte et se dirige au stick ; le gaz dure
+    // RÉACTEURS (retour de Nolan) : tant que B reste appuyé, il monte et se dirige au stick ; le gaz dure
     // 143 images de vol (F.fuel compte ce qui est brûlé) et se recharge au sol. Dès l'image 25 il peut lâcher B et attaquer ;
     // il n'est pas sans défense après. Sans gaz, les réacteurs toussent et il retombe.
     uspec: { f: 170, air: 1, ia: 25, lg: 8, lgUp: 1, hll: 22, st: (S, F) => { if (F.gnd >= 0) F.inv = Math.max(F.inv, 4); },
@@ -2603,7 +2603,7 @@ mk({ id: 'volt', bal: 0.97, alc: 1, nom: 'Volt', titre: 'Automate éclair', h: 1
         if (go) { if (f === 6) { toAir(F); F.ff = 0; } F.fuel++; F.vy = lerp(F.vy, -10.5, 0.25); F.vx = lerp(F.vx, K.sx * 7, 0.15); F.m.nograv = 1; if (f % 4 === 0) evt(S, { t: 'jet', x: F.x, y: F.y, p: F.port }); }
         else { F.m.nograv = 0; if (!F.m.cut) { F.m.cut = 1; F.af = Math.max(F.af, 158); } } },
       hits: multi(6, 24, 6, ['f1', 'f2'], 26, 2, 280, 20, 10, { t: 'e' }) },
-    // BOUCLIER D'ÉTINCELLES (le bouclier de feuilles de Mega Man, choix de Nolan) : 4 étincelles tournent autour de lui (9) et touchent
+    // BOUCLIER D'ÉTINCELLES (le bouclier de feuilles du modèle, choix de Nolan) : 4 étincelles tournent autour de lui (9) et touchent
     // toutes les 8 images ; il bouge et saute librement ; A ou B les lance droit devant. Elles s'éteignent au bout de 5 s, ou s'il se protège.
     dspec: { f: 35, air: 1, ll: 10, pose: [[0, P()], [5, P({ y: 20, t: 14, a1: 30, e1: 100, a2: 40, e2: 100 })], [9, P({ y: 6, t: -6, a1: -100, e1: 10, a2: 110, e2: 10 }), 'o'], [16, P({ y: 6, t: -6, a1: -98, e1: 14, a2: 108, e2: 14 })], [35, P()]],
       on: (S, F, f) => { if (f === 9 && !F.orbs) { F.orbs = 300; for (let i = 0; i < 4; i++) spawnProj(S, F, { k: 'spark', orb: i, rad: 66, life: 300, r: 15, d: 1.5, a: 60, b: 10, kg: 20, every: 8, pierce: 1, ghost: 1, t: 'e' }); evt(S, { t: 'zap', x: F.x, y: F.y - 90, r: 80 }); } } },
@@ -2621,7 +2621,7 @@ mk({ id: 'brasa', bal: 1.06, nom: 'Brasa', titre: 'Moine de braise', h: 164, r: 
     sspec: { f: 50, air: 1, ll: 16, keepv: 1, nodrift: 1, noff: 1, pose: [[0, P({ y: 10, l2: 60, k2: 100 })], [8, P({ t: -20, x: 10, l2: 96, k2: 0, l1: -20, k1: 90, a1: 110, a2: -30 }), 'o'], [26, P({ t: -20, x: 10, l2: 94, k2: 2, l1: -20, k1: 90, a1: 110, a2: -30 })], [50, P()]],
       on: (S, F, f) => { if (f < 8 && F.gnd < 0) { F.vy *= 0.5; F.vx *= 0.85; } else if (f >= 8 && f <= 26) { if (f === 8 && F.gnd >= 0) toAir(F); F.vx = F.face * 23; F.vy = -2; F.m.nograv = 1; } else if (f > 26) { F.m.nograv = 0; F.vx *= 0.88; } },
       hits: [hit(8, 26, ['f2', 'k2'], 24, 12, 40, 50, 90, { t: 'f' })] },
-    // l'uppercut de braise, comme celui de Ryu : au sol, il part du sol (un pas en avant, le poing qui monte, invincible), très fort
+    // l'uppercut de braise, comme celui du modèle : au sol, il part du sol (un pas en avant, le poing qui monte, invincible), très fort
     // tant qu'elle n'a pas décollé, puis elle s'envole en biais et retombe sans défense. En l'air : la version plus faible (uspecA).
     uspec: { f: 52, air: 1, help: 1, lg: 14, hll: 24, pose: shoP(52, 3, 6), st: (S, F) => { if (F.gnd < 0) F.mv = 'uspecA'; },
       on: (S, F, f, K) => { if (f <= 7) F.inv = Math.max(F.inv, 1); if (f < 6) F.vx = F.face * (f < 3 ? 2 : 6); if (f === 6) rise(F, 23, F.face * 3.5 + K.sx * 2); },
@@ -2634,8 +2634,8 @@ mk({ id: 'brasa', bal: 1.06, nom: 'Brasa', titre: 'Moine de braise', h: 164, r: 
       hits: [hit(8, 14, ['f2', 'k2'], 26, 13, 275, 42, 104, { t: 'f' }), hit(15, 34, ['f2', 'k2'], 22, 9, 280, 32, 80, { t: 'f' })] },
   } });
 
-// 7. Morgane, capitaine des abysses : une épée-ancre géante maniée comme la grande épée de Cloud, et sa jauge de tempête (la Limite)
-// les chiffres de Cloud (1 unité de Smash = 10,1 px) : poids 100, marche 1,155, course 2,167, premier pas 2,145, air 1,155, chute 1,68 / 2,688
+// 7. Morgane, capitaine des abysses : une épée-ancre géante maniée comme la grande épée du modèle, et sa jauge de tempête (la Limite)
+// les chiffres du modèle : poids 100, marche 1,155, course 2,167, premier pas 2,145, air 1,155, chute 1,68 / 2,688
 mk({ id: 'morgane', bal: 0.78,
   nom: 'Morgane', titre: 'Capitaine des abysses', h: 164, r: 28, whead: 'anchor', w: 100, wpn: 130, walk: 11.7, run: 21.9, dash: 21.7, air: 11.7, aacc: 0.7,
   grav: 1, fall: 17, ffall: 27, jv: 23, shv: 15, djv: 22, kit: { dm: 1.1, el: 'w', mix: ['jab', 'jab2', 'dtilt'] },
@@ -2646,7 +2646,7 @@ mk({ id: 'morgane', bal: 0.78,
       ST = { y: 16, l1: -28, k1: 22, l2: 32, k2: 36 }, LG = { y: 36, l1: -58, k1: 4, l2: 64, k2: 92 }, CR = { y: 32, l1: -26, k1: 76, l2: 36, k2: 84 },
       KN = { y: 56, l1: -40, k1: 132, l2: 62, k2: 110 }, TOE = { y: -6, l1: -12, k1: 8, l2: 14, k2: 6 }, TK = { l1: 22, k1: 116, l2: 56, k2: 104 },
       sl = (s, e, at, d, a, b, g, o) => hit(s, e, at || BL, R * 1.15, d, a, b, g, A({ t: W }, o)),
-      // en l'air, l'abordage freine la chute (comme le Cross Slash)
+      // en l'air, l'abordage freine la chute
       hang = (S, F, f) => { F.vx *= 0.88; if (F.gnd < 0 && f < 40) F.vy = Math.min(F.vy, 1.5); },
       // une entaille d'eau à l'angle a (en degrés, 0 = devant, 90 = vers le haut), à la distance dx devant elle, et une traînée d'écume pendant l'élan
       cutE = (S, F, a, dx, dy, big) => evt(S, { t: 'board', x: F.x + F.face * dx, y: F.y - dy, a, dir: F.face, big: big ? 1 : 0, p: F.port }),
@@ -2655,11 +2655,11 @@ mk({ id: 'morgane', bal: 0.78,
     // les poses communes : l'épée-ancre levée derrière la tête, puis abattue devant
     const UP = M2(214, A({ t: -12, x: -4, A: 190, E: 18 }, TOE)), DN = M2(40, A({ t: 30, x: 18, A: 46, E: 2 }, LG));
     return {
-      // VAGUE TRANCHANTE (le Blade Beam de Cloud) : l'épée-ancre s'abat devant elle et lance une vague d'eau qui file au ras du sol
+      // VAGUE TRANCHANTE : l'épée-ancre s'abat devant elle et lance une vague d'eau qui file au ras du sol
       // (sortie 18, 8 % qui retombent à 6 en volant) ; finie à 53
       nspec: { f: 53, air: 1, ll: 12, pose: [[0, GD], [12, UP], [17, M2(120, A({ t: 10, x: 10, A: 116, E: 4 }, ST)), 'lin'], [19, DN, 'o'], [32, DN], [53, GD]],
         on: (S, F, f) => { if (f === 18) wave(S, F); } },
-      // ABORDAGE (le Cross Slash de Cloud) : elle fonce et frappe en diagonale (10) ; B encore : elle remonte (2) ; B encore : un revers
+      // ABORDAGE : elle fonce et frappe en diagonale (10) ; B encore : elle remonte (2) ; B encore : un revers
       // à l'horizontale (2), un coup en remontant (11) et elle abat l'épée-ancre de tout son poids (25), qui éjecte. 4 + 3 + 3 + 3 + 6 %
       sspec: { f: 40, air: 1, ll: 14, keepv: 1, nxB: 'sspec2', nw: 10, on: (S, F, f) => { if (f === 6) F.vx = F.face * 11; if (f >= 5 && f <= 10 && f % 2) wake(S, F); if (f === 10) cutE(S, F, 30, 110, 110); hang(S, F, f); },
         pose: [[0, GD], [4, M2(250, A({ t: -18, x: -10, A: 222, E: 22 }, CR))], [8, M2(200, A({ t: 18, x: 16, A: 186, E: 12 }, LG))], [10, M2(110, A({ t: 24, x: 22, A: 106, E: 4 }, LG)), 'lin'], [11, M2(40, A({ t: 32, x: 24, A: 46, E: 2 }, LG)), 'o'], [24, DN], [40, GD]], hits: [sl(10, 11, 0, 4, 60, 40, 20)] },
@@ -2671,12 +2671,12 @@ mk({ id: 'morgane', bal: 0.78,
           [11, M2(100, A({ t: 10, x: 14, A: 96, E: 4 }, ST)), 'lin'], [12, M2(160, A({ t: 0, x: 14, A: 154, E: 6 }, TOE)), 'o'], [21, UP],
           [25, M2(110, A({ t: 20, x: 20, A: 106, E: 2 }, LG)), 'lin'], [26, M2(30, A({ t: 36, x: 26, A: 38, E: 0 }, LG)), 'o'], [40, M2(26, A({ t: 34, x: 24, A: 34, E: 2 }, LG))], [55, GD]],
         hits: [sl(2, 3, 0, 3, 60, 40, 20, { id: 1 }), sl(11, 12, 0, 3, 88, 40, 20, { id: 2 }), sl(25, 26, 0, 6, 361, 50, 84, { id: 3 })] },
-      // GRAND MÂT (le Climhazzard de Cloud) : accroupie, l'épée-ancre plantée devant ; elle bondit en tranchant vers le ciel (7, puis 10-15)
+      // GRAND MÂT : accroupie, l'épée-ancre plantée devant ; elle bondit en tranchant vers le ciel (7, puis 10-15)
       // et emporte l'adversaire avec elle ; dès 20, B encore : elle replonge (Grand mât, la chute). Sans B, elle retombe sans défense.
       uspec: { f: 44, air: 1, help: 1, lg: 12, hll: 24, nxB: 'uspec2', nw: 20,
         pose: [[0, GD], [4, M2(30, A({ t: 26, x: 8, A: 36, E: 10 }, KN))], [7, M2(110, A({ t: 6, x: 8, A: 104, E: 4 }, ST)), 'lin'], [10, M2(178, A({ t: -6, A: 174, E: 2 }, TOE)), 'o'],
           [24, M2(184, A({ t: -8, A: 178, E: 4 }, TK))], [34, M2(160, A({ t: 4, A: 150, E: 20 }, TK))], [44, GD]],
-        on: (S, F, f, K) => { if (f === 7) rise(F, 28, K.sx * 2.5); },  // un peu plus haut que la plateforme du haut, comme Cloud
+        on: (S, F, f, K) => { if (f === 7) rise(F, 28, K.sx * 2.5); },  // un peu plus haut que la plateforme du haut, comme le modèle
         hits: [sl(7, 9, ['tip', 'mid', 'w2'], 3, 88, 70, 10, { id: 1 }), sl(10, 15, ['tip', 'mid', 'w2'], 4, 90, 66, 20, { id: 2 })] },
       // la chute : l'épée-ancre levée (8) puis pointée vers le sol, elle plonge tout droit (la pointe envoie vers le bas à 15-16)
       uspec2: { f: 60, air: 1, help: 1, ll: 7, hll: 7,
@@ -2691,8 +2691,8 @@ mk({ id: 'morgane', bal: 0.78,
         hits: [hit(6, 7, ['tip', 'mid', 'w2'], R * 1.6, 3, 80, 50, 30, { t: W })] },
     }; })() });
 
-// 8. Nyx, fille dragon de l'ombre (retour de Nolan : la queue vient de là), sur le corps et les coups de Mewtwo (retour de Nolan, 29/11) : grande, jambes fines, une queue d'ombre,
-// très aérienne. Les chiffres de Mewtwo (1 unité = 10,1 px) : poids 79, marche 1,26, course 2,255, air 1,313, chute 1,55 / 2,48, 2 sauts.
+// 8. Nyx, fille dragon de l'ombre (retour de Nolan : la queue vient de là), sur le corps et les coups du modèle (retour de Nolan, 29/11) : grande, jambes fines, une queue d'ombre,
+// très aérienne. Les chiffres du modèle (1 unité = 10,1 px) : poids 79, marche 1,26, course 2,255, air 1,313, chute 1,55 / 2,48, 2 sauts.
 mk({ id: 'nyx', bal: 0.97, alc: 1, nom: 'Nyx', titre: "Dragonne de l'ombre", h: 172, r: 24, hurt: { leg: 0.08 }, w: 79, wpn: 44, walk: 12.7, run: 22.8, dash: 22.8, air: 13.3, aacc: 0.7,
   grav: 0.9, fall: 15.7, ffall: 25, jv: 25, shv: 17.3, djv: 25, kit: { dm: 1, el: 'd', mix: ['ftilt', 'nair', 'bair', 'uair', 'dair', 'dtilt'] },
   bones: { thigh: 0.27, shin: 0.27, torso: 0.24, head: 0.095, ua: 0.16, fa: 0.15, tail: 0.6 },
@@ -2723,9 +2723,9 @@ mk({ id: 'nyx', bal: 0.97, alc: 1, nom: 'Nyx', titre: "Dragonne de l'ombre", h: 
         hits: [0, 55, 110].map(dy => hit(16, 23, ['hd'], R * 1.4, 1, 361, 30, 0, { t: 'd', dx: 80, dy, dz: 60, w: 0, id: 1 })) },
     }; })() });
 
-// 9. Pip, petit coursier ailé (refait d'après le retour de Nolan) : le corps et les coups de Falco et de Banjo-Kazooie, plus de jauge.
-// Les chiffres de Falco (1 unité = 10,1 px), sauf le poids (72, léger comme avant) : marche 1,344, course 1,619, air 0,977, chute 1,8 / 2,88, gravité 0,13 ; 2 sauts très hauts.
-// le Phantasm de Pip : il freine, puis file à toute vitesse jusqu'à l'image e, puis reprend sa chute normale
+// 9. Pip, petit coursier ailé (refait d'après le retour de Nolan) : le corps et les coups de deux modèles, plus de jauge.
+// Les chiffres du modèle (1 unité = 10,1 px), sauf le poids (72, léger comme avant) : marche 1,344, course 1,619, air 0,977, chute 1,8 / 2,88, gravité 0,13 ; 2 sauts très hauts.
+// le fonceur de Pip : il freine, puis file à toute vitesse jusqu'à l'image e, puis reprend sa chute normale
 const phant = (S, F, f, e) => { if (f < 13) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); F.vx *= 0.8; }
   if (f >= 13 && f <= e) { F.vx = F.face * 34; F.vy = 0; F.m.nograv = 1; evt(S, { t: 'jet', x: F.x - F.face * 30, y: F.y - 50, p: F.port }); }
   if (f === e + 1) { F.m.nograv = 0; F.vx = F.face * 6; } };
@@ -2739,26 +2739,26 @@ mk({ id: 'pip', bal: 1.25, alc: 1, nom: 'Pip', titre: 'Coursier des nuages', h: 
         const air = F.gnd < 0, o = { k: 'parcel', dx: 50, dy: air ? -30 : -14, vx: 0, life: 600, r: 18, d: 0.5, a: 80, b: 10, kg: 0, ghost: air ? 0 : 1, hitme: 1, hr: 36, boom: { r: 80, d: 11, a: 80, b: 55, kg: 85, all: 1 } };
         if (air) Object.assign(o, { g: 0.9, stick: 'parcel', sl: 560, spierce: 0 });
         spawnProj(S, F, o); } },
-    // FONCEUR FANTÔME (Falco Phantasm) : il file droit devant comme un éclair et frappe au passage. Au sol (13 à 22), il envoie droit
+    // FONCEUR FANTÔME : il file droit devant comme un éclair et frappe au passage. Au sol (13 à 22), il envoie droit
     // en l'air ; en l'air (sspecA), il va plus loin (13 à 26), envoie vers le bas (spike) et peut encore agir après
     sspec: { f: 50, air: 1, ll: 14, lg: 22, st: (S, F) => { if (F.gnd < 0) F.mv = 'sspecA'; }, pose: [[0, P()], [10, P({ y: 16, t: 30, a1: -60, a2: -50 })], [13, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 }), 'o'], [22, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 })], [34, P({ t: 20 })], [50, P()]],
       on: (S, F, f) => phant(S, F, f, 22), hits: [hit(13, 18, ['c'], 34, 7, 90, 60, 60)] },
     sspecA: { f: 54, air: 1, ll: 14, lg: 26, pose: [[0, P()], [10, P({ y: 16, t: 30, a1: -60, a2: -50 })], [13, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 }), 'o'], [26, P({ t: 70, x: 10, a1: -110, e1: 0, a2: -100, e2: 0, l1: -60, k1: 10, l2: -40, k2: 10 })], [38, P({ t: 20 })], [54, P()]],
       on: (S, F, f) => phant(S, F, f, 26), hits: [hit(13, 22, ['c'], 34, 7, 270, 30, 70)] },
-    // SAUT À RESSORT (Banjo) : un ressort jaillit sous ses pattes et le propulse très haut ; B gardé pendant l'élan (jusqu'à 16 images
+    // SAUT À RESSORT : un ressort jaillit sous ses pattes et le propulse très haut ; B gardé pendant l'élan (jusqu'à 16 images
     // de plus) : il monte encore plus haut. Le ressort frappe ceux qui sont dessus.
     uspec: { f: 42, air: 1, help: 1, hll: 16, lg: 18, lgUp: 1, pose: [[0, P()], [10, P({ y: 28, t: 16, l1: -30, k1: 90, l2: 40, k2: 100, a1: 30, a2: 30 })], [15, P({ y: -10, t: -6, a1: 160, a2: 170, e1: 0, e2: 0, l1: -6, k1: 4, l2: 8, k2: 4 }), 'o'], [30, P({ t: -4, a1: 140, a2: 150, l1: -10, k1: 30, l2: 20, k2: 40 })], [42, P()]],
       on: (S, F, f, K) => { if (f < 15) { F.vy = Math.min(F.vy, 1.5); F.vx *= 0.9; }
         if (f === 12 && K.hold(B_B) && (F.m.ch | 0) < 16) { F.m.ch = (F.m.ch | 0) + 1; F.af--; if (F.m.ch % 4 === 0) evt(S, { t: 'charge', p: F.port }); }
         if (f === 15) { evt(S, { t: 'spring', x: F.x, y: F.y }); rise(F, 31.6 + (F.m.ch | 0) * 0.33, K.sx * 5); } },
       hits: [hit(15, 17, ['f1', 'f2'], 20, 3, 80, 60, 60)] },
-    // ŒUF-GRENADE (l'œuf arrière de Banjo) : il pousse un œuf derrière lui (10) ; il rebondit et explose au contact ou au bout d'un moment
+    // ŒUF-GRENADE : il pousse un œuf derrière lui (10) ; il rebondit et explose au contact ou au bout d'un moment
     dspec: { f: 44, air: 1, ll: 10, back: 1, pose: [[0, P()], [6, P({ t: 30, l1: 20, k1: 80, a1: 40, a2: 50 })], [10, P({ t: 34, l1: -100, k1: 0, a1: 60, a2: 70 }), 'o'], [20, P({ t: 30, l1: -96, k1: 4, a1: 60, a2: 70 })], [44, P()]],
       on: (S, F, f) => { if (f === 10) spawnProj(S, F, { k: 'egg', dx: -40, dy: -40, vx: -7, vy: -9, g: 0.5, life: 90, r: 13, d: 0.5, a: 60, b: 10, kg: 10, bounce: 0.4, boom: { r: 70, d: 8.5, a: 60, b: 50, kg: 75, all: 1 } }); } },
   } });
 
-/// 10. Sable, chasseuse de primes (refaite d'après le retour de Nolan, 29/11) : le corps et les coups de Zero Suit Samus, sans magie :
-// combinaison moulante, queue de cheval, bottes à réacteurs, pistolet paralysant. Les chiffres de ZSS (1 unité = 10,1 px) : poids 80,
+/// 10. Sable, chasseuse de primes (refaite d'après le retour de Nolan, 29/11) : le corps et les coups du modèle, sans magie :
+// combinaison moulante, queue de cheval, bottes à réacteurs, pistolet paralysant. Les chiffres du modèle (1 unité = 10,1 px) : poids 80,
 // marche 1,47, course 2,31, air 1,26, chute 1,7 / 2,72, gravité 0,12 ; 2 sauts.
 const SAB_W = x => ({ x, y: -100, r: 34, d: 1.2, a: 100, b: 6, g: 0, w: 0, t: 'e', ln: 1 }), SAB_LEGS = ['f1', 'f2', 'k1', 'k2'], SAB_TK = { l1: 10, k1: 100, l2: 40, k2: 96 };
 mk({ id: 'sable', bal: 1, alc: 1, nom: 'Sable', titre: 'Chasseuse de primes', h: 176, r: 23, w: 80, walk: 14.8, run: 23.3, dash: 24.4, air: 12.7, aacc: 0.95,
@@ -2862,7 +2862,7 @@ const BAS = (() => {
 })();
 // les lianes : un coup à lianes dit, image par image, où est le bout de chaque liane (x vers l'avant, y négatif vers le haut).
 // Elles partent du bulbe (VO). Les zones qui frappent vont du milieu de la liane jusqu'à son bout ; le dessin suit les mêmes points.
-// SC : Bastion a la taille d'Herbizarre (retour de Nolan), toutes ses lianes sont à cette échelle
+// SC : Bastion a la taille du modèle (retour de Nolan), toutes ses lianes sont à cette échelle
 const SC = 1.1, VO = [-6, -140], NAIR_R = 84, UAIR_Y = -274, UAIR_R = 100;
 const vineAt = (V, f) => { if (f <= V[0][0]) return [V[0][1], V[0][2]]; for (let i = 1; i < V.length; i++) if (f <= V[i][0]) { const a = V[i - 1], b = V[i], k = (f - a[0]) / (b[0] - a[0] || 1); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } const z = V[V.length - 1]; return [z[1], z[2]]; };
 const vin = (...k) => [[0, VO[0], VO[1]]].concat(k.map(([f, x, y]) => [f, x * SC, y * SC]));
@@ -2877,7 +2877,7 @@ function vineHB(vines, s, e, r, d, a, b, g, o = {}) { const out = [];
 const bloomHB = (s, e, y1, y2, r, d, a, b, g, o = {}) => [{ s, e, x: VO[0] + 4, y: y1 * SC, x2: VO[0] + 4, y2: y2 * SC, r, d, a, b, g, t: 'n', id: o.id | 0 }];
 function quakeAt(S, F, dx) { evt(S, { t: 'quake', x: F.x + dx * F.face, y: F.y, p: F.port }); }
 // les coups de base de Bastion (à la place du kit à mains nues)
-// les coups de base de Bastion : ceux d'Herbizarre (Smash Ultimate, REF-SSBU.md), image par image et à sa portée
+// les coups de base de Bastion : ceux du modèle, image par image et à sa portée
 function bastionKit(C, o) {
   const { B, H, SHELL, TUCK, GP } = BAS, D = o.dm || 1, R = k => H * k, t = { t: 'n' };
   // deux lianes qui tournoient devant lui (l'incliné avant, le neutre aérien) : leurs bouts montent et descendent à tour de rôle
@@ -2919,7 +2919,7 @@ function bastionKit(C, o) {
     uair: { f: 51, box: 260, air: 1, ll: 11, boom: [12, 14], on: (S, F, f) => { if (f === 12) { F.vx = 0; F.vy = Math.min(F.vy, -1.5); } }, pose: [[0, B], [8, Q4({ t: 10, h: -26 })], [12, Q4({ t: 8, h: -40, y: -4 }), 'o'], [51, B]] },
     // bas aérien : les deux lianes fouettent sous lui et envoient droit vers le bas (11-12)
     dair: { f: 63, box: 330, air: 1, ll: 13, blast: [11, 13], on: (S, F, f) => { if (f === 11) F.vy = Math.min(F.vy, 0); }, pose: [[0, B], [6, Q4({ t: -4, h: -24 })], [10, Q4({ r: 180, y: -20, t: 0, h: 10 }), 'o'], [30, Q4({ r: 180, y: -20, t: 0, h: 10 })], [63, B]] },  // la tête en bas, le bulbe souffle sous lui
-    // la prise : une liane qui va chercher l'adversaire loin (13) ; les lancers d'Herbizarre (5 / 12 / 5 / 7)
+    // la prise : une liane qui va chercher l'adversaire loin (13) ; les lancers du modèle (5 / 12 / 5 / 7)
     grab: grabMv(C, { s: 13, f: 42, dx: 100 * SC, r: 0.13, hand: 'sh', teth: 'r', pose: GP }).grab,
     dgrab: grabMv(C, { s: 13, f: 42, dx: 100 * SC, r: 0.13, hand: 'sh', teth: 'r', pose: GP }).dgrab,
     fthrow: { f: 30, thr: { f: 10, d: 5 * D, a: 40, b: 80, g: 60 }, pose: [[0, GP], [5, Q4({ t: 4, h: -20, x: -6 })], [10, Q4({ t: 22, h: 56, x: 16 }), 'o'], [30, B]] },
@@ -2967,10 +2967,10 @@ function ledgeGrapple(S, F, f, K, fire, rel, miss, rg = [320, 340]) { const C = 
     else miss(); }
   if (F.m.vw && f > fire && f < rel) { const L = st.ledges[F.m.vi], tx = L.x + L.side * (C.r * 0.5 + 10), ty = L.y + C.h * 0.85, dx = tx - F.x, dy = ty - F.y, d = Math.hypot(dx, dy) || 1, sp = Math.min(rg[0] > 320 ? 26 : 20, d); F.vx = dx / d * sp; F.vy = dy / d * sp; }
   if (f === rel && F.m.vw) { F.m.vw = null; F.m.nograv = 0; } }
-MOVES.bastion = { pum: { d: 2.6, cd: 14 } };  // pas de type : ses coups gardent les images d'Herbizarre
+MOVES.bastion = { pum: { d: 2.6, cd: 14 } };  // pas de type : ses coups gardent les images du modèle
 // le temps d'attente entre deux soins (bas B) : 45 s
 const HEAL_T = 2700;
-// Herbizarre : poids 96, marche 1.103, course 1.595, air 0.998, chute 1.38 / 2.208, saut en 3 images (à l'échelle du jeu)
+// le modèle : poids 96, marche 1.103, course 1.595, air 0.998, chute 1.38 / 2.208, saut en 3 images (à l'échelle du jeu)
 mk({ id: 'bastion', bal: 0.95, nom: 'Bastion', titre: 'Tortue-forteresse', body: 'quad', h: 168, r: 54, w: 96, walk: 5.3, run: 10.1, dash: 11, air: 7.9, aacc: 0.45, adrag: 0.1, grav: 0.72, fall: 11.4, ffall: 17.5, jv: 17, shv: 11, djv: 16, trac: 0.85, roll: 8, jsq: 3,
   hurt: { torso: 1.15, head: 1.1, arm: 0.08, leg: 0.085 },
   // la jauge du soin (bas B) : pleine quand il peut se soigner
@@ -2993,7 +2993,7 @@ mk({ id: 'bastion', bal: 0.95, nom: 'Bastion', titre: 'Tortue-forteresse', body:
     jsq: () => Q4({ y: 12, t: 10, h: -10 }), land: (F) => Q4({ y: 14 * Math.max(0, 1 - F.af / Math.max(1, F.ll)) + 4, t: 10 }),
   },
   spec: {
-    // MITRAILLE DE GRAINES (Balle graine) : le bulbe crache des graines droit vers le haut, de 7 à 37 ; la première et la dernière
+    // MITRAILLE DE GRAINES : le bulbe crache des graines droit vers le haut, de 7 à 37 ; la première et la dernière
     // frappent plus (3), celles du milieu peu (1,5 puis 1,3)
     nspec: { f: 44, air: 1, ll: 16, upOnly: 1, pose: [[0, BAS.B], [6, Q4({ y: 8, t: 8, h: -30 }), 'o'], [38, Q4({ y: 6, t: 8, h: -28 })], [44, BAS.B]],
       on: (S, F, f) => { if (f >= 7 && f <= 37 && (f - 7) % 3 === 0) { const i = (f - 7) / 3, end = i === 0 || f === 37, last = f === 37;
@@ -3008,8 +3008,8 @@ mk({ id: 'bastion', bal: 0.95, nom: 'Bastion', titre: 'Tortue-forteresse', body:
       pose: [[0, BAS.B], [12, Q4({ t: 2, h: -30, y: -4 }), 'o'], [40, Q4({ t: 2, h: -30 })], [47, BAS.B]],
       st: (S, F) => { F.m.vw = null; },
       hb: vineHB([vin([8, 90, -60], [15, 60, -220], [17, 120, -300], [20, 110, -290], vback(30))], 15, 17, 16, 11, 80, 60, 70, { sw: { d: 13, a: 80, b: 70, g: 74 } }),
-      on: (S, F, f, K) => ledgeGrapple(S, F, f, K, 13, 40, () => { if (F.gnd < 0 && !F.vb) { F.vb = 1; rise(F, 13, K.sx * 3); } }, [560, 560]) },  // comme Herbizarre : la liane va très loin, le petit élan une fois par saut
-    // SÈVE (à lui, pas d'Herbizarre) : il se soigne de 1 à 20 % au hasard ; ensuite il faut attendre 45 s (la jauge sous son pourcentage)
+      on: (S, F, f, K) => ledgeGrapple(S, F, f, K, 13, 40, () => { if (F.gnd < 0 && !F.vb) { F.vb = 1; rise(F, 13, K.sx * 3); } }, [560, 560]) },  // comme le modèle : la liane va très loin, le petit élan une fois par saut
+    // SÈVE : il se soigne de 1 à 20 % au hasard ; ensuite il faut attendre 45 s (la jauge sous son pourcentage)
     dspec: { f: 50, air: 1, ll: 14, util: 1, pose: [[0, BAS.B], [10, Q4({ y: 10, t: 8, h: -30 })], [18, Q4({ y: 2, t: 4, h: -40 }), 'o'], [34, Q4({ y: 4, t: 4, h: -38 })], [50, BAS.B]],
       on: (S, F, f) => { if (f !== 18) return; if (F.hcd > 0) { evt(S, { t: 'pop', x: F.x, y: F.y - 90, k: 'abs', p: F.port }); return; }
         const v = 1 + Math.floor(rnd(S) * 20); F.dmg = Math.max(0, F.dmg - v); F.hcd = HEAL_T; evt(S, { t: 'heal', x: F.x, y: F.y - 90, d: v, p: F.port }); } },
@@ -3017,11 +3017,11 @@ mk({ id: 'bastion', bal: 0.95, nom: 'Bastion', titre: 'Tortue-forteresse', body:
 
 // ===== 48-02-fenra.js =====
 // 12. Runa (avant : Fenra la louve, refaite d'après le retour de Nolan), la lame aux cinq runes. Une grande épée longue et lente
-// (repères : Shulk dans Smash Ultimate) ; bas B change de posture : Vitesse, Saut, Armure, Force, Bouclier (STANCES, 30-sim.js).
+// (repères : un modèle de référence) ; bas B change de posture : Vitesse, Saut, Armure, Force, Bouclier (STANCES, 30-sim.js).
 // L'identifiant reste « fenra » : les sauvegardes, les succès et les statistiques suivent.
-// Ses coups normaux : les images de Shulk, à la portée de sa grande lame
+// Ses coups normaux : les images du modèle, à la portée de sa grande lame
 FRAMES.monado = { jab: [5, 1, 25], jab2: [5, 1, 33], jab3: [6, 2, 44], ftilt: [12, 2, 43], utilt: [11, 13, 39], dtilt: [10, 2, 31], dashatk: [12, 2, 40],
-  fsmash: [23, 1, 67], usmash: [18, 16, 67], dsmash: [18, 25, 82], nair: [13, 18, 59, 6], fair: [14, 5, 41, 10], bair: [19, 3, 54, 11], uair: [14, 13, 54, 9], dair: [14, 12, 60, 14] };  // les vraies images de Shulk (ultimateframedata)
+  fsmash: [23, 1, 67], usmash: [18, 16, 67], dsmash: [18, 25, 82], nair: [13, 18, 59, 6], fair: [14, 5, 41, 10], bair: [19, 3, 54, 11], uair: [14, 13, 54, 9], dair: [14, 12, 60, 14] };  // les vraies images du modèle
 STYLE.fenra = {  // la guerrière : de trois quarts, la grande lame tenue basse en travers, pointe vers l'avant
   idle: t => { const b = Math.sin(t * 0.045); return { t: 6, h: -2, y: 12 + b * 1.4, l1: -26, k1: 20, l2: 28, k2: 22, a1: 30, e1: 70 + b * 3, a2: 46 + b * 2, e2: 30, w: 38 - b * 2 }; },
   walk: { t: 8, a1: 30, e1: 64, s1: 6, a2: 46, e2: 30, s2: 4, w: 38 },
@@ -3033,21 +3033,21 @@ MOVES.fenra = { arch: 'monado', tempo: 1, pum: { d: 1.6, cd: 9 }, mv: (C, b) => 
 mk({ id: 'fenra', bal: 1.07, nom: 'Runa', titre: 'Lame aux cinq runes', h: 174, r: 26, w: 97, wpn: 118, walk: 7.6, run: 12.4, dash: 13.2, air: 8.6, aacc: 0.5, grav: 0.8, fall: 13.4, ffall: 20.5, jv: 19, shv: 12.5, djv: 18, kit: { dm: 1.05 },
   // la jauge : le temps qui reste à la posture (de sa couleur), puis l'attente (grise) ; pleine et claire quand elle peut en prendre une
   spec: {
-    // VISION (le contre de Shulk, bas B) : elle voit le coup venir (7-41) ; frappée, elle s'efface et riposte d'une taille en avançant,
+    // VISION : elle voit le coup venir (7-41) ; frappée, elle s'efface et riposte d'une taille en avançant,
     // plus forte si le coup reçu était fort
     dspec: { f: 69, air: 1, ll: 10, ctr: [7, 41], pose: guardP(69, 6, 42),
       onCtr: (S, F, A, h) => { F.face = sgn(A.x - F.x); startMove(S, F, 'ctrhit'); F.inv = 24; F.m.dmul = Math.max(1, (h && h.d || 0) * 1.3 / 10); } },
     ctrhit: { f: 40, air: 1, ll: 10, on: (S, F, f) => { if (f >= 3 && f <= 8) F.vx = F.face * 9; else F.vx *= 0.8; },
       pose: [[0, P({ t: -14, a2: 200, e2: 0, w: 10, x: -6 })], [5, P({ t: 30, x: 22, a2: 66, e2: 0, w: 0, l2: 52, k2: 30, l1: -52, k1: 0 }), 'o'], [16, P({ t: 30, x: 22, a2: 60, e2: 0, w: 0, l2: 52, k2: 30, l1: -52 })], [40, P()]],
       hits: [hit(5, 8, ['tip', 'mid', 'w2'], 28, 10, 361, 60, 90)] },
-    // ENTAILLE DORSALE (Back Slash) : un bond en arc vers l'avant, la lame tombe de haut à l'image 22 ; dans le dos de l'adversaire,
-    // elle fait plus mal (+6 %, comme Shulk : 16 au lieu de 10)
+    // ENTAILLE DORSALE : un bond en arc vers l'avant, la lame tombe de haut à l'image 22 ; dans le dos de l'adversaire,
+    // elle fait plus mal (+6 %, comme le modèle : 16 au lieu de 10)
     sspec: { f: 71, air: 1, ll: 24, keepv: 1, on: (S, F, f) => { if (f === 8) { toAir(F); F.vx = F.face * 9; F.vy = -12; } if (f > 32 && F.gnd >= 0) F.vx *= 0.8; },
       pose: [[0, P()], [7, P({ y: 22, t: 22, a2: 160, e2: 10, w: 20, l1: -30, k1: 80, l2: 40, k2: 90 })], [18, P({ t: -18, a2: 196, e2: 0, w: 10, l1: -20, k1: 60, l2: 30, k2: 90 })],
         [22, P({ t: 36, x: 10, a2: 56, e2: 0, w: 0, l1: -30, k1: 40, l2: 30, k2: 80 }), 'o'], [40, P({ t: 34, x: 10, a2: 50, e2: 4, w: 0, l1: -30, k1: 40, l2: 30, k2: 80 })], [71, P()]],
       hits: [hit(22, 31, ['tip', 'mid', 'w2'], 30, 10, 361, 50, 82)],
       onHit: (S, A, T) => { if (sgn(T.x - A.x) === T.face) { T.dmg += 6 * (CHARS[A.ci].bal || 1); evt(S, { t: 'pop', x: T.x, y: T.y - CHARS[T.ci].h, k: 'abs', p: A.port }); } } },
-    // TAILLE AÉRIENNE (Air Slash) : elle monte en taillant (10-14) ; B de nouveau avant l'image 28 : une deuxième taille plus haut
+    // TAILLE AÉRIENNE : elle monte en taillant (10-14) ; B de nouveau avant l'image 28 : une deuxième taille plus haut
     // qui éjecte ; chute sans défense après
     uspec: { f: 56, air: 1, help: 1, lg: 12, hll: 24,
       pose: [[0, P({ y: 20, t: 16, a2: 20, e2: 30, w: 0, l1: -30, k1: 70, l2: 40, k2: 80 })], [10, P({ t: 6, x: 6, a2: 96, e2: 0, w: 0, l1: -20, k1: 50, l2: 30, k2: 70 }), 'o'],
@@ -3058,21 +3058,21 @@ mk({ id: 'fenra', bal: 1.07, nom: 'Runa', titre: 'Lame aux cinq runes', h: 174, 
     uspec2: { f: 44, air: 1, help: 1, lg: 10, hll: 24, st: (S, F) => { rise(F, 13, F.vx / 2); },
       pose: [[0, P({ t: 20, a2: 40, e2: 0, w: 0 })], [3, P({ t: -14, a2: 178, e2: 0, w: 0, l1: -20, k1: 60, l2: 30, k2: 90 }), 'o'], [12, P({ t: -16, a2: 186, e2: 0, w: 0, l1: -20, k1: 60, l2: 30, k2: 90 })], [44, P({ a2: 150, e2: 20, w: 20 })]],
       hits: [hit(3, 7, ['tip', 'mid', 'w2'], 32, 4.5, 70, 64, 110, { id: 2 })] },
-    // LES RUNES (les Arts Monado) : elle lève la lame, une rune s'allume : la posture suivante (Vitesse → Saut → Armure → Force →
-    // Bouclier → Vitesse…), comme les Arts de Shulk (neutral B) ; elle reste jusqu'à la suivante, sans jauge ni attente (choix de Nolan)
+    // LES RUNES : elle lève la lame, une rune s'allume : la posture suivante (Vitesse → Saut → Armure → Force →
+    // Bouclier → Vitesse…), comme les Arts du modèle (neutral B) ; elle reste jusqu'à la suivante, sans jauge ni attente (choix de Nolan)
     nspec: { f: 28, air: 1, ll: 8, util: 1,
       pose: [[0, P()], [6, P({ t: -6, h: -10, a1: 150, e1: 30, a2: 170, e2: 0, w: 0 })], [9, P({ t: -8, h: -14, a1: 160, e1: 20, a2: 178, e2: 0, w: 0 }), 'o'], [16, P({ t: -8, h: -14, a1: 160, e1: 20, a2: 178, e2: 0, w: 0 })], [28, P()]],
       on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 3); if (f !== 9) return;
         F.stc = F.stc % 5 + 1; F.stT = 0; evt(S, { t: 'stance', p: F.port, x: F.x, y: F.y - 120, k: F.stc }); } },  // la rune reste jusqu'à la suivante : on tourne en boucle, sans attente
   } });
-// les jabs de Shulk durent longtemps (25 et 33 images) mais s'enchaînent tôt : la suite se lance dès l'image 10
+// les jabs du modèle durent longtemps (25 et 33 images) mais s'enchaînent tôt : la suite se lance dès l'image 10
 { const M = CHARS.find(c => c.id === 'fenra').moves; M.jab.nw = 10; M.jab2.nw = 11; }
 
 // ===== 48-03-zephine.js =====
 // 13. Zéphine, danseuse du vent : très légère, quatre sauts, elle plane en gardant saut appuyé. Une baguette à chaque main ;
 // le grand ruban de la main de devant frappe : il est tendu jusqu'au bout de l'arme (wpn) et garde la trace de son chemin,
 // si bien qu'on voit exactement où le coup est passé.
-// Refaite d'après le retour de Nolan, sur la logique de Min Min : ses rubans sont ses bras. A fouette avec le ruban de devant,
+// Refaite d'après le retour de Nolan, sur la logique du modèle : ses rubans sont ses bras. A fouette avec le ruban de devant,
 // très loin mais lentement (coup incliné, smash, aériens) ; B fouette avec le ruban de derrière, qui finit en bourrasque ;
 // A et B ensemble : les deux rubans à la fois (DUO). Le bout du ruban frappe plus fort que le reste.
 const ZA = (a2, o) => P(Object.assign({ e2: 0, w: 0, a1: -120, e1: 20 }, o, { a2 }));  // le bras du ruban tendu, l'autre levé en arrière
@@ -3162,7 +3162,7 @@ const ZEP_TIP = {};
 function dmgScale(C, k) { const sc = h => h && h.d != null ? Object.assign({}, h, { d: h.d * k }, h.sw && h.sw.d != null ? { sw: Object.assign({}, h.sw, { d: h.sw.d * k }) } : {}) : h;
   for (const n in C.moves) { const M = C.moves[n], o = {}; for (const key of ['hb', 'hits']) if (Array.isArray(M[key])) o[key] = M[key].map(sc);
     if (M.thr && M.thr.d) o.thr = Object.assign({}, M.thr, { d: M.thr.d * k }); C.moves[n] = Object.assign({}, M, o); } }
-// Min Min : les deux rubans sont deux bras. Dès que le ruban d'une touche a fini de frapper, l'autre touche lance le ruban de l'autre bras
+// le modèle : les deux rubans sont deux bras. Dès que le ruban d'une touche a fini de frapper, l'autre touche lance le ruban de l'autre bras
 // sans attendre la fin du coup. Garder la touche jusqu'au bout du coup ajoute l'effet (une bourrasque part du bout du ruban), mais coûte
 // ZHOLD images de plus à la fin, et plus de relais.
 const ZHOLD = 14;
@@ -3197,7 +3197,7 @@ function zLash(C, k, len, tip, body, o = {}) {
   zLash(Z, 'nspec', 400, T(26, 9, 40, 45, 80), T(20, 9, 40, 45, 80));
   zLash(Z, 'sspec', 380, T(26, 10, 60, 45, 84), T(20, 10, 60, 45, 84));
   zLash(Z, 'duo', 420, T(30, 15, 45, 50, 92), T(22, 15, 45, 50, 92));
-  // les deux bras de Min Min : chaque ruban a sa touche (A celui de devant, B celui de derrière)
+  // les deux bras du modèle : chaque ruban a sa touche (A celui de devant, B celui de derrière)
   for (const k of ['ftilt', 'ftiltU', 'ftiltD', 'fsmash', 'fair', 'bair']) zArm(Z, k, B_A, k === 'bair' ? { vx: -11 } : { vx: k === 'ftiltD' ? 9 : 11, vy: k === 'ftiltU' ? -5 : k === 'ftiltD' ? 3 : 0 });
   zArm(Z, 'nspec', B_B, { vx: 12, life: 34, r: 30, d: 4, b: 40, kg: 60 }); zArm(Z, 'sspec', B_B, { vx: 8, vy: -8, life: 30, r: 28, d: 4, a: 60, b: 40, kg: 60 });
   dmgScale(Z, 0.82); }  // Nolan (30/11) : encore trop fort
@@ -3240,7 +3240,7 @@ JAB_AIM.ophis = [16, 16];
     // (+2,2 % par dose au bout, +1,6 % plus près, et chacune grossit déjà le coup) ; sans venin, elle en pose une
     sspec: Object.assign(lashMove(52, 15, 18, OPV(70, { t: 22, x: 14, l2: 52, k2: 28, l1: -44, k1: 6 }), OPV(170, { t: -12, x: -8 })), { air: 1, ll: 16,
       on: (S, F, f) => { if (F.gnd < 0 && f < 30) F.vy = Math.min(F.vy, 1.5); } }),
-    // TOUPIE DE VIPÈRES (comme la Plante Piranha et son hélice) : les bras levés, ses vipères tournent au-dessus de sa tête comme des pales ;
+    // TOUPIE DE VIPÈRES : les bras levés, ses vipères tournent au-dessus de sa tête comme des pales ;
     // elle monte longtemps en se dirigeant au stick (8-52), chaque pale mord et empoisonne, puis un dernier coup qui éjecte ; chute sans défense après
     uspec: { f: 74, air: 1, help: 1, lg: 10, lgUp: 1, hll: 22, noPlant: 1, pose: [[0, P({ y: 20, t: 14, a2: 30, e2: 40 })], [6, P({ t: -2, a1: 172, e1: 6, a2: 168, e2: 8, l1: -6, k1: 20, l2: 10, k2: 30 }), 'o'],
         [52, P({ t: -2, a1: 172, e1: 6, a2: 168, e2: 8, l1: -10, k1: 26, l2: 14, k2: 36 })], [60, P({ t: 4, a1: 150, e1: 20, a2: 140, e2: 20, l1: -10, k1: 40, l2: 20, k2: 50 })], [74, P()]],
@@ -3269,8 +3269,8 @@ JAB_AIM.ophis = [16, 16];
 
 // ===== 48-05-mastoc.js =====
 // 15. Mastoc, le catcheur masqué (remplace Lumen, 30/11, choix de Nolan) : un colosse en cape et masque, le premier perso « à prises » :
-// des chopes, des lancers énormes, un contre qui renforce le coup suivant. Le corps et les coups d'Incineroar (ultimateframedata) :
-// mêmes images et mêmes dégâts. Incineroar : poids 116, marche 0,62, course 1,18, élan 1,76, air 0,88, gravité 0,126, chute 1,76 / 2,816.
+// des chopes, des lancers énormes, un contre qui renforce le coup suivant. Le corps et les coups du modèle :
+// mêmes images et mêmes dégâts. le modèle : poids 116, marche 0,62, course 1,18, élan 1,76, air 0,88, gravité 0,126, chute 1,76 / 2,816.
 STYLE.mastoc = {  // le catcheur : large, voûté, les bras écartés devant lui comme prêt à empoigner
   idle: t => { const b = Math.sin(t * 0.045); return { t: 14 + b, h: 6, y: 22 + b * 1.5, l1: -34, k1: 30, l2: 34, k2: 34, a1: 62 + b * 3, e1: 78, a2: 80 - b * 3, e2: 66, w: 0 }; },
   walk: { t: 16, h: 6, a1: 60, e1: 80, s1: 6, a2: 78, e2: 66, s2: 6, sway: 3 },
@@ -3329,7 +3329,7 @@ MOVES.mastoc = { arch: 'heavy', tempo: 1, pum: { d: 1.6, cd: 20, t: 'n' }, mv: (
     // bas aérien : il écrase les deux pieds sous lui (16-19 : envoie vers le bas), puis plus faible
     dair: aer({ exact: 1, f: 44, ll: 16, pose: [[0, GD], [8, P(A(TK, { t: -10, a1: 140, a2: 150 }))], [16, P({ t: 6, l1: -6, k1: 0, l2: 6, k2: 0, a1: 150, e1: 30, a2: 160, e2: 30 }), 'o'], [24, P({ t: 6, l1: -6, k1: 4, l2: 6, k2: 4, a1: 150, e1: 30, a2: 160, e2: 30 })], [44, GD]],
       hits: [hit(16, 19, ['f1', 'f2'], R * 1.3, 15 * dm, 270, 30, 80, { t: 'n', id: 1 }), hit(16, 19, ['k1', 'k2'], R * 1.2, 14 * dm, 361, 40, 80, { t: 'n', id: 1 }), hit(20, 21, BOTH, R * 1.2, 9 * dm, 361, 30, 70, { t: 'n', id: 1 })] }),
-    // les lancers d'Incineroar : le grand tourniquet (avant, lâché à 58), le suplex allemand (arrière, 30), le dos sur le genou (haut, 27),
+    // les lancers du modèle : le grand tourniquet (avant, lâché à 58), le suplex allemand (arrière, 30), le dos sur le genou (haut, 27),
     // l'étranglement soulevé puis plaqué (bas, 22)
     fthrow: { f: 81, exact: 1, thr: { f: 58, d: 12 * dm, a: 45, b: 60, g: 58, at: f => [Math.cos(f * 0.32) * 1.5, 60 + Math.sin(f * 0.32) * 10] },
       pose: [[0, P(A(ST, { t: 10, a1: 80, e1: 20, a2: 86, e2: 20 }))], [10, P(A(ST, { t: -16, a1: 90, e1: 0, a2: 96, e2: 0, h: -10 }))], [58, P(A(ST, { t: -16, a1: 92, e1: 0, a2: 98, e2: 0, h: -10 })), 'o'], [64, P(A(LG, { t: 20, a1: 40, a2: 60 }))], [81, GD]] },
@@ -3346,14 +3346,14 @@ const MST_BACK = f => { const k = f <= 20 ? f / 20 : Math.max(0, (40 - f) / 20);
 mk({ id: 'mastoc', bal: 0.99, nom: 'Mastoc', titre: 'Catcheur masqué', h: 192, r: 32, w: 116, walk: 6.3, run: 11.9, dash: 17.8, air: 8.9, aacc: 0.7, grav: 0.97, fall: 17.8, ffall: 28.4, jv: 24.9, shv: 16.8, djv: 25.3, jsq: 3, roll: 8.6,
   hurt: { arm: 0.06, leg: 0.065 }, bones: { thigh: 0.24, shin: 0.23, torso: 0.3, head: 0.1, sw: 0.14, ua: 0.17, fa: 0.16 }, kit: { dm: 1, el: 'n' },
   spec: {
-    // CORDE À LINGE TOURNANTE (Darkest Lariat) : il tourne sur lui-même les bras tendus, plusieurs fois (5, 15, 23, 37, 50, 56), de moins en moins fort ;
+    // CORDE À LINGE TOURNANTE : il tourne sur lui-même les bras tendus, plusieurs fois (5, 15, 23, 37, 50, 56), de moins en moins fort ;
     // intouchable au départ (5-6) ; on peut le diriger au stick
     nspec: { f: 84, air: 1, ll: 16, exact: 1, intArm: [8, 57],
       pose: [[0, P({ y: 20, t: 10, a1: 40, a2: 50 })]].concat([5, 10, 15, 20, 23, 30, 37, 44, 50, 54, 57].map((f, i) => [f, P({ t: 4, y: 14, l1: -30, k1: 20, l2: 30, k2: 20, a1: i % 2 ? 90 : -90, e1: 0, a2: i % 2 ? -90 : 90, e2: 0, w: 0 }), 'lin']), [[84, P()]]),
       on: (S, F, f, K) => { if (f === 1) F.m.f0 = F.face; if (f >= 5 && f <= 57) F.face = (Math.floor((f - 5) / 4) % 2 ? -1 : 1) * F.m.f0; if (f === 58) F.face = F.m.f0;  // il tourne vraiment : dos, face, dos…
         if (f >= 5 && f <= 6) F.inv = Math.max(F.inv, 1); if (f >= 5 && f <= 57) { F.vx = K.sx * (F.gnd >= 0 ? 4 : 3); if (F.gnd < 0) F.vy = Math.min(F.vy, 4); } },
-      hits: [[5, 10, 16], [15, 16, 14], [23, 30, 12], [37, 44, 10], [50, 51, 8], [56, 57, 6]].map(([s, e, d], i) => hit(s, e, ['w1', 'w2', 'e1', 'e2'], 30, d, 45, 60, 70, { t: 'n', ax: 1, id: 1 })) },  // comme dans Smash : chacun n'est touché qu'une fois
-    // LANCER DANS LES CORDES (Alolan Whip) : il fonce et attrape (16-32, armure pendant la course) ; voir MST_BACK pour la suite
+      hits: [[5, 10, 16], [15, 16, 14], [23, 30, 12], [37, 44, 10], [50, 51, 8], [56, 57, 6]].map(([s, e, d], i) => hit(s, e, ['w1', 'w2', 'e1', 'e2'], 30, d, 45, 60, 70, { t: 'n', ax: 1, id: 1 })) },  // comme dans les jeux du genre : chacun n'est touché qu'une fois
+    // LANCER DANS LES CORDES : il fonce et attrape (16-32, armure pendant la course) ; voir MST_BACK pour la suite
     sspec: { f: 57, box: 380, ll: 16, exact: 1, cg: 'whip', arm: [1, 32], pose: [[0, P({ y: 16, t: 20 })], [12, P({ t: 30, x: 10, a2: 100, e2: 0, a1: 80, e1: 20, y: 26, l1: -50, k1: 10, l2: 56, k2: 60 })], [16, P({ t: 34, x: 16, y: 26, l1: -50, k1: 10, l2: 56, k2: 60, a2: 92, e2: 0, a1: 86, e1: 10 }), 'o'], [32, P({ t: 34, x: 16, y: 26, l1: -50, k1: 10, l2: 56, k2: 60, a2: 90, e2: 4, a1: 84, e1: 12 })], [57, P()]],
       on: (S, F, f) => { if (f >= 8 && f <= 30) F.vx = F.face * 10; else F.vx *= 0.8; },
       hits: [hit(16, 32, ['w2', 'w1', 'sh'], 34, 0, 0, 0, 0, { t: 'g' })] },
@@ -3362,14 +3362,14 @@ mk({ id: 'mastoc', bal: 0.99, nom: 'Mastoc', titre: 'Catcheur masqué', h: 192, 
     whipL: { f: 47, exact: 1, thr: { f: 7, d: 20, a: 40, b: 70, g: 100, at: () => [1.2, 40] }, pose: [[0, P({ t: 10, y: 16, a2: -80, e2: 10 })], [7, P({ t: 26, x: 12, y: 16, l1: -50, k1: 10, l2: 56, k2: 60, a2: 100, e2: 0, a1: -40 }), 'o'], [20, P({ t: 26, x: 12, y: 16, l1: -50, k1: 10, l2: 56, k2: 60, a2: 120, e2: 0, a1: -40 })], [47, P()]] },
     whipB: { f: 42, exact: 1, thr: { f: 8, d: 12, a: 100, b: 60, g: 60, at: f => { const k = Math.min(1, f / 8); return [1.2 - k * 2.2, 40 + Math.sin(k * Math.PI) * 120]; } }, pose: [[0, P({ t: 30, y: 30 })], [8, P({ t: -20, y: 10, a1: 160, a2: 170 }), 'o'], [42, P()]] },
     whipC: { f: 32, exact: 1, thr: { f: 6, d: 4, a: 45, b: 50, g: 30, at: () => [1.1, 50] }, pose: [[0, P({ t: 10 })], [6, P({ t: -16, h: -10, a1: -40, a2: -30 }), 'o'], [32, P()]] },
-    // CROIX DE FEU (Cross Chop) : il bondit les bras croisés (armure 4-15, coups en montant 11-24), puis plonge en diagonale (38 jusqu'au sol)
+    // CROIX DE FEU : il bondit les bras croisés (armure 4-15, coups en montant 11-24), puis plonge en diagonale (38 jusqu'au sol)
     uspec: { f: 79, air: 1, help: 1, hll: 35, ll: 35, lg: 10, exact: 1, arm: [4, 15], noPlant: 1,
       pose: [[0, P({ y: 30, t: 20, a1: 20, a2: 30 })], [11, P({ t: -6, a1: 170, e1: 40, a2: 160, e2: 50, l1: -10, k1: 60, l2: 20, k2: 80 }), 'o'], [24, P({ t: -4, a1: 172, e1: 40, a2: 162, e2: 50, l1: -10, k1: 60, l2: 20, k2: 80 })], [38, P({ t: 50, a1: 100, e1: 60, a2: 110, e2: 60, l1: -40, k1: 40, l2: 40, k2: 30 }), 'o'], [79, P({ t: 52, a1: 102, e1: 60, a2: 112, e2: 60, l1: -40, k1: 40, l2: 40, k2: 30 })]],
       on: (S, F, f, K) => { if (f === 11) rise(F, 26, K.sx * 4); if (f > 11 && f < 38) F.vx = clamp(F.vx + K.sx * 0.3, -6, 6); if (f === 30) F.vy = Math.min(F.vy, 0); if (f >= 38) { F.vx = F.face * 5; F.vy = 22; } },
       land: (S, F) => { quakeAt(S, F, 30); F.ll = F.af >= 38 ? 35 : 20; setAct(F, 'land'); },
       hits: [hit(11, 12, ['w1', 'w2', 'hd'], 30, 3, 90, 60, 0, { t: 'n', id: 1, w: 0, ln: 1 }), hit(13, 15, ['w1', 'w2', 'hd'], 30, 3, 90, 60, 0, { t: 'n', id: 2, w: 0, ln: 1 }), hit(16, 24, ['w1', 'w2', 'hd'], 30, 6, 80, 60, 60, { t: 'n', id: 3 }),
         hit(38, 79, ['w1', 'w2', 'c'], 32, 13, 50, 60, 48, { t: 'n', id: 4 })] },
-    // REVANCHE (Revenge) : il se met en garde, bras croisés (3-27) ; s'il est frappé, il riposte (8-9) et son prochain coup qui porte frappe
+    // REVANCHE : il se met en garde, bras croisés (3-27) ; s'il est frappé, il riposte (8-9) et son prochain coup qui porte frappe
     // beaucoup plus fort (+50 % et +7,5 % par point de dégât encaissé, jusqu'à ×3)
     dspec: { f: 49, air: 1, ll: 12, exact: 1, ctr: [3, 27], pose: [[0, P()], [3, P({ t: -6, h: -10, y: 10, l1: -30, k1: 20, l2: 30, k2: 24, a1: 120, e1: 120, a2: 110, e2: 130 }), 'o'], [28, P({ t: -6, h: -10, y: 10, l1: -30, k1: 20, l2: 30, k2: 24, a1: 122, e1: 118, a2: 112, e2: 128 })], [49, P()]],
       onCtr: (S, F, A, h) => { F.inv = 14; F.rv = Math.min(2, (F.rv || 0) + 0.5 + 0.075 * (h.d || 0)); F.face = sgn(A.x - F.x) || F.face; evt(S, { t: 'limit', p: F.port, x: F.x, y: F.y - CHARS[F.ci].h * 0.5 }); startMove(S, F, 'revK'); } },
@@ -3380,14 +3380,14 @@ mk({ id: 'mastoc', bal: 0.99, nom: 'Mastoc', titre: 'Catcheur masqué', h: 192, 
 // ===== 48-06-rouage.js =====
 // 16. Rouage, machine à vapeur sur une roue (body 'wheel' : une tige qui se tasse au-dessus d'une seule roue). Léger et très
 // rapide. Il cogne avec ses deux poings à piston.
-// Refait sur Pichu (choix de Nolan, 30/11) : petit et vif, la vapeur à la place de l'électricité, et sa chaudière le brûle un peu.
+// Refait sur un modèle (choix de Nolan, 30/11) : petit et vif, la vapeur à la place de l'électricité, et sa chaudière le brûle un peu.
 const RO = o => P(Object.assign({ t: 4, pl: 1, a1: 40, e1: 90, a2: 60, e2: 100, w: 0 }, o));  // en garde, les deux poings levés
-// la surchauffe (comme Pichu qui se blesse avec son électricité) : quand le coup touche, la chaudière le brûle un peu
+// la surchauffe (comme le modèle qui se blesse avec son électricité) : quand le coup touche, la chaudière le brûle un peu
 const boil = d => (S, A) => { A.dmg = Math.min(999, A.dmg + d); };
 MOVES.rouage = { arch: 'light', pum: { d: 1.4, cd: 13 }, mv: (C, b, dm) => { const R = C.h * 0.1, N = { t: 'n' }, F2 = ['w2', 'e2'], F1 = ['w1', 'e1'], FB = F1.concat(F2), A = o => RO(Object.assign({ pl: 0 }, o));
   const SPIN = (r, o) => Object.assign(RO(Object.assign({ a1: -90, e1: 0, a2: 90, e2: 0, t: 6 }, o)), { r });
   const puff = (dx, dy, vx) => (S, F) => spawnProj(S, F, { k: 'steam', dx, dy, vx: vx || 0, life: 10, r: 24, d: 0.1, a: 361, b: 0, kg: 0, pierce: 1, ghost: 1 });
-  // les coups de Pichu (Smash Ultimate), image par image ; la vapeur remplace l'électricité, et comme lui il se brûle un peu (boil)
+  // les coups du modèle, image par image ; la vapeur remplace l'électricité, et comme lui il se brûle un peu (boil)
   return Object.assign(grabMv(C, { s: 6, f: 31, r: 0.12, pose: RO({ t: 16, x: 10, a1: 70, e1: 10, a2: 80, e2: 0 }) }), {
     // des petits crochets très rapides, puis un coup des deux poings
     jab: { f: 16, exact: 1, nx: 'jab2', nw: 7, pose: [[0, P()], [1, RO({ a2: 40, e2: 120, t: 0 })], [2, RO({ a2: 88, e2: 10, t: 12, x: 6 }), 'o'], [5, RO({ a2: 86, e2: 12, t: 12, x: 6 })], [16, P()]], hits: [hit(2, 3, F2, R * 1.1, 1.4 * dm, 361, 18, 15, N)] },
@@ -3429,7 +3429,7 @@ MOVES.rouage = { arch: 'light', pum: { d: 1.4, cd: 13 }, mv: (C, b, dm) => { con
     // bas : il pique tête la première, entouré de vapeur (le début envoie vers le bas)
     dair: { f: 47, exact: 1, air: 1, ll: 22, onHit: boil(1.8), on: (S, F, f) => { if (f >= 14 && f <= 26) F.vy = Math.max(F.vy, 11); }, pose: [[0, P()], [10, A({ y: -14, t: -20 })], [14, Object.assign(A({ a1: 170, a2: 170, e1: 0, e2: 0 }), { r: 180 }), 'o'], [26, Object.assign(A({ a1: 170, a2: 170, e1: 0, e2: 0 }), { r: 180 })], [47, P()]],
       hits: [hit(14, 17, ['hip'], R * 1.7, 13 * dm, 270, 30, 80, Object.assign({ dy: 20 }, N)), hit(18, 26, ['hip'], R * 1.6, 12 * dm, 361, 30, 80, Object.assign({ dy: 20, id: 1 }, N))] },
-    // les lancers de Pichu : cinq brûlures puis il le jette (avant), il roule en arrière (arrière), deux coups de tête (haut), assis dessus (bas)
+    // les lancers du modèle : cinq brûlures puis il le jette (avant), il roule en arrière (arrière), deux coups de tête (haut), assis dessus (bas)
     fthrow: thrw(b, 'fthrow', { f: 43, d: 6, a: 45, b: 60, g: 70, pre: [[11, 1.5], [15, 1.5], [19, 1.5], [23, 1.5]] }), bthrow: thrw(b, 'bthrow', { f: 49, d: 9, a: 45, b: 70, g: 60 }),
     uthrow: thrw(b, 'uthrow', { f: 35, d: 5, a: 88, b: 60, g: 70, pre: [[14, 5]] }), dthrow: thrw(b, 'dthrow', { f: 39, d: 4, a: 70, b: 70, g: 40, pre: [[14, 4]] }) }); } };
 STYLE.rouage = {  // la machine : en équilibre sur sa roue, elle tangue un peu ; la garde haute
@@ -3442,11 +3442,11 @@ mk({ id: 'rouage', bal: 1.38, nom: 'Rouage', titre: 'Machine à vapeur', body: '
   hurt: { leg: 0.12, arm: 0.08 }, bones: { thigh: 0.14, shin: 0.16, torso: 0.34, head: 0.12, ua: 0.17, fa: 0.19 }, kit: { dm: 1.12, el: 'n' },
   pz: { crouch: () => RO({ y: 24, t: 16 }), jsq: () => RO({ y: 20 }), land: (F) => RO({ y: 20 * Math.max(0, 1 - F.af / Math.max(1, F.ll)) + 4 }) },
   spec: {
-    // BOULE DE VAPEUR (Fatal-Foudre) : une boule de vapeur brûlante qui roule au sol devant lui (il se brûle un peu en la lâchant)
+    // BOULE DE VAPEUR : une boule de vapeur brûlante qui roule au sol devant lui (il se brûle un peu en la lâchant)
     nspec: { f: 51, exact: 1, air: 1, ll: 14, pose: [[0, P()], [12, RO({ t: -6, a2: 40, e2: 120 })], [18, RO({ t: 14, x: 6, a2: 70, e2: 0 }), 'o'], [30, RO({ t: 10, a2: 70, e2: 0 })], [51, P()]],
       on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 3); if (f === 18) { F.dmg = Math.min(999, F.dmg + 0.8);
         spawnProj(S, F, { k: 'boil', dx: 56, dy: -50, vx: 7, vy: F.gnd < 0 ? 4 : 0, g: 0.9, walk: 16, life: F.gnd < 0 ? 100 : 84, r: 30, d: 5, a: 60, b: 40, kg: 40, t: 'n' }); } } },
-    // COUP DE BÉLIER (Coud'Krâne) : garder B charge la chaudière ; il part tête la première, plus loin et plus fort s'il a chargé
+    // COUP DE BÉLIER : garder B charge la chaudière ; il part tête la première, plus loin et plus fort s'il a chargé
     sspec: { f: 70, exact: 1, air: 1, ll: 18, chg: 6, chgB: 1, keepv: 1, onHit: (S, A, T) => { T.dmg += (A.m.c || 0) * 16; boil(2.1)(S, A); },
       pose: [[0, P()], [6, RO({ y: 18, t: 24, a1: -40, a2: -40 }), 'o'], [17, RO({ t: 50, x: 20, a1: 140, e1: 0, a2: 140, e2: 0 }), 'o'], [40, RO({ t: 50, x: 20, a1: 140, e1: 0, a2: 140, e2: 0 })], [70, P()]],
       on: (S, F, f) => { if (f === 7) F.m.c = Math.min(1, F.chg / 60); const c = F.m.c || 0; if (f >= 17 && f < 40) { F.vx = F.face * (11 + c * 9); if (F.gnd < 0) F.vy = Math.min(F.vy, 1); } else if (f >= 40) F.vx *= 0.85;
@@ -3460,7 +3460,7 @@ mk({ id: 'rouage', bal: 1.38, nom: 'Rouage', titre: 'Machine à vapeur', body: '
         if (f === 8) go(0); if (f === 22 && go(1)) F.m.two = 1;
         if (f < 20 || (F.m.two && f >= 22 && f < 34)) { F.vx = F.m.dx * 26; F.vy = F.m.dy * 26; F.m.nograv = 1; } else { F.m.nograv = 0; F.vx *= 0.8; if (F.vy < 0) F.vy *= 0.7; } },
       hits: [hit(8, 17, ['hd', 'sh'], 26, 2, 80, 40, 30, { t: 'n' })] },
-    // COUP DE CHAUDIÈRE (Tonnerre) : un jet de vapeur tombe du ciel sur lui ; s'il le touche, une grosse explosion de vapeur tout autour
+    // COUP DE CHAUDIÈRE : un jet de vapeur tombe du ciel sur lui ; s'il le touche, une grosse explosion de vapeur tout autour
     // (la chaudière lui fait mal : 4,2 %), et il est intouchable pendant l'explosion
     dspec: { f: 66, exact: 1, air: 1, ll: 14, pose: [[0, P()], [9, RO({ t: -8, a1: 170, e1: 0, a2: 170, e2: 0 }), 'o'], [24, RO({ t: -8, a1: 170, e1: 0, a2: 170, e2: 0 })], [28, RO({ y: 14, t: 20, a1: -60, a2: -60 }), 'o'], [66, P()]],
       on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2);
@@ -3473,7 +3473,7 @@ mk({ id: 'rouage', bal: 1.38, nom: 'Rouage', titre: 'Machine à vapeur', body: '
 // 17. Kiri, mante religieuse : grand, fin, rapide. Ses avant-bras sont deux faux dentelées (l'arme, wpn, prolonge l'avant-bras de devant ;
 // celle de derrière est dessinée pareille). Au repos il garde les faux repliées devant lui, comme en prière.
 // Ses coups sont à lui (Nolan, 30/11) : des pinces qui claquent plusieurs fois et enchaînent ; pinces voraces, ruée qui attrape,
-// envol des pinces, et le ralenti de Bayonetta (bas B).
+// envol des pinces, et le ralenti du modèle (bas B).
 const KI = o => P(Object.assign({ t: 8, h: -6, a1: 128, e1: -116, a2: 140, e2: -122, w: 0 }, o));  // les deux faux repliées devant la poitrine
 const KS = (a2, o) => KI(Object.assign({ e2: 0 }, o, { a2 }));  // la faux de devant dépliée, dans l'angle a2
 MOVES.kiri = { arch: 'light', tempo: 0.97, pum: { d: 1.4, cd: 8 }, mv: (C, b, dm) => { const R = C.h * 0.1, N = { t: 'n' }, TP = ['tip', 'mid'], TW = ['tip', 'mid', 'w1'], T = TUCK;
@@ -3555,7 +3555,7 @@ mk({ id: 'kiri', bal: 1.18, nom: 'Kiri', titre: 'Mante religieuse', h: 170, r: 2
       on: (S, F, f, K) => { if (f < 8) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); return; } if (f === 8) { toAir(F); F.ff = 0; evt(S, { t: 'gust', x: F.x, y: F.y - 60, r: 50 }); }
         if (f < 32) { F.vy = -15; F.vx = K.sx * 5; F.m.nograv = 1; } else { F.m.nograv = 0; F.vx *= 0.9; } },
       hits: multi(8, 28, 4, ['hip'], 44, 1.3, 367, 40, 0, { dy: -110, ln: 1, t: 'n' }).concat([hit(31, 33, ['hip'], 48, 4, 80, 60, 110, { dy: -110, id: 40, t: 'n' })]) },
-    // RALENTI (le Witch Time de Bayonetta) : il attend, les pinces jointes ; si on le frappe, il esquive et le temps ralentit
+    // RALENTI : il attend, les pinces jointes ; si on le frappe, il esquive et le temps ralentit
     // pour l'attaquant (2 s, il ne bouge qu'une image sur quatre, F.wt) : Kiri a le temps de le punir
     dspec: { f: 56, exact: 1, air: 1, ll: 10, ctr: [5, 24], pose: [[0, P()], [5, KI({ t: -6, y: 10, a1: 150, e1: -140, a2: 156, e2: -146 }), 'o'], [24, KI({ t: -6, y: 10, a1: 150, e1: -140, a2: 156, e2: -146 })], [56, P()]],
       onCtr: (S, F, A) => { A.wt = 120; A.hl = 0; F.inv = 14; evt(S, { t: 'gust', x: F.x, y: F.y - 80, r: 70 }); startMove(S, F, 'kiriwt'); } },
@@ -3565,12 +3565,12 @@ mk({ id: 'kiri', bal: 1.18, nom: 'Kiri', titre: 'Mante religieuse', h: 170, r: 2
 // ===== 48-08-ysolde.js =====
 // 18. Ysolde, archère des cimes : agile, elle tient l'adversaire à distance. Son arc a des branches tranchantes (l'arme, wpn : la
 // branche du haut, celle du bas est dessinée en miroir) ; de près elle frappe avec l'arc et donne des coups de pied.
-// Refaite sur Pit (choix de Nolan, 30/11) : la flèche tendue, le poing d'assaut, l'envol, les gardiens. Quatre sauts.
+// Refaite sur un modèle (choix de Nolan, 30/11) : la flèche tendue, le poing d'assaut, l'envol, les gardiens. Quatre sauts.
 const YS = o => P(Object.assign({ t: 4, a1: 40, e1: 60, a2: 70, e2: 30, w: 80 }, o));  // l'arc tenu droit devant elle
 const YB = (a2, o) => YS(Object.assign({ e2: 0, w: 0 }, o, { a2 }));  // l'arc couché dans le prolongement du bras, comme une lame
 MOVES.ysolde = { arch: 'light', tempo: 0.94, pum: { d: 1.2, cd: 7 }, mv: (C, b, dm) => { const R = C.h * 0.115, N = { t: 'n' }, TP = ['tip', 'mid'], T = TUCK;
   const A = o => YS(Object.assign({}, T, o));
-  // les coups de Pit (Smash Ultimate), image par image ; les deux branches tranchantes de son arc font ses lames
+  // les coups du modèle, image par image ; les deux branches tranchantes de son arc font ses lames
   return Object.assign(grabMv(C, { s: 6, f: 34, r: 0.1 }), {
     jab: { f: 25, exact: 1, nx: 'jab2', nw: 9, pose: [[0, P()], [3, YS({ a2: 50, e2: 70, t: 2 })], [4, YB(76, { t: 16, x: 6 }), 'o'], [7, YB(74, { t: 16, x: 6 })], [25, P()]], hits: [hit(4, 5, TP.concat(['w2']), R * 1.1, 2 * dm, 361, 22, 20, N)] },
     jab2: { f: 29, exact: 1, nx: 'jab3', nw: 10, pose: [[0, YB(74, { t: 16, x: 6 })], [3, YB(150, { t: 6 })], [5, YB(60, { t: 18, x: 8 }), 'o'], [9, YB(58, { t: 18, x: 8 })], [29, P()]], hits: [hit(5, 6, TP.concat(['w2']), R * 1.1, 2 * dm, 361, 22, 20, N)] },
@@ -3623,13 +3623,13 @@ const YDRAW = YS({ t: 2, a1: 88, e1: 150, a2: 90, e2: 0, w: 90 });
 mk({ id: 'ysolde', bal: 1.17, nom: 'Ysolde', titre: 'Archère des cimes', h: 166, r: 23, w: 80, wpn: 58, walk: 6.6, run: 11.6, dash: 12.4, air: 8.6, aacc: 0.55, grav: 0.62, fall: 10.5, ffall: 16, jv: 17, shv: 11.5, djv: 14, jumps: 4, roll: 9.2,
   hurt: { leg: 0.1, arm: 0.07 }, bones: { thigh: 0.27, shin: 0.27, torso: 0.28, head: 0.12, ua: 0.17, fa: 0.17 }, kit: { dm: 1, el: 'n' },
   spec: {
-    // FLÈCHE TENDUE (l'arc de Palutena) : garder B pour tendre la corde (plus vite et plus fort) ; stick en haut : elle tire vers le ciel
+    // FLÈCHE TENDUE : garder B pour tendre la corde (plus vite et plus fort) ; stick en haut : elle tire vers le ciel
     nspec: { f: 46, exact: 1, chg: 10, chgB: 1, air: 1, ll: 12, pose: [[0, P()], [6, YS({ t: 2, a1: 90, e1: 30, a2: 90, e2: 0, w: 90 })], [10, YDRAW, 'o'], [16, YS({ t: 2, a1: 40, e1: 20, a2: 90, e2: 0, w: 90 }), 'o'], [26, YS({ t: 2, a1: 36, e1: 24, a2: 88, e2: 2, w: 90 })], [46, P()]],
       on: (S, F, f, K) => { if (f === 11) { const c = Math.min(1, F.chg / 60), up = K.sy < -0.5; spawnProj(S, F, { k: 'arrow', dx: up ? 10 : 60, dy: up ? -170 : -108, vx: up ? 1 : 15 + c * 9, vy: up ? -(15 + c * 9) : -0.6, g: up ? 0 : 0.09 - c * 0.06, life: 56, r: 12, d: 3.2 + c * 5.4, a: up ? 88 : 38, b: 34 + c * 20, kg: 40 + c * 30 }); } } },
     // FLÈCHE ÉCLATANTE (l'ancien côté B, repris à la demande de Nolan) : une flèche tirée en cloche, qui éclate là où elle tombe
     sspec: { f: 46, air: 1, ll: 14, pose: [[0, P()], [6, YS({ t: -4, a1: 120, e1: 120, a2: 130, e2: 0, w: 90 })], [12, YS({ t: -6, a1: 130, e1: 140, a2: 128, e2: 0, w: 90 }), 'o'], [16, YS({ t: -6, a1: 80, e1: 30, a2: 128, e2: 0, w: 90 }), 'o'], [46, P()]],
       on: (S, F, f) => { if (f === 13) spawnProj(S, F, { k: 'arrowx', dx: 40, dy: -140, vx: 10, vy: -9.5, g: 0.42, life: 80, r: 13, d: 4, a: 40, b: 30, kg: 30, boom: { r: 68, d: 9, a: 50, b: 44, kg: 62 } }); } },
-    // ENVOL (Vol des anges) : elle part tout droit dans la direction du stick (pas vers le bas), intouchable au départ ; puis sans défense
+    // ENVOL : elle part tout droit dans la direction du stick (pas vers le bas), intouchable au départ ; puis sans défense
     uspec: { f: 46, exact: 1, air: 1, help: 1, hll: 22, lg: 8, lgUp: 1, pose: [[0, YS({ y: 16, t: 10 })], [9, YS({ y: -8, t: -6, a1: 150, e1: 20, a2: 170, e2: 0, w: 90, l1: -10, k1: 50, l2: 30, k2: 90 }), 'o'], [46, YS({ t: -6, a1: 150, e1: 20, a2: 170, e2: 0, w: 90 })]],
       on: (S, F, f, K) => { if (f < 9) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); return; }
         if (f === 9) { let x = K.sx, y = K.sy; if (Math.hypot(x, y) < 0.4 || y > 0.1) { x = Math.hypot(x, y) < 0.4 ? 0 : x; y = y > 0.1 ? 0 : -1; } const d = Math.hypot(x, y) || 1; F.m.dx = x / d; F.m.dy = y / d; toAir(F); F.ff = 0; if (x) F.face = sgn(x); evt(S, { t: 'gust', x: F.x, y: F.y - 60, r: 50 }); }
@@ -3645,14 +3645,14 @@ mk({ id: 'ysolde', bal: 1.17, nom: 'Ysolde', titre: 'Archère des cimes', h: 166
 
 // ===== 48-09-ombrelierre.js =====
 // 19. Ombre-Lierre, marionnettiste : légère et fragile, elle se bat avec les fils qui pendent de sa croix de bois (l'arme, wpn : les
-// fils tendus frappent au bout comme un fouet). Refaite sur Harmonie et Luma (choix de Nolan, 30/11) : sa marionnette de bois se bat
-// avec elle (voir lumaTick), elle l'envoie au loin, lance des éclats d'étoiles, s'élance d'une étoile, attire les tirs.
+// fils tendus frappent au bout comme un fouet). Refaite sur un modèle (choix de Nolan, 30/11) : sa marionnette de bois se bat
+// avec elle (voir pantinTick), elle l'envoie au loin, lance des éclats d'étoiles, s'élance d'une étoile, attire les tirs.
 const OL = (a2, o) => P(Object.assign({ t: 2, a1: 30, e1: 70, e2: 0, w: 0 }, o, { a2 }));  // les fils tendus dans le prolongement du bras
 const OLD = { y: 22, t: 22, l1: -30, k1: 110, l2: 40, k2: 80 };  // accroupie, la robe étalée
 const puppetOf = (S, F) => S.pr.find(q => q.o === F.port && (q.k === 'puppet' || q.k === 'puppetf'));
 MOVES.ombrelierre = { arch: 'light', tempo: 0.95, pum: { d: 1, cd: 6 }, mv: (C, b, dm) => { const R = C.h * 0.1, N = { t: 'n' }, TP = ['tip', 'mid'], T = TUCK;
   const low = o => Object.assign({}, OLD, o), A = (a, o) => OL(a, Object.assign({}, T, o));
-  // les coups d'Harmonie (Smash Ultimate), image par image ; ses fils font la baguette, sa marionnette fait Luma (LUMA_HIT)
+  // les coups du modèle, image par image ; ses fils font la baguette, sa marionnette fait le modèle (PANTIN_HIT)
   return Object.assign(grabMv(C, { s: 6, f: 39, dx: 60, r: 0.1, teth: 'm', hand: 'w2', pose: OL(40, { t: 12, x: 6, a1: 70, e1: 10 }) }), {
     jab: { f: 20, exact: 1, nx: 'jab2', nw: 9, pose: [[0, P()], [3, OL(120, { t: 4 })], [5, OL(66, { t: 14, x: 6 }), 'o'], [8, OL(64, { t: 14, x: 6 })], [20, P()]], hits: [hit(5, 5, TP, R * 1.1, 2 * dm, 361, 22, 20, N)] },
     jab2: { f: 24, exact: 1, nx: 'jab3', nw: 13, pose: [[0, OL(64, { t: 14, x: 6 })], [3, OL(30, { t: 14 })], [6, OL(96, { t: 10, x: 8 }), 'o'], [9, OL(96, { t: 10, x: 8 })], [24, P()]], hits: [hit(6, 7, TP, R * 1.1, 2 * dm, 361, 22, 20, N)] },
@@ -3701,23 +3701,23 @@ STYLE.ombrelierre = {  // la marionnettiste : droite et lente, la croix de bois 
   win: t => { const b = Math.sin(t * 0.08); return { t: -4, h: -10, a1: 150, e1: 30, a2: 160 + b * 8, e2: 20, w: -170 }; },  // elle lève sa croix, les fils dansent
 };
 JAB_AIM.ombrelierre = [30, 35, 20];
-// LA MARIONNETTE (Luma d'Harmonie) : elle se tient devant Ombre-Lierre, reliée par les fils, et refait chacun de ses coups un peu après
-// (LUMA_HIT : où et combien) ; envoyée au loin (neutral B), elle reste là et frappe de là-bas, 1,5 fois plus fort.
+// LA MARIONNETTE : elle se tient devant Ombre-Lierre, reliée par les fils, et refait chacun de ses coups un peu après
+// (PANTIN_HIT : où et combien) ; envoyée au loin (neutral B), elle reste là et frappe de là-bas, 1,5 fois plus fort.
 // 40 points de vie (p.hp, 30-sim) : cassée, il faut attendre 10 s (F.hcd) pour qu'une nouvelle arrive.
-const LUMA_HP = 40, LUMA_BACK = 600, SWAP_CD = 1200;
-const LUMA_HIT = { jab: [40, -60, 30, 1.5, 361, 20, 20], jab2: [40, -60, 30, 1.5, 361, 20, 20], jab3: [40, -60, 34, 3, 361, 40, 90], ftilt: [50, -60, 34, 4.5, 361, 40, 80], ftiltU: [50, -80, 34, 4.5, 361, 40, 80], ftiltD: [50, -40, 34, 4.5, 361, 40, 80],
+const PANTIN_HP = 40, PANTIN_BACK = 600, SWAP_CD = 1200;
+const PANTIN_HIT = { jab: [40, -60, 30, 1.5, 361, 20, 20], jab2: [40, -60, 30, 1.5, 361, 20, 20], jab3: [40, -60, 34, 3, 361, 40, 90], ftilt: [50, -60, 34, 4.5, 361, 40, 80], ftiltU: [50, -80, 34, 4.5, 361, 40, 80], ftiltD: [50, -40, 34, 4.5, 361, 40, 80],
   utilt: [0, -110, 40, 6, 90, 50, 100], dtilt: [40, -20, 30, 3.5, 30, 40, 60], dashatk: [40, -50, 34, 3, 70, 60, 60], fsmash: [60, -60, 38, 7, 361, 40, 100], usmash: [0, -120, 44, 6, 88, 40, 100],
   dsmash: [0, -20, 64, 5, 30, 40, 90], nair: [0, -60, 50, 3, 361, 40, 90], fair: [50, -60, 34, 3, 361, 40, 90], bair: [-50, -60, 34, 4, 361, 40, 90], uair: [0, -110, 40, 4, 88, 40, 100], dair: [0, 10, 40, 5, 270, 30, 80] };
-const lumaOf = (S, F) => S.pr.find(q => q.o === F.port && q.luma && !q.dead);
-function lumaTick(S, F) { const C = CHARS[F.ci]; let p = lumaOf(S, F);
-  if (!p) { if (F.lw) { F.lw = 0; F.hcd = LUMA_BACK; } if (F.hcd > 0 || F.dead) return;  // cassée : elle revient au bout de 10 s
-    p = { o: F.port, x: F.x + F.face * 48, y: F.y, vx: 0, vy: 0, g: 0, ax: 0, r: 22, hr: 30, life: 1e9, age: 0, hit: [], face: F.face, k: 'puppet', ghost: 1, nohit: 1, pierce: 1, stuck: 1, hitme: 1, hitany: 1, hp: LUMA_HP, luma: 1, tet: 1, sv: 0 };
+const pantinOf = (S, F) => S.pr.find(q => q.o === F.port && q.pantin && !q.dead);
+function pantinTick(S, F) { const C = CHARS[F.ci]; let p = pantinOf(S, F);
+  if (!p) { if (F.lw) { F.lw = 0; F.hcd = PANTIN_BACK; } if (F.hcd > 0 || F.dead) return;  // cassée : elle revient au bout de 10 s
+    p = { o: F.port, x: F.x + F.face * 48, y: F.y, vx: 0, vy: 0, g: 0, ax: 0, r: 22, hr: 30, life: 1e9, age: 0, hit: [], face: F.face, k: 'puppet', ghost: 1, nohit: 1, pierce: 1, stuck: 1, hitme: 1, hitany: 1, hp: PANTIN_HP, pantin: 1, tet: 1, sv: 0 };
     S.pr.push(p); evt(S, { t: 'tele', x: p.x, y: p.y - 60, p: F.port }); }
   F.lw = 1; p.life = p.age + 1e9;
   if (p.tet) { const tx = F.x + F.face * 48, ty = F.y; p.x += (tx - p.x) * 0.35; p.y += (ty - p.y) * 0.35; p.face = F.face; }
   else if (p.sv) { p.x += p.sv; const d = Math.sign(p.sv) * 1.1; p.sv = Math.abs(p.sv) <= 1.1 ? 0 : p.sv - d; }
   // elle refait le coup d'Ombre-Lierre, deux images après elle
-  const M = F.act === 'att' && C.moves[F.mv], L = M && LUMA_HIT[F.mv];
+  const M = F.act === 'att' && C.moves[F.mv], L = M && PANTIN_HIT[F.mv];
   if (L && M.hb && M.hb.length) { const s0 = Math.min(...M.hb.map(h => h.s)); if (F.af === s0 + 2) { const k = p.tet ? 1 : 1.5, fc = p.tet ? F.face : p.face;
     p.atk = p.age; S.pr.push({ o: F.port, x: p.x + L[0] * fc, y: p.y + L[1], vx: 0, vy: 0, g: 0, ax: 0, r: L[2], life: 6, age: 0, hit: [], face: fc, k: 'pstrike', pierce: 1, ghost: 1, d: L[3] * k * 0.88 * (C.bal || 1), a: L[4], b: L[5], kg: L[6], t: 'n' }); } } }
 mk({ id: 'ombrelierre', bal: 1.29, nom: 'Ombre-Lierre', titre: 'Marionnettiste', h: 160, r: 22, w: 70, wpn: 70, walk: 6.2, run: 11, dash: 11.8, air: 8.4, aacc: 0.55, grav: 0.56, fall: 9.8, ffall: 15.5, jv: 16.8, shv: 11, djv: 15, jumps: 2, roll: 9,
@@ -3725,51 +3725,51 @@ mk({ id: 'ombrelierre', bal: 1.29, nom: 'Ombre-Lierre', titre: 'Marionnettiste',
   pz: { crouch: () => OL(30, OLD) },
   gauge: F => F.stCd > 0 ? { k: 1 - F.stCd / SWAP_CD, col: '#8a8f99' } : { k: 1, col: '#c46bff', full: 1 },
   spec: {
-    // ENVOI DE LA MARIONNETTE (Luma Shot) : garder B charge ; la marionnette file devant et frappe en passant, puis reste là-bas.
+    // ENVOI DE LA MARIONNETTE : garder B charge ; la marionnette file devant et frappe en passant, puis reste là-bas.
     // Si elle est déjà loin, le neutral B la rappelle
     nspec: { f: 34, exact: 1, air: 1, ll: 12, chg: 6, chgB: 1, pose: [[0, P()], [6, OL(150, { t: -8, a1: 150, e1: 20 }), 'o'], [10, OL(70, { t: 12, x: 6, a1: 40, e1: 40 })], [34, P()]],
-      on: (S, F, f) => { if (f !== 10) return; const p = lumaOf(S, F); if (!p) return; if (!p.tet) { p.tet = 1; return; }
+      on: (S, F, f) => { if (f !== 10) return; const p = pantinOf(S, F); if (!p) return; if (!p.tet) { p.tet = 1; return; }
         const c = Math.min(1, F.chg / 60), v = 18 + c * 14; p.tet = 0; p.sv = F.face * v; p.face = F.face;
         S.pr.push({ o: F.port, x: p.x, y: p.y - 50, vx: F.face * v, vy: 0, g: 0, ax: -F.face * 1.1, r: 30, life: Math.ceil(v / 1.1), age: 0, hit: [], face: F.face, k: 'pstrike', pierce: 0, ghost: 1, d: (5 + c * 11) * 0.88 * (CHARS[F.ci].bal || 1), a: 40, b: 40, kg: 60, t: 'n' }); } },
     // LIERRE D'OMBRE : trois épines de lierre noir jaillissent du sol l'une après l'autre devant elle (à la place des éclats d'étoiles)
     sspec: { f: 51, exact: 1, air: 1, ll: 14, pose: castP(51, 10, { wind: { a2: 160, e2: 20, w: 0 }, hit: { a2: 80, e2: 0, w: 0 } }),
       on: (S, F, f) => { const n = [10, 16, 22].indexOf(f); if (n < 0) return;
         spawnProj(S, F, { k: 'thorn', dx: 80 + n * 70, dy: -24, vx: 0, life: 18, r: 22, d: 3, a: 80, b: 30, kg: 40, pierce: 1, ghost: 1, t: 'n' }); } },
-    // ÉTOILE D'ÉLAN (Launch Star) : une étoile s'allume et la projette loin dans la direction du stick ; puis sans défense
+    // ÉTOILE D'ÉLAN : une étoile s'allume et la projette loin dans la direction du stick ; puis sans défense
     uspec: { f: 60, exact: 1, air: 1, help: 1, lg: 8, lgUp: 1, hll: 22, pose: [[0, OL(40, { y: 16, t: 10 })], [24, OL(178, { y: -10, t: -6, a1: 170, e1: 10, l1: 0, k1: 10 }), 'o'], [60, OL(180, { t: -6, a1: 172, e1: 10 })]],
       on: (S, F, f, K) => { if (f < 24) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); return; }
         if (f === 24) { let x = K.sx, y = K.sy; if (Math.hypot(x, y) < 0.4) { x = 0; y = -1; } if (y > 0.2) y = 0.2; const d = Math.hypot(x, y) || 1; F.m.dx = x / d; F.m.dy = y / d; toAir(F); F.ff = 0; if (x) F.face = sgn(x); evt(S, { t: 'gust', x: F.x, y: F.y - 60, r: 60 }); }
         if (f <= 44) { F.vx = F.m.dx * 18; F.vy = F.m.dy * 18; F.m.nograv = 1; } else { F.m.nograv = 0; F.vx *= 0.9; } },
       hits: [hit(24, 26, ['hd', 'sh'], 28, 1, 80, 40, 0, { w: 30 })] },
     // ÉCHANGE D'OMBRE : elle prend la place de sa marionnette, qui prend la sienne. Une fois toutes les 20 s (F.stCd, la jauge se recharge)
-    dspec: { f: 30, exact: 1, air: 1, ll: 10, util: 1, rec: (S, F, st) => { const p = lumaOf(S, F); if (!p || F.stCd > 0) return false; const s = solNear(st, p.x); return p.x > s.x1 + 20 && p.x < s.x2 - 20 && p.y <= s.y1 + 4; }, pose: [[0, P()], [6, OL(150, { t: -4, a1: 150, e1: 20 }), 'o'], [30, P()]],
-      on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2); if (f !== 8) return; const p = lumaOf(S, F);
+    dspec: { f: 30, exact: 1, air: 1, ll: 10, util: 1, rec: (S, F, st) => { const p = pantinOf(S, F); if (!p || F.stCd > 0) return false; const s = solNear(st, p.x); return p.x > s.x1 + 20 && p.x < s.x2 - 20 && p.y <= s.y1 + 4; }, pose: [[0, P()], [6, OL(150, { t: -4, a1: 150, e1: 20 }), 'o'], [30, P()]],
+      on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2); if (f !== 8) return; const p = pantinOf(S, F);
         if (!p || F.stCd > 0) { evt(S, { t: 'pop', x: F.x, y: F.y - 130, k: 'abs', p: F.port }); return; }
         const x = F.x, y = F.y; evt(S, { t: 'tele', x, y: y - 60, p: F.port }); F.x = p.x; F.y = p.y; p.x = x; p.y = y; p.tet = 0; p.sv = 0;
         leaveLedge(S, F); toAir(F); F.vx = F.vy = 0; F.stCd = SWAP_CD; evt(S, { t: 'tele', x: F.x, y: F.y - 60, p: F.port }); } },
   } });
-CHARS.find(c => c.id === 'ombrelierre').tick = lumaTick;
+CHARS.find(c => c.id === 'ombrelierre').tick = pantinTick;
 dmgScale(CHARS.find(c => c.id === 'ombrelierre'), 0.88);  // un peu moins de dégâts (Nolan, 30/11)
 
 // ===== 48-10-octave.js =====
 // 20. Octave, pieuvre des abysses : un grand manteau mou au-dessus de deux yeux, huit tentacules. Il avance sur un faisceau de
 // tentacules (body 'tail' : hip → k1 → f1) et frappe avec les deux plus longs (les bras ; l'arme, wpn, prolonge celui de devant).
 // Ses coups sont longs et touchent plusieurs fois. Trois sauts, il flotte un peu.
-// Refait sur Mr. Game & Watch (choix de Nolan, 30/11) : cuisine, la rafale de tentacules (à la place du juge), le trampoline et le parachute, le seau d'encre.
+// Refait sur un modèle (choix de Nolan, 30/11) : cuisine, la rafale de tentacules (à la place du juge), le trampoline et le parachute, le seau d'encre.
 const OC = (a2, o) => P(Object.assign({ y: 0, t: 6, l1: -8, k1: 24, a1: -30, e1: 60, e2: 0, w: 0 }, o, { a2 }));  // le tentacule de devant tendu dans l'angle a2
 const OCL = { y: 20, t: 22, l1: -50, k1: 70 };  // tassé, le faisceau couché derrière
 MOVES.octave = { arch: 'fighter', tempo: 1, pum: { d: 1.6, cd: 9, t: 'w' }, mv: (C, b, dm) => { const R = C.h * 0.1, W = { t: 'w' }, TP = ['tip', 'mid'], TW = ['tip', 'mid', 'w2'], T = TUCK;
   const low = o => Object.assign({}, OCL, o), A = (a, o) => OC(a, Object.assign({}, T, o));
   // des petites touches qui gardent l'adversaire dedans (il monte un peu, sans partir), puis le coup final
   const keep = (s, e, ev, at, r, d, a, ln) => multi(s, e, ev, at, r, d, a ?? 86, 24, 0, Object.assign({ ln: ln || 1 }, W));  // ln 2 : ramené contre son corps (les tentacules tournent autour)
-  // les coups de Mr. Game & Watch (Smash Ultimate), image par image ; ses tentacules font les objets (torche, tortue, cloche…)
+  // les coups du modèle, image par image ; ses tentacules font les objets (torche, tortue, cloche…)
   return Object.assign(grabMv(C, { s: 6, f: 34, dx: 70, r: 0.12, teth: 'r', pose: OC(70, { t: 14, x: 8 }) }), {  // la prise : un tentacule qui part attraper loin
     jab: { f: 15, exact: 1, nx: 'jab2', nw: 8, pose: [[0, P()], [3, OC(130, { t: 2 })], [4, OC(76, { t: 14, x: 6 }), 'o'], [7, OC(74, { t: 14, x: 6 })], [15, P()]], hits: [hit(4, 5, TP, R * 1.1, 3 * dm, 361, 22, 20, W)] },
     // les tentacules pompent devant lui, plusieurs petits coups
     jab2: { f: 22, exact: 1, nx: 'jab3', nw: 18, pose: [[0, OC(74, { t: 14, x: 6 })], [5, OC(90, { t: 14, x: 8, a1: 60, e1: 0 }), 'o'], [8, OC(60, { t: 14, x: 6, a1: 90, e1: 0 }), 'lin'], [11, OC(90, { t: 14, x: 8, a1: 60, e1: 0 }), 'lin'], [14, OC(60, { t: 14, x: 6, a1: 90, e1: 0 }), 'lin'], [17, OC(90, { t: 14, x: 8, a1: 60, e1: 0 }), 'lin'], [22, P()]],
       hits: multi(5, 17, 6, TW.concat(['w1']), R * 1.2, 0.8 * dm, 361, 10, 0, Object.assign({ w: 20 }, W)) },
     jab3: { f: 34, exact: 1, pose: [[0, OC(90, { t: 14 })], [3, OC(150, { t: -6 })], [5, OC(84, { t: 20, x: 12, a1: 84, e1: 0 }), 'o'], [10, OC(84, { t: 20, x: 12, a1: 84, e1: 0 })], [34, P()]], hits: [hit(5, 6, TW.concat(['w1']), R * 1.3, 3 * dm, 361, 50, 120, W)] },
-    // un coup de griffe du grand tentacule (le lion de Game & Watch) qui reste dehors un moment
+    // un coup de griffe du grand tentacule qui reste dehors un moment
     ftilt: { f: 37, exact: 1, pose: [[0, P()], [5, OC(160, { t: -6 })], [8, OC(80, { t: 18, x: 12 }), 'o'], [20, OC(76, { t: 18, x: 12 })], [37, P()]],
       hits: [hit(8, 9, TW, R * 1.3, 12 * dm, 361, 40, 90, W), hit(10, 20, TW, R * 1.1, 6 * dm, 361, 30, 70, Object.assign({ id: 1 }, W))] },
     // deux tentacules agitent des drapeaux au-dessus de lui, deux fois
@@ -3817,7 +3817,7 @@ mk({ id: 'octave', bal: 1.04, alc: 1, nom: 'Octave', titre: 'Pieuvre des abysses
   hurt: { leg: 0.1, arm: 0.07 }, bones: { thigh: 0.24, shin: 0.3, torso: 0.16, head: 0.17, ua: 0.17, fa: 0.17 }, kit: { dm: 1, el: 'w' },
   pz: { crouch: () => OC(30, OCL), jsq: () => OC(30, { y: 10, t: 10, l1: -30, k1: 50 }) },
   spec: {
-    // CUISINE (Chef) : il fait sauter deux boules d'encre en cloche devant lui avec son tentacule
+    // CUISINE : il fait sauter deux boules d'encre en cloche devant lui avec son tentacule
     nspec: { f: 54, exact: 1, air: 1, ll: 12, pose: [[0, P()], [12, OC(60, { t: 4, a1: 40, e1: 40 })], [18, OC(150, { t: -6, a1: 40, e1: 40 }), 'o'], [30, OC(150, { t: -6 })], [54, P()]],
       on: (S, F, f) => { if (f === 18) for (const [vx, vy] of [[6, -11], [9, -9]]) spawnProj(S, F, { k: 'ink', dx: 40, dy: -120, vx, vy, g: 0.55, life: 70, r: 13, d: 5, a: 50, b: 30, kg: 40, t: 'w' }); },
       hits: [hit(18, 20, ['tip', 'mid', 'w2'], 18, 5, 50, 40, 40, { t: 'w' })] },
@@ -3830,7 +3830,7 @@ mk({ id: 'octave', bal: 1.04, alc: 1, nom: 'Octave', titre: 'Pieuvre des abysses
     uspec: { f: 70, exact: 1, air: 1, once: 1, ia: 37, lg: 8, lgUp: 1, noPlant: 1, pose: [[0, OC(40, { y: 16, t: 10, l1: -40, k1: 70 })], [3, OC(170, { y: -10, t: -4, a1: 190, e1: 0, l1: 0, k1: 0 }), 'o'], [37, OC(178, { t: -4, a1: 182, e1: 0 })], [70, OC(178, { t: -4, a1: 182, e1: 0 })]],
       on: (S, F, f, K) => { if (f === 3) rise(F, 27, K.sx * 3); if (f >= 5 && f <= 13) F.inv = Math.max(F.inv, 1); if (f >= 37 && F.vy > 2.5) F.vy = 2.5; if (f >= 37) F.vx = lerp(F.vx, K.sx * 4, 0.1); },
       hits: [hit(3, 4, ['f1', 'k1', 'hd'], 32, 3, 80, 60, 40, { t: 'w' }), hit(9, 18, ['f1', 'k1', 'hd'], 28, 6, 80, 50, 60, { id: 1, t: 'w' })] },
-    // SEAU D'ENCRE (Oil Panic) : il tend un seau qui avale les tirs (3 au plus) ; plein, le bas B renverse tout d'un coup devant lui
+    // SEAU D'ENCRE : il tend un seau qui avale les tirs (3 au plus) ; plein, le bas B renverse tout d'un coup devant lui
     dspec: { f: 43, exact: 1, air: 1, ll: 12, noPlant: 1, abs: [6, 30], oil: 1, pose: [[0, P()], [6, OC(60, { t: 4, a1: 60, e1: 20 }), 'o'], [30, OC(60, { t: 4, a1: 60, e1: 20 })], [43, P()]],
       st: (S, F) => { if (F.oil >= 3) { const d = F.oilD; F.oil = F.oilD = 0; startMove(S, F, 'oilDump'); F.m.d = d; } },
       on: (S, F) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2.5); } },
@@ -3841,9 +3841,9 @@ mk({ id: 'octave', bal: 1.04, alc: 1, nom: 'Octave', titre: 'Pieuvre des abysses
 // ===== 48-11-mira.js =====
 // 22. Mira, pilote de mécha (choix de Nolan, 30/11) : une enfant assise dans la cabine vitrée d'un gros robot à pattes. Le robot est
 // énorme et lourd : deux pinces mécaniques au bout des bras, des jambes de marcheur, une nacelle à missiles dans le dos.
-// Le corps et les coups de Bowser (Smash Ultimate, ultimateframedata) : mêmes images et mêmes dégâts. Bowser : poids 135,
+// Le corps et les coups du modèle : mêmes images et mêmes dégâts. le modèle : poids 135,
 // marche 0,90, course 1,97, élan 2,26, air 1,16, gravité 0,125, chute 1,77 / 2,83. Ses spéciaux sont à elle (Nolan n'aimait pas
-// ceux de Bowser) : poing-fusée, chenilles, hélico, dôme répulseur.
+// ceux du modèle) : poing-fusée, chenilles, hélico, dôme répulseur.
 const MI = o => P(Object.assign({ t: 6, h: 0, y: 18, l1: -16, k1: 40, l2: 18, k2: 42, a1: 30, e1: 50, a2: 44, e2: 46, w: 0 }, o));  // tassé sur ses pattes, les pinces devant
 const MIA = o => MI(Object.assign({ y: 0, l1: 10, k1: 90, l2: 30, k2: 90 }, o));  // en l'air, les pattes repliées
 STYLE.mira = {  // le mécha : large, il tangue d'une patte sur l'autre, les pinces qui s'ouvrent et se ferment
@@ -3858,7 +3858,7 @@ MOVES.mira = { arch: 'heavy', tempo: 1, pum: { d: 1.6, cd: 21, t: 'n' }, mv: (C,
     // jab : un coup de pince (7), puis l'autre pince qui cogne fort (9)
     jab: { f: 25, exact: 1, nx: 'jab2', nw: 10, pose: [[0, P()], [4, MI({ a2: 30, e2: 110, t: 2 })], [7, MI({ a2: 90, e2: 0, t: 16, x: 10 }), 'o'], [10, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [25, P()]], hits: [hit(7, 8, F2, R * 1.3, 4 * dm, 361, 30, 25, N)] },
     jab2: { f: 25, exact: 1, pose: [[0, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [5, MI({ a1: 40, e1: 120, t: 4 })], [9, MI({ a1: 92, e1: 0, a2: 40, e2: 90, t: 20, x: 14 }), 'o'], [12, MI({ a1: 90, e1: 4, a2: 40, e2: 90, t: 20, x: 14 })], [25, P()]], hits: [hit(9, 11, ['w1', 'e1'], R * 1.4, 7 * dm, 361, 60, 90, N)] },
-    jab3: { f: 25, exact: 1, pose: [[0, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [5, MI({ a1: 40, e1: 120, t: 4 })], [9, MI({ a1: 92, e1: 0, a2: 40, e2: 90, t: 20, x: 14 }), 'o'], [12, MI({ a1: 90, e1: 4, a2: 40, e2: 90, t: 20, x: 14 })], [25, P()]], hits: [hit(9, 11, ['w1', 'e1'], R * 1.4, 7 * dm, 361, 60, 90, N)] },  // (Bowser n'a que deux coups)
+    jab3: { f: 25, exact: 1, pose: [[0, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [5, MI({ a1: 40, e1: 120, t: 4 })], [9, MI({ a1: 92, e1: 0, a2: 40, e2: 90, t: 20, x: 14 }), 'o'], [12, MI({ a1: 90, e1: 4, a2: 40, e2: 90, t: 20, x: 14 })], [25, P()]], hits: [hit(9, 11, ['w1', 'e1'], R * 1.4, 7 * dm, 361, 60, 90, N)] },  // (le modèle n'a que deux coups)
     // un grand coup de pince en arc devant lui (10-12)
     ftilt: { f: 37, exact: 1, pose: [[0, P()], [7, MI({ a2: 150, e2: 30, t: -6 })], [10, MI({ a2: 80, e2: 0, t: 20, x: 14 }), 'o'], [13, MI({ a2: 60, e2: 0, t: 22, x: 14 })], [37, P()]],
       hits: [hit(10, 12, F2, R * 1.5, 13 * dm, 361, 40, 90, N), hit(10, 12, ['hip'], R * 1.6, 11 * dm, 361, 40, 85, Object.assign({ dx: 50, dy: -60 }, N))] },
@@ -3925,10 +3925,10 @@ mk({ id: 'mira', bal: 0.71, nom: 'Mira', titre: 'Pilote de mécha', h: 200, r: 3
 
 // ===== 48-12-neome.js =====
 // 21. NeoMe, la mascotte de NeoDex : une grosse tête d'ombre à cornes aux yeux lumineux, un casque de musique, enfoncée dans une
-// coquille d'œuf brisée qu'elle ne quitte jamais. Les coups de Bowser Jr, image pour image, avec ses angles et ses éjections (ssbwiki :
-// recul de base b, croissance g, comme dans Smash) : la coquille tient le rôle du Koopa Clown, et ses armes (fourchette, langue,
+// coquille d'œuf brisée qu'elle ne quitte jamais. Les coups du modèle, image pour image, avec ses angles et ses éjections (
+// recul de base b, croissance g comme dans les jeux du genre) : la coquille tient le rôle du véhicule du modèle, et ses armes (fourchette, langue,
 // meuleuse, perceuses, hélice, boulets, gants, marteau) deviennent des notes de musique et des disques que ses pattes font apparaître
-// (le dessin les pose au bout de la patte, là où frappe le coup). Les chiffres de Bowser Jr (1 unité = 10,1 px) : poids 108, marche
+// (le dessin les pose au bout de la patte, là où frappe le coup). Les chiffres du modèle (1 unité = 10,1 px) : poids 108, marche
 // 0,924, course 1,566, air 1,134, chute 1,65 / 2,64, gravité 0,092 ; 2 sauts.
 // Les pattes au repos agrippent le bord de la coquille, de chaque côté.
 const NM = o => P(Object.assign({ y: -2, t: 4, l1: 0, k1: 8, a1: -110, e1: -10, a2: 115, e2: 10, w: 0 }, o));
@@ -3990,7 +3990,7 @@ MOVES.neome = { arch: 'heavy', tempo: 1, pum: { d: 1.3, cd: 5, t: 'n' }, mv: (C,
     // puis le coup final (39 : 2,5 %, 64°, 70 / 124) ; on peut dériver pendant
     dair: aer({ exact: 1, f: 56, ll: 14, on: NB([15, 24, 33, 39], 0, 10, 3, 12), pose: [[0, NM()], [8, NM({ a1: -150, a2: 150 })], [15, NM({ y: -4, a1: -20, e1: 0, a2: 10, e2: 0, w: 0 }), 'o'], [39, NM({ y: -4, a1: -22, e1: 2, a2: 8, e2: 2 })], [56, NM()]],
       hits: [15, 18, 21, 24, 27, 30, 33, 36].map((f, i) => lk(f, f + 1, ['hip'], 30, 1.5, i % 2 ? 96 : 270, 30, 10, 10 + i, { dy: 22 })).concat([hit(39, 39, ['hip'], 32, D(2.5), 64, 70, 124, { id: 20, dy: 22 })]) }),
-    // les lancers de Bowser Jr
+    // les lancers du modèle
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 16, d: 7, a: 45, b: 60, g: 92, pre: [[14, 3]] }), { f: 34 }),
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 24, d: 11, a: 45, b: 50, g: 70 }), { f: 50 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 18, d: 7, a: 75, b: 65, g: 60 }), { f: 37 }),
@@ -4005,12 +4005,12 @@ mk({ id: 'neome', bal: 0.89, nom: 'NeoMe', titre: 'Mascotte de NeoDex', body: 't
   hurt: { leg: 0.16, arm: 0.06 }, bones: { thigh: 0.06, shin: 0.06, torso: 0.2, head: 0.3, sw: 0.12, ua: 0.15, fa: 0.15 }, kit: { dm: 1, el: 'd' },
   pz: { crouch: () => NM({ y: 8, t: 16 }), jsq: () => NM({ y: 6, t: 10 }) },
   spec: {
-    // NOTE-BOULET (le canon du Koopa Clown) : B gardé charge (jusqu'à 60 images), une grosse note part lentement et retombe au bout ;
+    // NOTE-BOULET (le canon du véhicule du modèle) : B gardé charge (jusqu'à 60 images), une grosse note part lentement et retombe au bout ;
     // 10 % de près, 7 % au loin (20 % / 14 % chargée) ; 48°, 90 / 52
     nspec: { f: 50, chg: 20, chgB: 1, air: 1, ll: 14, land: () => {}, pose: [[0, NM()], [12, NM({ t: -10, x: -4, a1: -130, a2: 60, e2: 60 })], [20, NM({ t: -10, x: -4, a1: -130, a2: 70, e2: 50 })], [24, NM({ t: 14, x: 8, a1: 80, e1: 10, a2: 90, e2: 0 }), 'o'], [50, NM()]],
       on: (S, F, f) => { if (f === 24) { const c = Math.min(60, F.chg) / 60, d = 10 + c * 10, dmin = 7 + c * 7;
         spawnProj(S, F, { k: 'bignote', dx: 70, dy: -50, vx: 11, vy: -2.5, g: 0.06, life: 100, r: 24 + c * 8, d, dd: (d - dmin) / 60, dmin, a: 48, b: 90, kg: 52, t: 'd' }); evt(S, { t: 'notes', x: F.x + F.face * 70, y: F.y - 50, n: 5, s: 12 }); } } },
-    // CHARIOT DE COQUILLE (le kart de Bowser Jr) : la coquille file au ras du sol sans tourner sur elle-même (23 à 95). Pendant qu'elle
+    // CHARIOT DE COQUILLE : la coquille file au ras du sol sans tourner sur elle-même (23 à 95). Pendant qu'elle
     // roule : saut pour en sortir à tout moment (même juste après avoir touché, le double saut est gardé), et A, B ou le stick en
     // arrière pour le dérapage, le gros coup (sspecS). Touche en roulant : 4 % qui envoie en l'air, juste au-dessus d'elle.
     sspec: { f: 105, air: 1, ll: 14, noPlant: 1, keepv: 1,
@@ -4026,7 +4026,7 @@ mk({ id: 'neome', bal: 0.89, nom: 'NeoMe', titre: 'Mascotte de NeoDex', body: 't
     sspecS: { f: 40, air: 1, ll: 14, keepv: 1, slide: 1, noPlant: 1, on: (S, F, f) => { F.vx *= 0.9; if (f === 3) evt(S, { t: 'notes', x: F.x, y: F.y - 40, n: 8, s: 15 }); },
       pose: [[0, NM({ y: 6, t: 24, a1: -40, e1: 0, a2: 80, e2: 0 })], [3, NM({ y: 4, t: -24, a1: -100, e1: 0, a2: 100, e2: 0 }), 'o'], [14, NM({ y: 4, t: -18, a1: -96, e1: 4, a2: 96, e2: 4 })], [40, NM()]],
       hits: [hit(3, 14, ['hip'], 48, 10, 361, 65, 75, { id: 1, dy: -30 })] },
-    // SORTIE EN FANFARE (l'Abandon de Bowser Jr) : la coquille éclate sous elle et la propulse très haut (17). La coquille vide retombe
+    // SORTIE EN FANFARE : la coquille éclate sous elle et la propulse très haut (17). La coquille vide retombe
     // doucement (5 % si elle tombe sur quelqu'un) et explose en touchant le sol ou un adversaire (13 %, 55°, 85 / 70). Pendant la montée,
     // A ou B (dès 26) : le marteau de notes (uspecH), qui tue.
     uspec: { f: 80, air: 1, help: 1, hll: 18, lg: 10, lgUp: 1, noPlant: 1, pose: [[0, NM()], [12, NM({ y: 10, t: 12, a1: -70, a2: 70 })], [17, NM({ y: -10, t: -6, a1: 200, e1: 10, a2: 160, e2: 10 }), 'o'], [40, NM({ t: -2, a1: 170, e1: 30, a2: 140, e2: 30 })], [80, NM()]],
@@ -4037,14 +4037,14 @@ mk({ id: 'neome', bal: 0.89, nom: 'NeoMe', titre: 'Mascotte de NeoDex', body: 't
     uspecH: { f: 39, air: 1, help: 1, hll: 18, on: NB([8, 13], 60, -40, 6, 16),
       pose: [[0, NM({ a2: 220, e2: 0 })], [8, NM({ t: 10, a2: 120, e2: 0 }), 'o'], [13, NM({ t: 10, a2: 70, e2: 0 }), 'o'], [20, NM({ a2: 60, e2: 0 })], [39, NM()]],
       hits: [hit(8, 9, ['w2', 'tip'], 30, 15, 361, 50, 90, { id: 1 }), hit(13, 14, ['w2', 'tip'], 26, 10, 361, 50, 90, { id: 1 })] },
-    // MÉTRONOME MÉCANIQUE (le Mékakoopa) : elle le lâche (13) en cloche, il marche droit devant et fait demi-tour au bord ou au mur (un
+    // MÉTRONOME MÉCANIQUE : elle le lâche (13) en cloche, il marche droit devant et fait demi-tour au bord ou au mur (un
     // seul à la fois). Il mord le premier adversaire qu'il touche (2 %) et ne le lâche plus, puis explose (7 %, 50°, 70 / 70). Il explose
     // aussi si quelqu'un le frappe, au bout de 5 secondes, ou s'il vole trop longtemps sans se poser.
     dspec: { f: 74, ia: 68, air: 1, ll: 12, pose: [[0, NM()], [8, NM({ y: 8, t: 20, a2: 60, e2: 40 })], [13, NM({ y: 10, t: 24, x: 6, a2: 50, e2: 0 }), 'o'], [24, NM({ y: 10, t: 24, x: 6, a2: 50, e2: 0 })], [74, NM()]],
       on: (S, F, f) => { if (f !== 13) return; if (S.pr.some(q => q.o === F.port && q.k === 'metro')) { F.af = Math.max(F.af, 40); return; }  // déjà un : raté, un peu d'attente
         spawnProj(S, F, { k: 'metro', dx: 40, dy: -50, vx: 3, vy: -5, g: 0.9, walk: 18, life: 300, r: 18, d: 2, a: 80, b: 0, kg: 0, hs: 50, latch: 40, pierce: 1, ghost: 1, hitme: 1, hitany: 1, hr: 30, boom: { r: 70, d: 7, a: 50, b: 70, kg: 70, all: 1 } }); } },
   } });
-// pas de troisième coup de jab : après le deuxième, c'est la rafale (comme Bowser Jr)
+// pas de troisième coup de jab : après le deuxième, c'est la rafale
 delete CHARS[CHARS.length - 1].moves.jab3;
 
 // ===== 50-cpu.js =====
@@ -4155,7 +4155,7 @@ function cpuDecide(S, port) {
   if (F.act === 'shield' && T.act === 'att' && T.mv && adx < 150 + C.r && T.af > reachOf(CT, T.mv).e1 && R() < skill * 0.8) { ai.wait = 0; ai.hold = 0; if (dy < -60) out.cy = -1; else press(B_G); return out; }
   if (F.act === 'att' || F.act === 'jsq' || F.act === 'land' || F.act === 'roll' || F.act === 'spot' || F.act === 'adodge' || F.act === 'shst' || F.act === 'lget' || F.act === 'lroll' || F.act === 'tech' || F.act === 'getupn' || F.act === 'dizzy') {
     if (F.act === 'att' && CHARS[F.ci].moves[F.mv].nx && R() < 0.7) press(B_A);  // finir l'enchaînement du jab
-    // la charge à la Samus : il tire quand l'autre est à portée, sinon il range parfois la charge pour plus tard
+    // la charge à la manière du modèle : il tire quand l'autre est à portée, sinon il range parfois la charge pour plus tard
     const Mc = F.act === 'att' && CHARS[F.ci].moves[F.mv];
     if (Mc && Mc.chgT && F.af === Mc.chg && F.chg > 8) { if (adx < 420 && Math.abs(dy) < 120 && R() < 0.08 + skill * 0.1) press(B_B); else if (F.chg > 40 && R() < 0.01) press(B_S); return out; }
     if (F.act === 'att' && CHARS[F.ci].moves[F.mv].chg && (T.dmg > 60 || CHARS[F.ci].moves[F.mv].chgB && adx > 260 && F.chg < 40) && R() < skill) { press(B_A); if (C.moves[F.mv].chgB) out.b = B_B; }
@@ -4473,7 +4473,7 @@ function blade(g, j, len, w, D, col, opt = {}) {
   }
   if (opt.anchor && D.sil) {
     const an = Math.atan2(d[1], d[0]), top = [h[0] - d[0] * len * 0.12, h[1] - d[1] * len * 0.12];
-    // l'épée-ancre de Morgane : une large lame (comme la grande épée de Cloud) qui finit en couronne d'ancre
+    // l'épée-ancre de Morgane : une large lame qui finit en couronne d'ancre
     const bw0 = 11, bw1 = 9, b0 = [h[0] + d[0] * len * 0.14, h[1] + d[1] * len * 0.14], b1 = [tip[0] - d[0] * 6, tip[1] - d[1] * 6];
     g.fillStyle = SIL.dark; capsule(g, top, b0, 5, 5); g.fill();
     g.beginPath(); g.moveTo(b0[0] + n[0] * bw0, b0[1] + n[1] * bw0); g.lineTo(b1[0] + n[0] * bw1, b1[1] + n[1] * bw1); g.lineTo(b1[0] - n[0] * bw1, b1[1] - n[1] * bw1); g.lineTo(b0[0] - n[0] * bw0, b0[1] - n[1] * bw0); g.closePath(); g.fill();
@@ -4673,7 +4673,7 @@ const SKINS = {
     // les deux tenues spéciales : elles changent la forme, pas seulement les couleurs
     { nom: 'Chevalier noir', helm: 1, armor: '#2a2630', trim: '#c83a3a', cloth: '#1a1418', cape: '#140e12', capeIn: '#ff3a3a', skin: '#f3cba4', hair: '#1a1418', eye: '#ff4a3a', blade: '#ffc8c8', glow: '#ff5a4a', boot: '#140e12', main: '#ff4a3a', tint: '#2a1216' },
     { nom: "Rōnin de l'aube", ronin: 1, armor: '#e8dcc0', trim: '#ffcf5a', cloth: '#7a5a2a', cape: '#c8402a', capeIn: '#ffd27a', skin: '#e0b088', hair: '#1a1210', eye: '#ffd27a', blade: '#fff2d0', glow: '#ffe08a', boot: '#3a2a1a', main: '#ffcf5a', tint: '#2c2214' } ],
-    // Kael, sur le corps de Marth (FICHE-KAEL.md) : grand V, longues jambes, cape en deux pans, crinière rabattue, diadème de l'aube.
+    // Kael, sur le corps du modèle (FICHE-KAEL.md) : grand V, longues jambes, cape en deux pans, crinière rabattue, diadème de l'aube.
     // Trois tons de noir pour lire la profondeur : corps, tissu (tunique, cape) et armure ; les membres de derrière un cran plus sombres.
     draw(g, j, R, C, D, c, V) {
       const h = R.head, u = h / 38, t = D.t || 0, w = V.wind || [0, 0];
@@ -5049,7 +5049,7 @@ const SKINS = {
     { dress: '#141414', dress2: '#2a2a2a', glow: '#9aff4a', skin: '#c8d8b8', hair: '#2a3a1a', hat: '#0a0a0a', band: '#9aff4a', eye: '#d8ff9a' } ],
     draw(g, j, R, C, D, c, V) {
       const hd = j.hd, hr = clothStep(V.hair, hd[0] - R.head * 0.7, hd[1] - R.head * 0.2, 8, R.head * 0.55, 0.6, V.wind);
-      // la queue d'ombre (le corps de Mewtwo) : épaisse à la base, fine au bout, derrière tout le reste ; un fil de lueur quand elle frappe
+      // la queue d'ombre : épaisse à la base, fine au bout, derrière tout le reste ; un fil de lueur quand elle frappe
       if (j.tt) { part(g, j.tb, j.tm, R.head * 0.62, R.head * 0.44, c.hair, D); part(g, j.tm, j.tt, R.head * 0.44, R.head * 0.16, c.hair, D);
         if (V.att) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = c.glow; g.globalAlpha = 0.7; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(j.tm[0], j.tm[1]); g.lineTo(j.tt[0], j.tt[1]); g.stroke(); g.restore(); }
         // queue de dragon : des piques le long du dos de la queue et un bout en fer de lance
@@ -5107,7 +5107,7 @@ const SKINS = {
       leg(g, j, 2, R, D, { pants: c.fea, shin: c.leg, boot: c.leg, thighR: 0.28, shinR: 0.12, foot: 0.5, feet: 'claw' });
       at(g, j.hd, j.ha, () => {
         const h = R.head;
-        // la crête : trois longues plumes rabattues vers l'arrière (comme Falco)
+        // la crête : trois longues plumes rabattues vers l'arrière
         for (const [o, L] of [[-0.45, 1.0], [-0.1, 1.3], [0.25, 0.9]]) poly(g, [[o * h, -h * 0.7], [(o - 0.9 * L) * h, -h * (1.25 + 0.3 * L)], [(o + 0.35) * h, -h * 0.85]], c.fea, D, 1);
         blob(g, 0, 0, h, c.fea, D, 0.35);
         poly(g, [[h * 0.15, h * 0.75], [h * 0.95, h * 0.05], [h * 0.9, h * 0.65]], c.belly, D);
@@ -6062,7 +6062,7 @@ SKINS.mira = { pals: [
     // la pince : deux mâchoires épaisses à dents, qui s'ouvrent au début des coups ; un vérin sur le poignet
     const claw = n => { if (n === 2 && mv === 'nspec' && af >= 14) return;  // partie en poing-fusée
       const w = j['w' + n], a = rad(j['fa' + n]), L = h * 2.3, op = mv && af < 8 ? 0.55 : 0.18 + Math.sin(t * 0.05 + n) * 0.06;
-      g.save(); g.translate(w[0], w[1]); g.rotate(-a); g.fillStyle = BLK;
+      g.save(); g.translate(w[0], w[1]); g.rotate(Math.PI / 2 - a); g.fillStyle = BLK;  // dans le sens de l'avant-bras (dirv : 0° = vers le bas, 90° = devant)
       g.beginPath(); g.roundRect(-h * 0.8, -h * 0.75, h * 1.2, h * 1.5, h * 0.3); g.fill();  // le poignet
       det(g, [[-h * 0.6, -h * 0.4], [h * 0.2, -h * 0.4]], 1.1); det(g, [[-h * 0.6, h * 0.4], [h * 0.2, h * 0.4]], 1.1);
       for (const s of [-1, 1]) { g.save(); g.rotate(s * op); g.fillStyle = BLK; g.beginPath(); g.moveTo(-h * 0.2, s * h * 0.3); g.quadraticCurveTo(L * 0.45, s * h * 1.15, L, s * h * 0.2);
@@ -6201,7 +6201,7 @@ SKINS.neome = { pals: [
     if (att) { paw(j.w1[0], j.w1[1], R.head * 0.22); paw(j.w2[0], j.w2[1], R.head * 0.22); }
     const pr = att && NM_PROP[V.mv]; if (pr && V.af >= pr[0] && V.af <= pr[1]) nmProp(g, j, R.head, c, pr[2], t);
   } };
-/// les armes de Bowser Jr, remplacées par des notes de musique lumineuses : [première image, dernière image, sorte] ; posées entre la patte (w2) et le bout (tip)
+/// les armes du modèle, remplacées par des notes de musique lumineuses : [première image, dernière image, sorte] ; posées entre la patte (w2) et le bout (tip)
 const NM_PROP = { jab: [3, 8, 'glove'], jab2: [3, 8, 'glove1'], jabr: [0, 8, 'glove'], jabf: [4, 14, 'glove'], ftilt: [5, 14, 'fork'], utilt: [5, 16, 'fork'], dtilt: [3, 28, 'glove'],
   dashatk: [6, 30, 'disc'], fsmash: [8, 40, 'drill'], usmash: [5, 26, 'helix'], dsmash: [8, 22, 'balls'], nair: [5, 20, 'gloves'], fair: [6, 24, 'ball'], bair: [8, 20, 'ball'],
   uair: [3, 15, 'hammer'], uspecH: [0, 20, 'hammer'], dair: [12, 40, 'drillD'], sspecS: [2, 16, 'gloves'] };
@@ -7920,7 +7920,7 @@ function drawFx(g, V, P, s) {
       for (const [col, w] of [[p.col, 1], ['#ffffff', 0.45]]) { g.fillStyle = col; g.globalAlpha = k * (w < 1 ? 1 : 0.85); g.beginPath();
         for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + (hash(p.seed + i) - 0.5) * 0.5, long = i === 0 ? 1.7 : 0.45 + hash(p.seed + i * 7) * 0.7, r1 = R * long * w, r2 = R * 0.22 * w; g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a + Math.PI / 7) * r2, Math.sin(a + Math.PI / 7) * r2); } g.closePath(); g.fill(); }
       g.restore(); }
-    else if (p.k === 'smoke') {  // une bouffée de fumée d'éjection, comme Smash : ombrée dessous, bosselée, elle gonfle puis s'efface
+    else if (p.k === 'smoke') {  // une bouffée de fumée d'éjection, comme dans les jeux du genre : ombrée dessous, bosselée, elle gonfle puis s'efface
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, k * 1.8) * 0.9; const r = p.s * s * (0.5 + (1 - k) * 0.9), lump = (c, dx, dy, rr) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 3; i++) { const a = p.seed + i * 2.1; g.moveTo(x + dx + Math.cos(a) * rr * 0.45 + rr * 0.6, y + dy + Math.sin(a) * rr * 0.45); g.arc(x + dx + Math.cos(a) * rr * 0.45, y + dy + Math.sin(a) * rr * 0.45, rr * 0.6, 0, 7); } g.arc(x + dx, y + dy, rr * 0.7, 0, 7); g.fill(); };
       lump(p.sh, r * 0.1, r * 0.16, r); lump(p.col, 0, 0, r * 0.9); g.globalAlpha *= 0.55; lump('#ffffff', -r * 0.2, -r * 0.22, r * 0.45); }
     else if (p.k === 'bolt') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.strokeStyle = p.col; g.lineWidth = 2.5; g.beginPath(); let xx = x, yy = y; g.moveTo(xx, yy); for (let i = 0; i < 6; i++) { xx += Math.cos(p.rot) * p.s * s / 6 + (Math.random() - 0.5) * 14 * s; yy += Math.sin(p.rot) * p.s * s / 6 + (Math.random() - 0.5) * 14 * s; g.lineTo(xx, yy); } g.stroke(); }
@@ -8048,7 +8048,7 @@ function drawProj(g, p, P, s, t, S, pals) {
     g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#e2a8ff'; g.lineWidth = Math.max(1.5, r * 0.1); g.beginPath(); for (let i = 0; i < 5; i++) { const a = t * 0.3 + i * 1.26; g.moveTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); g.lineTo(x + Math.cos(a + 0.4) * r * 1.2, y + Math.sin(a + 0.4) * r * 1.2); } g.stroke(); }
   else if (k === 'plasma') { glow('#4af0ff', r * 2); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 6; i++) { const a = t * 0.4 + i; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4); } g.stroke(); }
   else if (k === 'disc') { g.globalCompositeOperation = 'source-over'; g.translate(x, y); g.rotate(p.age * 0.6); g.fillStyle = '#c9d0da'; g.strokeStyle = '#140c1e'; g.lineWidth = 2.5; g.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r : r * 0.75, a = i * Math.PI / 8; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#4af0ff'; g.beginPath(); g.arc(0, 0, r * 0.3, 0, 7); g.fill(); g.restore(); return; }
-  else if (k === 'fire') {  // la boule de feu de Brasa (comme celle de Ryu) : une grosse boule qui laisse une traînée de flammes
+  else if (k === 'fire') {  // la boule de feu de Brasa : une grosse boule qui laisse une traînée de flammes
     const d = sgn(p.vx) || 1; g.save();
     const halo = g.createRadialGradient(x, y, 0, x, y, r * 2.6); halo.addColorStop(0, 'rgba(255,190,80,0.55)'); halo.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * 2.6, 0, 7); g.fill();
     g.globalCompositeOperation = 'lighter';
@@ -8209,7 +8209,7 @@ function drawFighter(g, S, F, V, P, s, look, t, palIdx) {
   }
   if (F.act === 'att' && M && M.chg && F.chg > 0 && F.af === M.chg - 1) {  // le coup chargé : plus il est chargé, plus il brille et pulse vite ; plein, un anneau
     const k = clamp(F.chg / (M.chgT || 60), 0, 1), cx = F.x, cy = F.y - C.h * 0.5;
-    // comme dans Smash : le corps clignote franchement en jaune-blanc (plus vite une fois plein) et des éclats en étoile scintillent dessus
+    // comme dans les jeux du genre : le corps clignote franchement en jaune-blanc (plus vite une fois plein) et des éclats en étoile scintillent dessus
     const on = Math.floor(t / (k >= 1 ? 2 : 4)) % 2; o.globalCompositeOperation = 'source-atop'; o.fillStyle = on ? `rgba(255,246,190,${0.42 + k * 0.33})` : 'rgba(255,236,150,0.12)'; o.fillRect(0, 0, box, box); o.globalCompositeOperation = 'source-over';
     o.save(); o.globalCompositeOperation = 'lighter'; o.fillStyle = '#fffbe6';
     for (let i = 0; i < 3; i++) { const ph = (t + i * 5) % 15, a = Math.sin(ph / 15 * Math.PI), sd = Math.floor((t + i * 5) / 15) * 3 + i;  // chaque éclat vit 15 images à un endroit du corps
@@ -8261,7 +8261,7 @@ function drawFighter(g, S, F, V, P, s, look, t, palIdx) {
   if (M && M.hb && M.hb.some(h => F.af >= h.s - 3 && F.af <= h.e + 1)) { const an = trailAnchor(C, M); if (an && j[an]) {
       const blade = (an === 'tip' || an === 'mid') && C.wpn, a = blade ? j.tip : j[an], par = { w2: 'e2', w1: 'e1', f2: 'k2', f1: 'k1', k2: 'hip', k1: 'hip', e2: 'sh', tip: 'w2', mid: 'w2' }[an] || 'hip';
       const b = blade ? lerpP(j.w2, j.tip, 0.35) : lerpP(j[par], a, 0.5), W = q => P(F.x + q[0] * F.face, F.y + q[1]);
-      const e = blade ? [W(a), W(b), W(j.w2)] : [W(a), W(b)]; if (tr.length && tr[0].length !== e.length) tr.length = 0; tr.push(e); if (tr.length > (e.length > 2 ? 4 : 11)) tr.shift(); } }  // une lame : 4 images de traînée, comme dans Smash
+      const e = blade ? [W(a), W(b), W(j.w2)] : [W(a), W(b)]; if (tr.length && tr[0].length !== e.length) tr.length = 0; tr.push(e); if (tr.length > (e.length > 2 ? 4 : 11)) tr.shift(); } }  // une lame : 4 images de traînée comme dans les jeux du genre
   else if (tr.length) tr.splice(0, 2);
   if (tr.length > 1 && !C.noTrail) { const ec = (ELEM[(M && M.hits && M.hits[0] && M.hits[0].t) || 'n'] || ELEM.n)[1];
     if (tr[0].length > 2) drawSlash(g, tr, ec === ELEM.n[1] ? '#9fd4ff' : ec, s, M && /smash$/.test(F.mv)); else drawTrail(g, tr, ec, s); }
@@ -9122,7 +9122,7 @@ function readDev(dev) {
   const cx = p.axes[2] || 0, cy = p.axes[3] || 0;
   if (Math.hypot(cx, cy) > 0.6) { if (Math.abs(cx) > Math.abs(cy)) o.cx = Math.sign(cx); else o.cy = Math.sign(cy); }
   o.x = x; o.y = y;
-  // les boutons suivent ce qui est écrit dessus, comme dans Smash : sur une manette Nintendo, A est à droite et B en bas (l'inverse d'une manette Xbox)
+  // les boutons suivent ce qui est écrit dessus comme dans les jeux du genre : sur une manette Nintendo, A est à droite et B en bas (l'inverse d'une manette Xbox)
   const nin = padKind(p.id) === 'nin', M = IN.devMap[dev] || IN.pad || Object.assign({}, PAD0, nin ? { a: [1], b: [0] } : {}), on = k => M[k].some(bt);
   o.b = (on('a') ? B_A : 0) | (on('b') ? B_B : 0) | (on('j') ? B_J : 0) | (on('s') ? B_S : 0) | (on('g') ? B_G : 0) | (IN.tapj ? 0 : B_NJ) | (M.j.filter(bt).length > 1 ? B_SH : 0);
   o.pause = on('pause'); o.back = bt(8);
@@ -9560,7 +9560,7 @@ const MAIN = [
   ['tuto', 'TUTORIEL', 'Dix petites leçons pour apprendre à se battre : bouger, bouclier, prises, rebords, DI…', 930, 480, 440, 270, '#ffd23a'],
   ['coups', 'LISTE DES COUPS', 'Tous les coups de chaque combattant : comment les sortir, leurs dégâts et leur vitesse.', 1400, 480, 440, 270, '#a35cff'],
   ['trophees', 'SUCCÈS', 'Tes trophées, tes victoires et tes meilleurs combos.', 80, 775, 425, 200, '#ffc22e'],
-  ['profils', 'PROFILS', 'Un profil par joueur, comme dans Smash : son nom, ses touches, son perso préféré et ses statistiques.', 520, 775, 425, 200, '#ff5cb8'],
+  ['profils', 'PROFILS', 'Un profil par joueur : son nom, ses touches, son perso préféré et ses statistiques.', 520, 775, 425, 200, '#ff5cb8'],
   ['commandes', 'COMMANDES', 'Les touches de la manette et du clavier : choisis-les toi-même.', 960, 775, 425, 200, '#2ed3e0'],
   ['reglages', 'RÉGLAGES', "Volume, plein écran, qualité de l'image, tremblement de l'écran, vibration et zone morte des manettes.", 1400, 775, 440, 200, '#9aa3b5']
 ];
@@ -9900,6 +9900,7 @@ function stageThumb(i, t) {
   return c;
 }
 function scrStage(A, g, ev) {
+  const h0 = A.hits.length, guest = A.mode === 'net' && !A.net.host;  // l'invité regarde seulement : ses clics ne changent rien (l'hôte décide)
   for (const e of ev) {
     if (A.mode === 'net' && (e.d === 'net-them' || !A.net.host)) continue;
     if (e.k === 'left' || e.k === 'right') { A.stg = (A.stg + (e.k === 'left' ? STAGES.length - 1 : 1)) % STAGES.length; sfx('move'); }
@@ -9949,7 +9950,7 @@ function scrStage(A, g, ev) {
   if (A.evt && STAGE_EVENT[sid]) wrapTxt(g, A.tr(STAGE_EVENT[sid]), 1370, 828, 470, 29, 22, '#d8cdea');
   const ln = STAGE_INFO[sid]; if (ln) wrapTxt(g, A.tr(ln), 1370, 640, 470, 34, 26, '#e8e0f8');
   txt(g, A.tr(MODE_NAME[gm]), 1370, 962, 28, '#ffd34a', 'left', { it: 'italic' }); wrapTxt(g, A.tr(MODE_INFO[gm]), 1370, 996, 470, 30, 22, '#d8cdea');
-  if (A.mode === 'net' && !A.net.host) txt(g, A.tr("L'hôte choisit l'arène…"), 60, 1058, 26, '#ffffff', 'left', { st: false, w: 800 });
+  if (guest) { txt(g, A.tr("L'hôte choisit l'arène…"), 60, 1058, 26, '#ffffff', 'left', { st: false, w: 800 }); A.hits.length = h0; }
   A.hint = [['A', 'Combattre', 'Entrée'], ['◀▶', 'Arène'], ['L', 'Mode'], ['▲▼', 'Nombre'], ['Y', 'Événements'], ['R', 'Musique', 'N / M'], ['B', 'Retour', 'Échap']];
 }
 const MODE_NAME = { vies: 'Aux vies', temps: 'Au temps', endu: 'Endurance', ms: 'Mort subite' };
@@ -10766,7 +10767,7 @@ function drawTuto(A, g) {
 }
 
 // ===== 84-profils.js =====
-// ---------- les profils de joueurs, comme dans Smash ----------
+// ---------- les profils de joueurs comme dans les jeux du genre ----------
 // chaque profil a un nom, ses propres touches (clavier et manette), un perso préféré et ses statistiques.
 // On le choisit sur l'écran des persos ; ses touches s'appliquent alors à l'appareil de ce joueur (IN.devMap).
 const PROF_MAX = 10;
@@ -10964,7 +10965,13 @@ function netAttach(A, ctx) {
     else if (m.t === 'salon') toLobby();
     else if (m.t === 'pong') N.rtt = performance.now() - m.at;
     else if (m.t === 'pick' && A.scr === 'select') { const s = A.slots[1 - N.me]; s.cur = clamp(m.cur | 0, 0, CHARS.length - 1); s.ci = clamp(m.ci | 0, 0, CHARS.length - 1); s.pal = clamp(m.pal | 0, 0, npal(s.ci) - 1); s.ready = !!m.ready; if (typeof m.pn === 'string') N.pname = m.pn.slice(0, 16); }
-    else if (m.t === 'go' && !N.host) { A.stg = m.cfg.st; A.stocks = m.cfg.stocks; A.slots.forEach((s, i) => { s.ci = m.cfg.ps[i].ci; s.ready = true; }); A.slots.forEach((s, i) => s.pal = clamp(m.pal[i] | 0, 0, npal(s.ci) - 1)); startNet(m.cfg, m.pal); }
+    else if (m.t === 'go' && !N.host) { if (N.play && N.play.seed === (m.cfg.seed | 0)) return; A.stg = m.cfg.st; A.stocks = m.cfg.stocks; A.slots.forEach((s, i) => { s.ci = m.cfg.ps[i].ci; s.ready = true; }); A.slots.forEach((s, i) => s.pal = clamp(m.pal[i] | 0, 0, npal(s.ci) - 1)); startNet(m.cfg, m.pal); }
+    else if (m.t === 'stg' && !N.host && !N.play && (A.scr === 'select' || A.scr === 'stage')) {  // l'invité voit l'hôte choisir l'arène, le mode et le nombre
+      const st = clamp(m.st | 0, 0, STAGES.length - 1); if (st !== A.stg && A.scr === 'stage') sfx('move');
+      A.stg = st; A.gm = clamp(m.gm | 0, 0, 3); A.stocks = clamp(m.stocks | 0, 1, 5); A.mins = clamp(m.mins | 0, 1, 5); A.evt = m.evt ? 1 : 0;
+      if (m.s === 'stage' && A.scr === 'select') go(A, 'stage'); else if (m.s === 'select' && A.scr === 'stage') go(A, 'select'); }
+    else if (m.t === 'pret' && N.host && N.play) { if (N.play.wait) { if (!N.play.startAt) N.play.startAt = performance.now() + N.rtt / 2; } tx({ t: 'top', seed: N.play.seed }); }
+    else if (m.t === 'top' && !N.host && N.play && N.play.wait && (m.seed | 0) === N.play.seed) N.play.wait = false;
     else if (m.t === 'in' && N.play) netPlayRecv(N.play, m);
     else if (m.t === 'rs' && N.play) tx(netPacket(N.play, m.from | 0));
     else if (m.t === 'again') { N.themAgain = true; if (N.host && N.again) hostGo(); }
@@ -10979,9 +10986,18 @@ function netAttach(A, ctx) {
   function startNet(cfg, pal) {
     cfg = cfgSafe(cfg); A.pal = pal.map((x, i) => clamp(x | 0, 0, npal(cfg.ps[i].ci) - 1));
     startMatch(A, cfg); A.S = newMatch(cfg); A.cfg = cfg; N.play = netPlayNew(A.S, N.me); N.again = N.themAgain = false; N.rcode = netReCode(cfg.seed);
+    // le départ ensemble : chaque PC prépare la partie (le plus long), l'invité dit « prêt », l'hôte répond « top » et part une demi-latence plus
+    // tard, l'invité part en recevant « top » : le « 3, 2, 1 » commence au même moment sur les deux écrans (avant, l'invité partait en retard)
+    N.play.wait = true; N.play.seed = cfg.seed | 0; N.play.startAt = 0; N.play.waitN = 0; N.lastRx = performance.now();
   }
   function hostGo() { const cfg = cfgSafe({ st: A.stg, stocks: A.stocks, mode: MODES[A.gm], min: A.mins, evt: A.evt, seed: (Math.random() * 1e9) | 0, ps: A.slots.map(s => ({ ci: s.ci })) }); const pal = A.slots.map(s => s.pal); tx({ t: 'go', cfg, pal }); startNet(cfg, pal); }
   A.netGo = () => { if (N.host) hostGo(); };
+  // l'hôte envoie l'écran (choix des persos ou de l'arène) et ses réglages à chaque changement, et toutes les demi-secondes (un message peut se perdre)
+  A.netSync = () => {
+    if (A.mode !== 'net' || !N.open || !N.host || N.play || (A.scr !== 'select' && A.scr !== 'stage')) return;
+    const o = { t: 'stg', s: A.scr, st: A.stg, gm: A.gm, stocks: A.stocks, mins: A.mins, evt: A.evt }, k = JSON.stringify(o);
+    if (k !== N.stgK || ++N.stgN % 30 === 0) { N.stgK = k; N.stgN = 0; tx(o); }
+  };
   A.netAgain = () => { if (N.again) return; N.again = true; sfx('ok'); tx({ t: 'again' }); if (N.host && N.themAgain) hostGo(); };
   A.netLeave = () => { tx({ t: 'bye' }); close(); };
   // à chaque image de la partie
@@ -10989,7 +11005,12 @@ function netAttach(A, ctx) {
     const P = N.play; if (!P) return;
     const now = performance.now();
     if (N.state === 're') { if (now - N.reAt > 25000) close(A.tr('Ton ami ne répond plus.')); return; }  // la partie attend la reconnexion
-    if (now - N.lastRx > 2500) { lost(); return; }
+    if (now - N.lastRx > (P.wait ? 8000 : 2500)) { lost(); return; }  // au départ, l'autre PC peut mettre un moment à préparer la partie
+    if (P.wait) {  // le départ ensemble (voir startNet) ; les messages peuvent se perdre : on les redit toutes les 6 images
+      if (N.host) { if (P.startAt && now >= P.startAt) P.wait = false; else if (P.waitN++ % 6 === 0) tx({ t: 'go', cfg: A.cfg, pal: A.pal }); }
+      else if (P.waitN++ % 6 === 0) tx({ t: 'pret' });
+      if (P.wait) { if (P.waitN % 30 === 0) tx({ t: 'ping', at: now }); return; }
+    }
     netPlayTick(P, local, () => tx(netPacket(P)), N.rtt / 2 / (1000 / 60));
     if (P.f - P.lastR > NET_MAXAHEAD && P.stall % 30 === 1) tx({ t: 'rs', from: P.lastR + 1 });  // des touches manquent depuis longtemps : on les redemande
     A.S = P.S;
@@ -11007,6 +11028,12 @@ function netAttach(A, ctx) {
       const r = await room.create('hôte'); N.code = r.code; N.state = 'wait';
       say(A.tr('Code de la partie : ') + r.code + ' · ' + A.tr('donne-le à ton ami. En attente…'));
     } catch (e) { say(A.tr('Impossible de créer la partie : ') + (e.message || e)); }
+  };
+  // une invitation d'un ami (bouton « Inviter » de NeoDex) : on va sur l'écran En ligne et on rejoint tout seul
+  A.netInvite = async () => {
+    let c = null; try { c = room && room.invitation ? await room.invitation() : null; } catch {}
+    if (!c || N.open) return;
+    A.mode = 'net'; A.pause = false; go(A, 'online'); A.netUI(true); A.netJoin(c);
   };
   A.netJoin = async code => {
     if (!room) return say(A.tr("Le jeu en ligne demande une version récente de NeoDex."));
@@ -11095,7 +11122,7 @@ export default async function (ctx) {
   profIds(); let lastProf = ''; await profPull();
   let saveT = 0; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { folder.write('local-save', save).catch(() => {}); profIds(); const pd = profDoc(); if (pd !== lastProf) { lastProf = pd; folder.write('profils', { v: 1, list: JSON.parse(pd) }).catch(() => {}); } }, 400); };
   if (old) { persist(); setTimeout(() => { try { folder.remove('save').catch(() => {}); } catch {} }, 1500); }  // l'ancienne sauvegarde (avant 1.x) : reprise une fois puis effacée pour ne pas partir en synchro
-  ctx.onOpen?.(() => profPull());
+  ctx.onOpen?.(() => { profPull(); A.netInvite?.(); });
   AU.vol.mus = save.set.mus; AU.vol.sfx = save.set.sfx; applyControls(save);
   const A = newApp({ save, persist, tr, W: 0, H: 0, u: 1, ox: 0, oy: 0,
     unlock: id => { ctx.games?.unlock(id).catch(() => {}); },
@@ -11116,7 +11143,7 @@ export default async function (ctx) {
   const netBox = $('frNet');
   A.netUI = on => { netBox.hidden = !on; if (on) setTimeout(() => $('frHost').focus(), 50); };
   A.netUIUpdate = () => { $('frMsg').textContent = A.net.msg; };
-  netAttach(A, ctx);
+  netAttach(A, ctx); setTimeout(() => A.netInvite(), 300);  // ouvert par une invitation d'un ami
   $('frHost').onclick = () => { sfx('ok'); A.netHost(); };
   $('frJoin').onclick = () => { sfx('ok'); A.netJoin($('frCode').value); };
   $('frCode').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('frJoin').click(); if (e.key === 'Escape') $('frBack').click(); };
@@ -11144,8 +11171,11 @@ export default async function (ctx) {
     if (!n) return;
     const t0 = performance.now(); padWatch(A); const ev0 = menuEvents(), ev = A.scr !== 'play' && A.k < 8 ? [] : ev0;  // juste après un changement d'écran, on n'écoute pas encore : un appui ne saute pas deux écrans
     A.hits = [];
+    const scr0 = A.scr;
     if (A.scr === 'play') { playInput(A, ev); for (let i = 0; i < n && A.scr === 'play'; i++) playLogic(A); if (A.scr === 'play') playDraw(A, g); }
-    if (A.scr !== 'play') { A.t++; A.k++; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07040e'; g.fillRect(0, 0, A.W, A.H); (screens[A.scr] || scrMain)(A, g, ev); }
+    // l'appui qui vient de quitter la partie (« Quitter le tutoriel ») ne doit pas aussi valider le menu où l'on arrive (il relançait le tutoriel)
+    if (A.scr !== 'play') { A.t++; A.k++; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#07040e'; g.fillRect(0, 0, A.W, A.H); (screens[A.scr] || scrMain)(A, g, scr0 === 'play' ? [] : ev); }
+    A.netSync();
     A.ui(g); drawHints(A, g); drawToasts(A, g);
     if (A.fade > 0) {  // le changement d'écran : un volet sombre en biais glisse vers la droite et découvre le nouvel écran
       g.setTransform(1, 0, 0, 1, 0, 0); const W = A.W, H = A.H, sk = H * 0.35, e = 1 - A.fade, x0 = -sk + (1 - (1 - e) * (1 - e)) * (W + sk * 2);

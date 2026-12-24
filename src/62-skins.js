@@ -96,7 +96,7 @@ const SKINS = {
     // les deux tenues spéciales : elles changent la forme, pas seulement les couleurs
     { nom: 'Chevalier noir', helm: 1, armor: '#2a2630', trim: '#c83a3a', cloth: '#1a1418', cape: '#140e12', capeIn: '#ff3a3a', skin: '#f3cba4', hair: '#1a1418', eye: '#ff4a3a', blade: '#ffc8c8', glow: '#ff5a4a', boot: '#140e12', main: '#ff4a3a', tint: '#2a1216' },
     { nom: "Rōnin de l'aube", ronin: 1, armor: '#e8dcc0', trim: '#ffcf5a', cloth: '#7a5a2a', cape: '#c8402a', capeIn: '#ffd27a', skin: '#e0b088', hair: '#1a1210', eye: '#ffd27a', blade: '#fff2d0', glow: '#ffe08a', boot: '#3a2a1a', main: '#ffcf5a', tint: '#2c2214' } ],
-    // Kael, sur le corps de Marth (FICHE-KAEL.md) : grand V, longues jambes, cape en deux pans, crinière rabattue, diadème de l'aube.
+    // Kael, sur le corps du modèle (FICHE-KAEL.md) : grand V, longues jambes, cape en deux pans, crinière rabattue, diadème de l'aube.
     // Trois tons de noir pour lire la profondeur : corps, tissu (tunique, cape) et armure ; les membres de derrière un cran plus sombres.
     draw(g, j, R, C, D, c, V) {
       const h = R.head, u = h / 38, t = D.t || 0, w = V.wind || [0, 0];
@@ -472,7 +472,7 @@ const SKINS = {
     { dress: '#141414', dress2: '#2a2a2a', glow: '#9aff4a', skin: '#c8d8b8', hair: '#2a3a1a', hat: '#0a0a0a', band: '#9aff4a', eye: '#d8ff9a' } ],
     draw(g, j, R, C, D, c, V) {
       const hd = j.hd, hr = clothStep(V.hair, hd[0] - R.head * 0.7, hd[1] - R.head * 0.2, 8, R.head * 0.55, 0.6, V.wind);
-      // la queue d'ombre (le corps de Mewtwo) : épaisse à la base, fine au bout, derrière tout le reste ; un fil de lueur quand elle frappe
+      // la queue d'ombre : épaisse à la base, fine au bout, derrière tout le reste ; un fil de lueur quand elle frappe
       if (j.tt) { part(g, j.tb, j.tm, R.head * 0.62, R.head * 0.44, c.hair, D); part(g, j.tm, j.tt, R.head * 0.44, R.head * 0.16, c.hair, D);
         if (V.att) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = c.glow; g.globalAlpha = 0.7; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(j.tm[0], j.tm[1]); g.lineTo(j.tt[0], j.tt[1]); g.stroke(); g.restore(); }
         // queue de dragon : des piques le long du dos de la queue et un bout en fer de lance
@@ -530,7 +530,7 @@ const SKINS = {
       leg(g, j, 2, R, D, { pants: c.fea, shin: c.leg, boot: c.leg, thighR: 0.28, shinR: 0.12, foot: 0.5, feet: 'claw' });
       at(g, j.hd, j.ha, () => {
         const h = R.head;
-        // la crête : trois longues plumes rabattues vers l'arrière (comme Falco)
+        // la crête : trois longues plumes rabattues vers l'arrière
         for (const [o, L] of [[-0.45, 1.0], [-0.1, 1.3], [0.25, 0.9]]) poly(g, [[o * h, -h * 0.7], [(o - 0.9 * L) * h, -h * (1.25 + 0.3 * L)], [(o + 0.35) * h, -h * 0.85]], c.fea, D, 1);
         blob(g, 0, 0, h, c.fea, D, 0.35);
         poly(g, [[h * 0.15, h * 0.75], [h * 0.95, h * 0.05], [h * 0.9, h * 0.65]], c.belly, D);

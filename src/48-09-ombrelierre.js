@@ -1,12 +1,12 @@
 // 19. Ombre-Lierre, marionnettiste : légère et fragile, elle se bat avec les fils qui pendent de sa croix de bois (l'arme, wpn : les
-// fils tendus frappent au bout comme un fouet). Refaite sur Harmonie et Luma (choix de Nolan, 30/11) : sa marionnette de bois se bat
-// avec elle (voir lumaTick), elle l'envoie au loin, lance des éclats d'étoiles, s'élance d'une étoile, attire les tirs.
+// fils tendus frappent au bout comme un fouet). Refaite sur un modèle (choix de Nolan, 30/11) : sa marionnette de bois se bat
+// avec elle (voir pantinTick), elle l'envoie au loin, lance des éclats d'étoiles, s'élance d'une étoile, attire les tirs.
 const OL = (a2, o) => P(Object.assign({ t: 2, a1: 30, e1: 70, e2: 0, w: 0 }, o, { a2 }));  // les fils tendus dans le prolongement du bras
 const OLD = { y: 22, t: 22, l1: -30, k1: 110, l2: 40, k2: 80 };  // accroupie, la robe étalée
 const puppetOf = (S, F) => S.pr.find(q => q.o === F.port && (q.k === 'puppet' || q.k === 'puppetf'));
 MOVES.ombrelierre = { arch: 'light', tempo: 0.95, pum: { d: 1, cd: 6 }, mv: (C, b, dm) => { const R = C.h * 0.1, N = { t: 'n' }, TP = ['tip', 'mid'], T = TUCK;
   const low = o => Object.assign({}, OLD, o), A = (a, o) => OL(a, Object.assign({}, T, o));
-  // les coups d'Harmonie (Smash Ultimate), image par image ; ses fils font la baguette, sa marionnette fait Luma (LUMA_HIT)
+  // les coups du modèle, image par image ; ses fils font la baguette, sa marionnette fait le modèle (PANTIN_HIT)
   return Object.assign(grabMv(C, { s: 6, f: 39, dx: 60, r: 0.1, teth: 'm', hand: 'w2', pose: OL(40, { t: 12, x: 6, a1: 70, e1: 10 }) }), {
     jab: { f: 20, exact: 1, nx: 'jab2', nw: 9, pose: [[0, P()], [3, OL(120, { t: 4 })], [5, OL(66, { t: 14, x: 6 }), 'o'], [8, OL(64, { t: 14, x: 6 })], [20, P()]], hits: [hit(5, 5, TP, R * 1.1, 2 * dm, 361, 22, 20, N)] },
     jab2: { f: 24, exact: 1, nx: 'jab3', nw: 13, pose: [[0, OL(64, { t: 14, x: 6 })], [3, OL(30, { t: 14 })], [6, OL(96, { t: 10, x: 8 }), 'o'], [9, OL(96, { t: 10, x: 8 })], [24, P()]], hits: [hit(6, 7, TP, R * 1.1, 2 * dm, 361, 22, 20, N)] },
@@ -55,23 +55,23 @@ STYLE.ombrelierre = {  // la marionnettiste : droite et lente, la croix de bois 
   win: t => { const b = Math.sin(t * 0.08); return { t: -4, h: -10, a1: 150, e1: 30, a2: 160 + b * 8, e2: 20, w: -170 }; },  // elle lève sa croix, les fils dansent
 };
 JAB_AIM.ombrelierre = [30, 35, 20];
-// LA MARIONNETTE (Luma d'Harmonie) : elle se tient devant Ombre-Lierre, reliée par les fils, et refait chacun de ses coups un peu après
-// (LUMA_HIT : où et combien) ; envoyée au loin (neutral B), elle reste là et frappe de là-bas, 1,5 fois plus fort.
+// LA MARIONNETTE : elle se tient devant Ombre-Lierre, reliée par les fils, et refait chacun de ses coups un peu après
+// (PANTIN_HIT : où et combien) ; envoyée au loin (neutral B), elle reste là et frappe de là-bas, 1,5 fois plus fort.
 // 40 points de vie (p.hp, 30-sim) : cassée, il faut attendre 10 s (F.hcd) pour qu'une nouvelle arrive.
-const LUMA_HP = 40, LUMA_BACK = 600, SWAP_CD = 1200;
-const LUMA_HIT = { jab: [40, -60, 30, 1.5, 361, 20, 20], jab2: [40, -60, 30, 1.5, 361, 20, 20], jab3: [40, -60, 34, 3, 361, 40, 90], ftilt: [50, -60, 34, 4.5, 361, 40, 80], ftiltU: [50, -80, 34, 4.5, 361, 40, 80], ftiltD: [50, -40, 34, 4.5, 361, 40, 80],
+const PANTIN_HP = 40, PANTIN_BACK = 600, SWAP_CD = 1200;
+const PANTIN_HIT = { jab: [40, -60, 30, 1.5, 361, 20, 20], jab2: [40, -60, 30, 1.5, 361, 20, 20], jab3: [40, -60, 34, 3, 361, 40, 90], ftilt: [50, -60, 34, 4.5, 361, 40, 80], ftiltU: [50, -80, 34, 4.5, 361, 40, 80], ftiltD: [50, -40, 34, 4.5, 361, 40, 80],
   utilt: [0, -110, 40, 6, 90, 50, 100], dtilt: [40, -20, 30, 3.5, 30, 40, 60], dashatk: [40, -50, 34, 3, 70, 60, 60], fsmash: [60, -60, 38, 7, 361, 40, 100], usmash: [0, -120, 44, 6, 88, 40, 100],
   dsmash: [0, -20, 64, 5, 30, 40, 90], nair: [0, -60, 50, 3, 361, 40, 90], fair: [50, -60, 34, 3, 361, 40, 90], bair: [-50, -60, 34, 4, 361, 40, 90], uair: [0, -110, 40, 4, 88, 40, 100], dair: [0, 10, 40, 5, 270, 30, 80] };
-const lumaOf = (S, F) => S.pr.find(q => q.o === F.port && q.luma && !q.dead);
-function lumaTick(S, F) { const C = CHARS[F.ci]; let p = lumaOf(S, F);
-  if (!p) { if (F.lw) { F.lw = 0; F.hcd = LUMA_BACK; } if (F.hcd > 0 || F.dead) return;  // cassée : elle revient au bout de 10 s
-    p = { o: F.port, x: F.x + F.face * 48, y: F.y, vx: 0, vy: 0, g: 0, ax: 0, r: 22, hr: 30, life: 1e9, age: 0, hit: [], face: F.face, k: 'puppet', ghost: 1, nohit: 1, pierce: 1, stuck: 1, hitme: 1, hitany: 1, hp: LUMA_HP, luma: 1, tet: 1, sv: 0 };
+const pantinOf = (S, F) => S.pr.find(q => q.o === F.port && q.pantin && !q.dead);
+function pantinTick(S, F) { const C = CHARS[F.ci]; let p = pantinOf(S, F);
+  if (!p) { if (F.lw) { F.lw = 0; F.hcd = PANTIN_BACK; } if (F.hcd > 0 || F.dead) return;  // cassée : elle revient au bout de 10 s
+    p = { o: F.port, x: F.x + F.face * 48, y: F.y, vx: 0, vy: 0, g: 0, ax: 0, r: 22, hr: 30, life: 1e9, age: 0, hit: [], face: F.face, k: 'puppet', ghost: 1, nohit: 1, pierce: 1, stuck: 1, hitme: 1, hitany: 1, hp: PANTIN_HP, pantin: 1, tet: 1, sv: 0 };
     S.pr.push(p); evt(S, { t: 'tele', x: p.x, y: p.y - 60, p: F.port }); }
   F.lw = 1; p.life = p.age + 1e9;
   if (p.tet) { const tx = F.x + F.face * 48, ty = F.y; p.x += (tx - p.x) * 0.35; p.y += (ty - p.y) * 0.35; p.face = F.face; }
   else if (p.sv) { p.x += p.sv; const d = Math.sign(p.sv) * 1.1; p.sv = Math.abs(p.sv) <= 1.1 ? 0 : p.sv - d; }
   // elle refait le coup d'Ombre-Lierre, deux images après elle
-  const M = F.act === 'att' && C.moves[F.mv], L = M && LUMA_HIT[F.mv];
+  const M = F.act === 'att' && C.moves[F.mv], L = M && PANTIN_HIT[F.mv];
   if (L && M.hb && M.hb.length) { const s0 = Math.min(...M.hb.map(h => h.s)); if (F.af === s0 + 2) { const k = p.tet ? 1 : 1.5, fc = p.tet ? F.face : p.face;
     p.atk = p.age; S.pr.push({ o: F.port, x: p.x + L[0] * fc, y: p.y + L[1], vx: 0, vy: 0, g: 0, ax: 0, r: L[2], life: 6, age: 0, hit: [], face: fc, k: 'pstrike', pierce: 1, ghost: 1, d: L[3] * k * 0.88 * (C.bal || 1), a: L[4], b: L[5], kg: L[6], t: 'n' }); } } }
 mk({ id: 'ombrelierre', bal: 1.29, nom: 'Ombre-Lierre', titre: 'Marionnettiste', h: 160, r: 22, w: 70, wpn: 70, walk: 6.2, run: 11, dash: 11.8, air: 8.4, aacc: 0.55, grav: 0.56, fall: 9.8, ffall: 15.5, jv: 16.8, shv: 11, djv: 15, jumps: 2, roll: 9,
@@ -79,28 +79,28 @@ mk({ id: 'ombrelierre', bal: 1.29, nom: 'Ombre-Lierre', titre: 'Marionnettiste',
   pz: { crouch: () => OL(30, OLD) },
   gauge: F => F.stCd > 0 ? { k: 1 - F.stCd / SWAP_CD, col: '#8a8f99' } : { k: 1, col: '#c46bff', full: 1 },
   spec: {
-    // ENVOI DE LA MARIONNETTE (Luma Shot) : garder B charge ; la marionnette file devant et frappe en passant, puis reste là-bas.
+    // ENVOI DE LA MARIONNETTE : garder B charge ; la marionnette file devant et frappe en passant, puis reste là-bas.
     // Si elle est déjà loin, le neutral B la rappelle
     nspec: { f: 34, exact: 1, air: 1, ll: 12, chg: 6, chgB: 1, pose: [[0, P()], [6, OL(150, { t: -8, a1: 150, e1: 20 }), 'o'], [10, OL(70, { t: 12, x: 6, a1: 40, e1: 40 })], [34, P()]],
-      on: (S, F, f) => { if (f !== 10) return; const p = lumaOf(S, F); if (!p) return; if (!p.tet) { p.tet = 1; return; }
+      on: (S, F, f) => { if (f !== 10) return; const p = pantinOf(S, F); if (!p) return; if (!p.tet) { p.tet = 1; return; }
         const c = Math.min(1, F.chg / 60), v = 18 + c * 14; p.tet = 0; p.sv = F.face * v; p.face = F.face;
         S.pr.push({ o: F.port, x: p.x, y: p.y - 50, vx: F.face * v, vy: 0, g: 0, ax: -F.face * 1.1, r: 30, life: Math.ceil(v / 1.1), age: 0, hit: [], face: F.face, k: 'pstrike', pierce: 0, ghost: 1, d: (5 + c * 11) * 0.88 * (CHARS[F.ci].bal || 1), a: 40, b: 40, kg: 60, t: 'n' }); } },
     // LIERRE D'OMBRE : trois épines de lierre noir jaillissent du sol l'une après l'autre devant elle (à la place des éclats d'étoiles)
     sspec: { f: 51, exact: 1, air: 1, ll: 14, pose: castP(51, 10, { wind: { a2: 160, e2: 20, w: 0 }, hit: { a2: 80, e2: 0, w: 0 } }),
       on: (S, F, f) => { const n = [10, 16, 22].indexOf(f); if (n < 0) return;
         spawnProj(S, F, { k: 'thorn', dx: 80 + n * 70, dy: -24, vx: 0, life: 18, r: 22, d: 3, a: 80, b: 30, kg: 40, pierce: 1, ghost: 1, t: 'n' }); } },
-    // ÉTOILE D'ÉLAN (Launch Star) : une étoile s'allume et la projette loin dans la direction du stick ; puis sans défense
+    // ÉTOILE D'ÉLAN : une étoile s'allume et la projette loin dans la direction du stick ; puis sans défense
     uspec: { f: 60, exact: 1, air: 1, help: 1, lg: 8, lgUp: 1, hll: 22, pose: [[0, OL(40, { y: 16, t: 10 })], [24, OL(178, { y: -10, t: -6, a1: 170, e1: 10, l1: 0, k1: 10 }), 'o'], [60, OL(180, { t: -6, a1: 172, e1: 10 })]],
       on: (S, F, f, K) => { if (f < 24) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); return; }
         if (f === 24) { let x = K.sx, y = K.sy; if (Math.hypot(x, y) < 0.4) { x = 0; y = -1; } if (y > 0.2) y = 0.2; const d = Math.hypot(x, y) || 1; F.m.dx = x / d; F.m.dy = y / d; toAir(F); F.ff = 0; if (x) F.face = sgn(x); evt(S, { t: 'gust', x: F.x, y: F.y - 60, r: 60 }); }
         if (f <= 44) { F.vx = F.m.dx * 18; F.vy = F.m.dy * 18; F.m.nograv = 1; } else { F.m.nograv = 0; F.vx *= 0.9; } },
       hits: [hit(24, 26, ['hd', 'sh'], 28, 1, 80, 40, 0, { w: 30 })] },
     // ÉCHANGE D'OMBRE : elle prend la place de sa marionnette, qui prend la sienne. Une fois toutes les 20 s (F.stCd, la jauge se recharge)
-    dspec: { f: 30, exact: 1, air: 1, ll: 10, util: 1, rec: (S, F, st) => { const p = lumaOf(S, F); if (!p || F.stCd > 0) return false; const s = solNear(st, p.x); return p.x > s.x1 + 20 && p.x < s.x2 - 20 && p.y <= s.y1 + 4; }, pose: [[0, P()], [6, OL(150, { t: -4, a1: 150, e1: 20 }), 'o'], [30, P()]],
-      on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2); if (f !== 8) return; const p = lumaOf(S, F);
+    dspec: { f: 30, exact: 1, air: 1, ll: 10, util: 1, rec: (S, F, st) => { const p = pantinOf(S, F); if (!p || F.stCd > 0) return false; const s = solNear(st, p.x); return p.x > s.x1 + 20 && p.x < s.x2 - 20 && p.y <= s.y1 + 4; }, pose: [[0, P()], [6, OL(150, { t: -4, a1: 150, e1: 20 }), 'o'], [30, P()]],
+      on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2); if (f !== 8) return; const p = pantinOf(S, F);
         if (!p || F.stCd > 0) { evt(S, { t: 'pop', x: F.x, y: F.y - 130, k: 'abs', p: F.port }); return; }
         const x = F.x, y = F.y; evt(S, { t: 'tele', x, y: y - 60, p: F.port }); F.x = p.x; F.y = p.y; p.x = x; p.y = y; p.tet = 0; p.sv = 0;
         leaveLedge(S, F); toAir(F); F.vx = F.vy = 0; F.stCd = SWAP_CD; evt(S, { t: 'tele', x: F.x, y: F.y - 60, p: F.port }); } },
   } });
-CHARS.find(c => c.id === 'ombrelierre').tick = lumaTick;
+CHARS.find(c => c.id === 'ombrelierre').tick = pantinTick;
 dmgScale(CHARS.find(c => c.id === 'ombrelierre'), 0.88);  // un peu moins de dégâts (Nolan, 30/11)

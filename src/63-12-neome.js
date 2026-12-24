@@ -68,7 +68,7 @@ SKINS.neome = { pals: [
     if (att) { paw(j.w1[0], j.w1[1], R.head * 0.22); paw(j.w2[0], j.w2[1], R.head * 0.22); }
     const pr = att && NM_PROP[V.mv]; if (pr && V.af >= pr[0] && V.af <= pr[1]) nmProp(g, j, R.head, c, pr[2], t);
   } };
-/// les armes de Bowser Jr, remplacées par des notes de musique lumineuses : [première image, dernière image, sorte] ; posées entre la patte (w2) et le bout (tip)
+/// les armes du modèle, remplacées par des notes de musique lumineuses : [première image, dernière image, sorte] ; posées entre la patte (w2) et le bout (tip)
 const NM_PROP = { jab: [3, 8, 'glove'], jab2: [3, 8, 'glove1'], jabr: [0, 8, 'glove'], jabf: [4, 14, 'glove'], ftilt: [5, 14, 'fork'], utilt: [5, 16, 'fork'], dtilt: [3, 28, 'glove'],
   dashatk: [6, 30, 'disc'], fsmash: [8, 40, 'drill'], usmash: [5, 26, 'helix'], dsmash: [8, 22, 'balls'], nair: [5, 20, 'gloves'], fair: [6, 24, 'ball'], bair: [8, 20, 'ball'],
   uair: [3, 15, 'hammer'], uspecH: [0, 20, 'hammer'], dair: [12, 40, 'drillD'], sspecS: [2, 16, 'gloves'] };

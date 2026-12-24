@@ -1,6 +1,6 @@
 // 15. Mastoc, le catcheur masqué (remplace Lumen, 30/11, choix de Nolan) : un colosse en cape et masque, le premier perso « à prises » :
-// des chopes, des lancers énormes, un contre qui renforce le coup suivant. Le corps et les coups d'Incineroar (ultimateframedata) :
-// mêmes images et mêmes dégâts. Incineroar : poids 116, marche 0,62, course 1,18, élan 1,76, air 0,88, gravité 0,126, chute 1,76 / 2,816.
+// des chopes, des lancers énormes, un contre qui renforce le coup suivant. Le corps et les coups du modèle :
+// mêmes images et mêmes dégâts. le modèle : poids 116, marche 0,62, course 1,18, élan 1,76, air 0,88, gravité 0,126, chute 1,76 / 2,816.
 STYLE.mastoc = {  // le catcheur : large, voûté, les bras écartés devant lui comme prêt à empoigner
   idle: t => { const b = Math.sin(t * 0.045); return { t: 14 + b, h: 6, y: 22 + b * 1.5, l1: -34, k1: 30, l2: 34, k2: 34, a1: 62 + b * 3, e1: 78, a2: 80 - b * 3, e2: 66, w: 0 }; },
   walk: { t: 16, h: 6, a1: 60, e1: 80, s1: 6, a2: 78, e2: 66, s2: 6, sway: 3 },
@@ -59,7 +59,7 @@ MOVES.mastoc = { arch: 'heavy', tempo: 1, pum: { d: 1.6, cd: 20, t: 'n' }, mv: (
     // bas aérien : il écrase les deux pieds sous lui (16-19 : envoie vers le bas), puis plus faible
     dair: aer({ exact: 1, f: 44, ll: 16, pose: [[0, GD], [8, P(A(TK, { t: -10, a1: 140, a2: 150 }))], [16, P({ t: 6, l1: -6, k1: 0, l2: 6, k2: 0, a1: 150, e1: 30, a2: 160, e2: 30 }), 'o'], [24, P({ t: 6, l1: -6, k1: 4, l2: 6, k2: 4, a1: 150, e1: 30, a2: 160, e2: 30 })], [44, GD]],
       hits: [hit(16, 19, ['f1', 'f2'], R * 1.3, 15 * dm, 270, 30, 80, { t: 'n', id: 1 }), hit(16, 19, ['k1', 'k2'], R * 1.2, 14 * dm, 361, 40, 80, { t: 'n', id: 1 }), hit(20, 21, BOTH, R * 1.2, 9 * dm, 361, 30, 70, { t: 'n', id: 1 })] }),
-    // les lancers d'Incineroar : le grand tourniquet (avant, lâché à 58), le suplex allemand (arrière, 30), le dos sur le genou (haut, 27),
+    // les lancers du modèle : le grand tourniquet (avant, lâché à 58), le suplex allemand (arrière, 30), le dos sur le genou (haut, 27),
     // l'étranglement soulevé puis plaqué (bas, 22)
     fthrow: { f: 81, exact: 1, thr: { f: 58, d: 12 * dm, a: 45, b: 60, g: 58, at: f => [Math.cos(f * 0.32) * 1.5, 60 + Math.sin(f * 0.32) * 10] },
       pose: [[0, P(A(ST, { t: 10, a1: 80, e1: 20, a2: 86, e2: 20 }))], [10, P(A(ST, { t: -16, a1: 90, e1: 0, a2: 96, e2: 0, h: -10 }))], [58, P(A(ST, { t: -16, a1: 92, e1: 0, a2: 98, e2: 0, h: -10 })), 'o'], [64, P(A(LG, { t: 20, a1: 40, a2: 60 }))], [81, GD]] },
@@ -76,14 +76,14 @@ const MST_BACK = f => { const k = f <= 20 ? f / 20 : Math.max(0, (40 - f) / 20);
 mk({ id: 'mastoc', bal: 0.99, nom: 'Mastoc', titre: 'Catcheur masqué', h: 192, r: 32, w: 116, walk: 6.3, run: 11.9, dash: 17.8, air: 8.9, aacc: 0.7, grav: 0.97, fall: 17.8, ffall: 28.4, jv: 24.9, shv: 16.8, djv: 25.3, jsq: 3, roll: 8.6,
   hurt: { arm: 0.06, leg: 0.065 }, bones: { thigh: 0.24, shin: 0.23, torso: 0.3, head: 0.1, sw: 0.14, ua: 0.17, fa: 0.16 }, kit: { dm: 1, el: 'n' },
   spec: {
-    // CORDE À LINGE TOURNANTE (Darkest Lariat) : il tourne sur lui-même les bras tendus, plusieurs fois (5, 15, 23, 37, 50, 56), de moins en moins fort ;
+    // CORDE À LINGE TOURNANTE : il tourne sur lui-même les bras tendus, plusieurs fois (5, 15, 23, 37, 50, 56), de moins en moins fort ;
     // intouchable au départ (5-6) ; on peut le diriger au stick
     nspec: { f: 84, air: 1, ll: 16, exact: 1, intArm: [8, 57],
       pose: [[0, P({ y: 20, t: 10, a1: 40, a2: 50 })]].concat([5, 10, 15, 20, 23, 30, 37, 44, 50, 54, 57].map((f, i) => [f, P({ t: 4, y: 14, l1: -30, k1: 20, l2: 30, k2: 20, a1: i % 2 ? 90 : -90, e1: 0, a2: i % 2 ? -90 : 90, e2: 0, w: 0 }), 'lin']), [[84, P()]]),
       on: (S, F, f, K) => { if (f === 1) F.m.f0 = F.face; if (f >= 5 && f <= 57) F.face = (Math.floor((f - 5) / 4) % 2 ? -1 : 1) * F.m.f0; if (f === 58) F.face = F.m.f0;  // il tourne vraiment : dos, face, dos…
         if (f >= 5 && f <= 6) F.inv = Math.max(F.inv, 1); if (f >= 5 && f <= 57) { F.vx = K.sx * (F.gnd >= 0 ? 4 : 3); if (F.gnd < 0) F.vy = Math.min(F.vy, 4); } },
-      hits: [[5, 10, 16], [15, 16, 14], [23, 30, 12], [37, 44, 10], [50, 51, 8], [56, 57, 6]].map(([s, e, d], i) => hit(s, e, ['w1', 'w2', 'e1', 'e2'], 30, d, 45, 60, 70, { t: 'n', ax: 1, id: 1 })) },  // comme dans Smash : chacun n'est touché qu'une fois
-    // LANCER DANS LES CORDES (Alolan Whip) : il fonce et attrape (16-32, armure pendant la course) ; voir MST_BACK pour la suite
+      hits: [[5, 10, 16], [15, 16, 14], [23, 30, 12], [37, 44, 10], [50, 51, 8], [56, 57, 6]].map(([s, e, d], i) => hit(s, e, ['w1', 'w2', 'e1', 'e2'], 30, d, 45, 60, 70, { t: 'n', ax: 1, id: 1 })) },  // comme dans les jeux du genre : chacun n'est touché qu'une fois
+    // LANCER DANS LES CORDES : il fonce et attrape (16-32, armure pendant la course) ; voir MST_BACK pour la suite
     sspec: { f: 57, box: 380, ll: 16, exact: 1, cg: 'whip', arm: [1, 32], pose: [[0, P({ y: 16, t: 20 })], [12, P({ t: 30, x: 10, a2: 100, e2: 0, a1: 80, e1: 20, y: 26, l1: -50, k1: 10, l2: 56, k2: 60 })], [16, P({ t: 34, x: 16, y: 26, l1: -50, k1: 10, l2: 56, k2: 60, a2: 92, e2: 0, a1: 86, e1: 10 }), 'o'], [32, P({ t: 34, x: 16, y: 26, l1: -50, k1: 10, l2: 56, k2: 60, a2: 90, e2: 4, a1: 84, e1: 12 })], [57, P()]],
       on: (S, F, f) => { if (f >= 8 && f <= 30) F.vx = F.face * 10; else F.vx *= 0.8; },
       hits: [hit(16, 32, ['w2', 'w1', 'sh'], 34, 0, 0, 0, 0, { t: 'g' })] },
@@ -92,14 +92,14 @@ mk({ id: 'mastoc', bal: 0.99, nom: 'Mastoc', titre: 'Catcheur masqué', h: 192, 
     whipL: { f: 47, exact: 1, thr: { f: 7, d: 20, a: 40, b: 70, g: 100, at: () => [1.2, 40] }, pose: [[0, P({ t: 10, y: 16, a2: -80, e2: 10 })], [7, P({ t: 26, x: 12, y: 16, l1: -50, k1: 10, l2: 56, k2: 60, a2: 100, e2: 0, a1: -40 }), 'o'], [20, P({ t: 26, x: 12, y: 16, l1: -50, k1: 10, l2: 56, k2: 60, a2: 120, e2: 0, a1: -40 })], [47, P()]] },
     whipB: { f: 42, exact: 1, thr: { f: 8, d: 12, a: 100, b: 60, g: 60, at: f => { const k = Math.min(1, f / 8); return [1.2 - k * 2.2, 40 + Math.sin(k * Math.PI) * 120]; } }, pose: [[0, P({ t: 30, y: 30 })], [8, P({ t: -20, y: 10, a1: 160, a2: 170 }), 'o'], [42, P()]] },
     whipC: { f: 32, exact: 1, thr: { f: 6, d: 4, a: 45, b: 50, g: 30, at: () => [1.1, 50] }, pose: [[0, P({ t: 10 })], [6, P({ t: -16, h: -10, a1: -40, a2: -30 }), 'o'], [32, P()]] },
-    // CROIX DE FEU (Cross Chop) : il bondit les bras croisés (armure 4-15, coups en montant 11-24), puis plonge en diagonale (38 jusqu'au sol)
+    // CROIX DE FEU : il bondit les bras croisés (armure 4-15, coups en montant 11-24), puis plonge en diagonale (38 jusqu'au sol)
     uspec: { f: 79, air: 1, help: 1, hll: 35, ll: 35, lg: 10, exact: 1, arm: [4, 15], noPlant: 1,
       pose: [[0, P({ y: 30, t: 20, a1: 20, a2: 30 })], [11, P({ t: -6, a1: 170, e1: 40, a2: 160, e2: 50, l1: -10, k1: 60, l2: 20, k2: 80 }), 'o'], [24, P({ t: -4, a1: 172, e1: 40, a2: 162, e2: 50, l1: -10, k1: 60, l2: 20, k2: 80 })], [38, P({ t: 50, a1: 100, e1: 60, a2: 110, e2: 60, l1: -40, k1: 40, l2: 40, k2: 30 }), 'o'], [79, P({ t: 52, a1: 102, e1: 60, a2: 112, e2: 60, l1: -40, k1: 40, l2: 40, k2: 30 })]],
       on: (S, F, f, K) => { if (f === 11) rise(F, 26, K.sx * 4); if (f > 11 && f < 38) F.vx = clamp(F.vx + K.sx * 0.3, -6, 6); if (f === 30) F.vy = Math.min(F.vy, 0); if (f >= 38) { F.vx = F.face * 5; F.vy = 22; } },
       land: (S, F) => { quakeAt(S, F, 30); F.ll = F.af >= 38 ? 35 : 20; setAct(F, 'land'); },
       hits: [hit(11, 12, ['w1', 'w2', 'hd'], 30, 3, 90, 60, 0, { t: 'n', id: 1, w: 0, ln: 1 }), hit(13, 15, ['w1', 'w2', 'hd'], 30, 3, 90, 60, 0, { t: 'n', id: 2, w: 0, ln: 1 }), hit(16, 24, ['w1', 'w2', 'hd'], 30, 6, 80, 60, 60, { t: 'n', id: 3 }),
         hit(38, 79, ['w1', 'w2', 'c'], 32, 13, 50, 60, 48, { t: 'n', id: 4 })] },
-    // REVANCHE (Revenge) : il se met en garde, bras croisés (3-27) ; s'il est frappé, il riposte (8-9) et son prochain coup qui porte frappe
+    // REVANCHE : il se met en garde, bras croisés (3-27) ; s'il est frappé, il riposte (8-9) et son prochain coup qui porte frappe
     // beaucoup plus fort (+50 % et +7,5 % par point de dégât encaissé, jusqu'à ×3)
     dspec: { f: 49, air: 1, ll: 12, exact: 1, ctr: [3, 27], pose: [[0, P()], [3, P({ t: -6, h: -10, y: 10, l1: -30, k1: 20, l2: 30, k2: 24, a1: 120, e1: 120, a2: 110, e2: 130 }), 'o'], [28, P({ t: -6, h: -10, y: 10, l1: -30, k1: 20, l2: 30, k2: 24, a1: 122, e1: 118, a2: 112, e2: 128 })], [49, P()]],
       onCtr: (S, F, A, h) => { F.inv = 14; F.rv = Math.min(2, (F.rv || 0) + 0.5 + 0.075 * (h.d || 0)); F.face = sgn(A.x - F.x) || F.face; evt(S, { t: 'limit', p: F.port, x: F.x, y: F.y - CHARS[F.ci].h * 0.5 }); startMove(S, F, 'revK'); } },

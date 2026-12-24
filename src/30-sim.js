@@ -3,11 +3,11 @@
 // Unités : pixels d'un écran 1080p (un perso fait 130 à 200 de haut), vitesses en pixels par image. y descend.
 const PSHIELD = 4, STALE = [0.08, 0.07594, 0.07188, 0.06782, 0.06376, 0.0597, 0.05564, 0.05158, 0.04752];
 const KB_SCALE = 0.24, KB_DECAY = 0.41, HITSTUN = 0.4, LEDGE_HANG = 300, SHIELD_MAX = 50, RESPAWN_Y = -470;
-const BUF = 9;  // une touche appuyée reste en mémoire 9 images : le coup sort dès que le perso peut agir (comme dans Smash)
+const BUF = 9;  // une touche appuyée reste en mémoire 9 images : le coup sort dès que le perso peut agir
 const AIR_ACTS = new Set(['fall', 'help', 'tumble', 'adodge', 'ledge', 'lget', 'lroll', 'plat', 'trump', 'dead']);
 
 const ORB_OFF = new Set(['shield', 'shst', 'adodge', 'roll', 'spot', 'held']);
-const FUEL_MAX = 143;  // Volt : images de vol de ses réacteurs (le Robo Burner de R.O.B.)
+const FUEL_MAX = 143;  // Volt : images de vol de ses réacteurs
 function newFighter(ci, port, x, face, stocks, cpu) {
   const C = CHARS[ci];
   return { ci, port, x, y: 0, py: 0, vx: 0, vy: 0, kx: 0, ky: 0, face, dmg: 0, stocks, cpu: cpu | 0,
@@ -40,10 +40,10 @@ const evt = (S, e) => { e.f = S.f; S.ev.push(e); };
 // la boîte qu'on peut toucher : une gélule verticale entre les pieds et la tête
 // la bulle du bouclier : centre décalé par le stick (bouclier incliné), rayon qui rétrécit quand il s'use
 function shieldBubble(F) { const C = CHARS[F.ci], k = F.sh / SHIELD_MAX; return [F.x + (F.shx || 0) * C.h * 0.16, F.y - C.h * 0.5 + (F.shy || 0) * C.h * 0.16, C.h * (0.32 + 0.3 * k)]; }
-// un coup qui passe hors de la bulle touche le corps (comme dans Smash : un bouclier usé laisse dépasser les pieds ou la tête)
+// un coup qui passe hors de la bulle touche le corps (comme dans les jeux du genre : un bouclier usé laisse dépasser les pieds ou la tête)
 function inBubble(F, x, y, r) { const [cx, cy, R] = shieldBubble(F); return Math.hypot(x - cx, y - cy) <= R + r * 0.6; }
 // le corps qu'on peut toucher : des gélules sur la tête, le buste, les bras et les jambes, prises sur la pose dessinée à l'écran
-// (comme dans Smash, l'arme elle-même ne se fait pas toucher). C.hurt peut grossir une partie (robe, gros bras de pierre…).
+// (comme dans les jeux du genre, l'arme elle-même ne se fait pas toucher). C.hurt peut grossir une partie (robe, gros bras de pierre…).
 const HURT = new WeakMap();
 function hurtCaps(S, F) {
   const c = HURT.get(F); if (c && c.f === S.f && c.a === F.act && c.af === F.af && c.x === F.x && c.y === F.y) return c.caps;
@@ -52,7 +52,7 @@ function hurtCaps(S, F) {
   const cap = (a, b, r) => [F.x + a[0] * F.face, F.y + a[1], F.x + b[0] * F.face, F.y + b[1], r];
   const caps = [cap(j.hd, j.hd, rh), cap(j.hip, j.sh, rt), cap(j.sh, j.e1, rl), cap(j.e1, j.w1, rl), cap(j.sh, j.e2, rl), cap(j.e2, j.w2, rl),
     cap(j.hip, j.k1, rg), cap(j.k1, j.f1, rg), cap(j.hip, j.k2, rg), cap(j.k2, j.f2, rg)];
-  // intArm / intHead : pendant ces images du coup, les bras (ou la tête) ne peuvent pas être touchés (smash haut de Sheik, smashs de Donkey Kong)
+  // intArm / intHead : pendant ces images du coup, les bras (ou la tête) ne peuvent pas être touchés
   const M = F.act === 'att' && C.moves[F.mv], in2 = w => w && F.af >= w[0] && F.af <= w[1];
   if (M && (in2(M.intArm) || in2(M.intHead))) { const arm = in2(M.intArm), hd = in2(M.intHead); for (let i = caps.length - 1; i >= 0; i--) if (arm && i >= 2 && i <= 5 || hd && i === 0) caps.splice(i, 1); }
   HURT.set(F, { f: S.f, a: F.act, af: F.af, x: F.x, y: F.y, caps }); return caps;
@@ -101,7 +101,7 @@ function startMove(S, F, key) {
   const C = CHARS[F.ci], M = C.moves[key]; if (!M) return false;
   if (M.once) { if (F.vb) return false; F.vb = 1; }  // une seule fois avant de retoucher le sol, une plateforme ou un rebord (F.vb)
   if (F.m && F.m.tb) F.face = -F.face; F.act = 'att'; F.mv = key; F.af = 0; F.hit = []; F.chg = 0; F.m = {};
-  // la charge gardée : pleine (ou sans plein, comme Gorrok), elle part tout de suite ; à moitié (canon de Volt, comme Samus), il reprend la charge là où il l'avait laissée
+  // la charge gardée : pleine (ou sans plein, comme Gorrok), elle part tout de suite ; à moitié, il reprend la charge là où il l'avait laissée
   if (M.store && F.store) { F.chg = F.store; F.store = 0; if (!M.chgT || F.chg >= M.chgT) F.m.stored = 1; }
   if (M.st) M.st(S, F, C);
   if (/smash$/.test(key)) F.st.smash++; if (/spec$/.test(key)) F.st.spec++;
@@ -118,7 +118,7 @@ function land(S, st, F, g) {
   F.gnd = g; F.y = surfY(st, g); F.vy = 0; F.ky = 0; F.ff = 0; F.dj = C.jumps - 1; F.ad = 0; F.lc = 0; F.vb = 0;
   if (a === 'hurt' || a === 'tumble') {
     if (F.tech <= 20) { setAct(F, 'tech'); F.vx = 0; F.kx = 0; evt(S, { t: 'tech', x: F.x, y: F.y }); return; }
-    if (a === 'tumble' || F.kb >= 80) { setAct(F, 'knock');  // à terre seulement après une vraie culbute (comme Smash) : un lancer à 0 % ne couche pas
+    if (a === 'tumble' || F.kb >= 80) { setAct(F, 'knock');  // à terre seulement après une vraie culbute (comme dans les jeux du genre) : un lancer à 0 % ne couche pas
     F.kx *= 0.3; F.vx = 0; evt(S, { t: 'thud', x: F.x, y: F.y }); return; }
     if (a === 'hurt' && F.hs > 0) return;  // retombé pendant qu'il est touché : il reste sonné jusqu'au bout (ce qui permet d'enchaîner)
   }
@@ -132,16 +132,16 @@ function land(S, st, F, g) {
   if (a === 'help') { F.ll = F.m.hll || 22; setAct(F, 'land'); return; }
   if (a === 'adodge') { F.ll = F.m.dir ? 10 : 4; setAct(F, 'land'); F.vx *= 0.5; return; }
   if (a === 'dizzyair') { setAct(F, 'dizzy'); F.dizzy = 230; return; }
-  F.ll = 2; setAct(F, 'land');  // un atterrissage simple : 2 images au sol (comme dans Smash Ultimate)
+  F.ll = 2; setAct(F, 'land');  // un atterrissage simple : 2 images au sol
   evt(S, { t: 'land', x: F.x, y: F.y, p: F.port });
 }
 
-// la jauge de Pip (comme la Limite de Cloud) : pleine, 15 s plus rapide et plus fort, puis elle repart de 0
+// la jauge de Pip : pleine, 15 s plus rapide et plus fort, puis elle repart de 0
 const LIMIT_T = 900, BUFC = [];
 const buffed = ci => BUFC[ci] || (BUFC[ci] = Object.assign(Object.create(CHARS[ci]), { walk: CHARS[ci].walk * 1.2, run: CHARS[ci].run * 1.2, dash: CHARS[ci].dash * 1.2, air: CHARS[ci].air * 1.15, aacc: CHARS[ci].aacc * 1.2, jv: CHARS[ci].jv * 1.05, djv: CHARS[ci].djv * 1.05 }));
 // les postures de Runa (bas B) : chacune change ses forces et ses faiblesses pendant 15 s, puis 4 s d'attente avant la suivante
 // st : ses stats (multipliées) ; dm : dégâts portés ; kd : éjection portée ; dt : dégâts reçus ; kt : éjection reçue
-const STANCES = [null,  // les Arts Monado de Shulk (Smash Ultimate) : t, leur durée en images
+const STANCES = [null,  // les postures du modèle : t, leur durée en images
   { nom: 'Vitesse', col: '#5ad8ff', t: 480, st: { walk: 1.6, run: 1.8, dash: 1.8, air: 1.4, aacc: 1.4, jv: 0.85, djv: 0.85 }, dm: 0.7 },
   { nom: 'Saut', col: '#b8ff5a', t: 360, st: { jv: 1.35, djv: 1.35, shv: 1.25, grav: 0.85, air: 1.3 }, dt: 1.3 },
   { nom: 'Armure', col: '#ffb04a', t: 480, st: { walk: 0.75, run: 0.72, dash: 0.75, air: 0.8, jv: 0.86, djv: 0.86 }, kt: 0.68 },
@@ -169,7 +169,7 @@ function stepFighter(S, st, F, I) {
   const C = F.buf > 0 ? buffed(F.ci) : F.stc ? stanceC(F.ci, F.stc) : CHARS[F.ci], P = F.pin;
   if (F.flash > 0) F.flash--;
   bufIn(F, I, P);
-  // le temps ralenti (bas B de Kiri, comme le Witch Time de Bayonetta) : il ne bouge qu'une image sur quatre
+  // le temps ralenti (bas B de Kiri, comme le du modèle) : il ne bouge qu'une image sur quatre
   if (F.wt > 0 && --F.wt % 4) { F.pin = I; F.din = I; return; }
   if (F.hl > 0) {
     if (F.act === 'hurt' && (Math.abs(P.x) < 0.7 && Math.abs(I.x) > 0.7 || Math.abs(P.y) < 0.7 && Math.abs(I.y) > 0.7)) {
@@ -195,7 +195,7 @@ function stepFighter(S, st, F, I) {
   F.af++;
   F.py = F.y;
   const a0 = F.act, m0 = F.mv, f0 = F.af;
-  // un état qui se termine rend la main à l'image même (comme dans Smash) : la touche en mémoire part tout de suite, sans image perdue
+  // un état qui se termine rend la main à l'image même : la touche en mémoire part tout de suite, sans image perdue
   const free = () => { setAct(F, 'idle'); groundAct(S, st, F, C, K); };
   switch (F.act) {
     case 'idle': case 'walk': case 'dash': case 'run': case 'skid': case 'crouch': groundAct(S, st, F, C, K); break;
@@ -231,7 +231,7 @@ function stepFighter(S, st, F, I) {
       F.inv = Math.max(F.inv, 1); F.x = L.x + L.side * C.r * 0.8 + d * (C.r * 1.4 + (F.act === 'lroll' ? 140 : 0)) * EASE.io(t); F.y = L.y + C.h * 0.72 * (1 - EASE.o(Math.min(1, t * 1.6)));
       if (F.af >= T) { F.y = L.y; F.gnd = L.s; leaveLedge(S, F); free(); } break; }
     case 'trump': if (F.af > 28) setAct(F, 'fall'); break;
-    case 'plat': F.vx = F.vy = 0; F.inv = Math.max(F.inv, 90); if (F.af > 30 && (I.b || Math.abs(sx) > 0.3 || Math.abs(sy) > 0.3) || F.af > 300) { setAct(F, 'fall'); F.inv = 100; } break;
+    case 'plat': F.vx = F.vy = 0; F.inv = Math.max(F.inv, 90); if (F.af > 30 && (I.b || Math.abs(sx) > 0.3 || Math.abs(sy) > 0.3) || F.af > 300) { setAct(F, 'fall'); F.inv = 150; } break;  // 150 : 2,5 s d'invincibilité en quittant la plateforme de retour
   }
   if (used && (F.act !== a0 || F.mv !== m0 || F.af !== f0)) { for (let i = 0; i < 5; i++) if (used & (1 << i)) F.bb[i] = 0; if (used & 32) F.bc = 0; }
   physics(S, st, F, C, K);
@@ -246,7 +246,7 @@ function bufIn(F, I, P) {
   F.nx = Math.abs(sx) < 0.3 ? 0 : Math.min(99, (F.nx | 0) + 1); F.ny = Math.abs(sy) < 0.3 ? 0 : Math.min(99, (F.ny | 0) + 1);
   const run = F.hl <= 0;
   for (let i = 0; i < 5; i++) { const b = 1 << i; if ((I.b & b) && !(P.b & b)) F.bb[i] = BUF; else if (run && F.bb[i] > 0) F.bb[i]--; }
-  // le saut gardé appuyé pendant un coup ou une prise au sol reste en mémoire jusqu'à la fin (comme Smash) : sinon, appuyé tôt, il se perdait
+  // le saut gardé appuyé pendant un coup ou une prise au sol reste en mémoire jusqu'à la fin (comme dans les jeux du genre) : sinon, appuyé tôt, il se perdait
   if ((I.b & B_J) && F.gnd >= 0 && (F.act === 'att' || F.act === 'hold') && F.bb[2] < 2) F.bb[2] = 2;
   if ((I.cx || I.cy) && !(P.cx || P.cy)) { F.bc = BUF; F.bcx = I.cx; F.bcy = I.cy; } else if (run && F.bc > 0) F.bc--;
   // l'attaque retient si c'était un smash (stick donné d'un coup sec juste avant ou en même temps) : même sortie en retard, elle reste un smash
@@ -350,7 +350,7 @@ function airAct(S, st, F, C, K, ia) {
   airDrift(F, C, K);
   if (K.tapDown && F.vy > -2 && !F.ff) { F.ff = 1; F.vy = C.ffall; }
 }
-// le saut sur la tête (comme dans Smash) : en l'air, sauter au-dessus d'un adversaire rebondit sur lui sans user le double saut ;
+// le saut sur la tête : en l'air, sauter au-dessus d'un adversaire rebondit sur lui sans user le double saut ;
 // au sol il reste plié un instant, en l'air il est plaqué vers le bas
 function footstool(S, F, C) {
   if (F.vy < -4) return false;
@@ -423,20 +423,20 @@ function release(S, H, T) {
 const CANCEL = { jab: 1, jab2: 1, jab3: 1, ftilt: 1, utilt: 1, dtilt: 1 };
 function moveAct(S, st, F, C, K) {
   const M = C.moves[F.mv], { hold, press, edge, I } = K;
-  // retourner un spécial (comme dans Smash) : stick en arrière au tout début, le perso se retourne ; en l'air, son élan aussi
+  // retourner un spécial : stick en arrière au tout début, le perso se retourne ; en l'air, son élan aussi
   if (M.brev && F.af <= 3 && !F.m.brev && Math.abs(K.sx) > 0.5 && sgn(K.sx) === -F.face) { F.face = -F.face; F.m.brev = 1; if (F.gnd < 0) F.vx = -F.vx; }
   // charge gardée : pendant la charge, le bouclier (ou une roulade) l'arrête et la garde pour plus tard
-  if (M.store && F.af === M.chg && !F.m.stored && F.chg > 0 && (press(B_S) || M.chgT && press(B_J))) {  // le canon de Volt se range aussi en sautant (Samus) ; au sol, il saute aussitôt
+  if (M.store && F.af === M.chg && !F.m.stored && F.chg > 0 && (press(B_S) || M.chgT && press(B_J))) {  // le canon de Volt se range aussi en sautant ; au sol, il saute aussitôt
     F.store = F.chg; if (F.gnd >= 0 && press(B_J)) { setAct(F, 'jsq'); F.m.tapj = 0; } else setAct(F, F.gnd < 0 ? 'fall' : 'idle'); evt(S, { t: 'charge', p: F.port }); return; }
-  // charge à la Samus (chgT : le plein, en images) : elle monte seule ; B tire, pleine elle se range d'elle-même
+  // charge à la manière du modèle (chgT : le plein, en images) : elle monte seule ; B tire, pleine elle se range d'elle-même
   if (M.chgT && F.af === M.chg && !F.m.stored) {
     if (F.chg >= M.chgT) { F.store = M.chgT; setAct(F, F.gnd < 0 ? 'fall' : 'idle'); evt(S, { t: 'full', p: F.port, x: F.x, y: F.y - C.h * 0.5 }); return; }
     if (!(F.chg > 0 && press(B_B))) { F.chg++; F.af--; if (F.chg % 10 === 1) evt(S, { t: 'charge', p: F.port }); }
   }
   if (M.chg && !M.chgT && F.af === M.chg && F.chg < 60 && !F.m.stored && (M.chgB ? hold(B_B) : (hold(B_A) || I.cx || I.cy))) { F.chg++; F.af--; if (F.chg % 10 === 1) evt(S, { t: 'charge', p: F.port }); }
-  if (M.turn && F.af === M.turn) F.face = -F.face;  // il se retourne pendant le coup (l'arrière aérien de Kael, comme Marth)
+  if (M.turn && F.af === M.turn) F.face = -F.face;  // il se retourne pendant le coup
   if (M.turnB && F.af === M.turn) F.m.tb = 1;
-  if (M.turnB && F.af === M.turnB && F.m.tb) { F.face = -F.face; F.m.tb = 0; }  // et se remet dans son sens (l'arrière aérien de Morgane, comme Cloud)
+  if (M.turnB && F.af === M.turnB && F.m.tb) { F.face = -F.face; F.m.tb = 0; }  // et se remet dans son sens
   if (M.on) M.on(S, F, F.af, K, C);
   if (F.act !== 'att') return;  // le coup a changé l'action (prise réussie, contre…)
   if (M.thr && F.hold >= 0) { const T = S.fs[F.hold], o = M.thr.at ? M.thr.at(F.af) : [1.3, 0]; T.x = F.x + F.face * (C.r + CHARS[T.ci].r) * o[0]; T.y = F.y - o[1]; }
@@ -448,7 +448,7 @@ function moveAct(S, st, F, C, K) {
   if (M.jf && F.m.con) { const j = M.jf, o = j.rel ? 0 : F.m.cf | 0;
     if (F.af >= o + j.lo && F.af <= o + j.hi && edge(j.b) && (!j.dy || K.sy * j.dy > 0.5)) { startMove(S, F, j.to); evt(S, { t: 'ember', x: F.x, y: F.y - C.h * 0.5, n: j.n || 1 }); return; } }
   if (M.nxB && press(B_B) && F.af >= M.nw && F.af < M.f) { const k = M.nxB, v = K.sy < -0.5 && C.moves[k + 'u'] ? k + 'u' : K.sy > 0.5 && C.moves[k + 'd'] ? k + 'd' : k; startMove(S, F, v); return; }
-  // annuler sur coup (comme dans Smash, en plus léger) : un coup au sol qui a touché s'annule en spécial, l'attaque haute aussi en saut
+  // annuler sur coup : un coup au sol qui a touché s'annule en spécial, l'attaque haute aussi en saut
   if (F.m.con && F.gnd >= 0 && CANCEL[F.mv] && (press(B_B) || (F.mv === 'utilt' && press(B_J)))) { setAct(F, 'idle'); groundAct(S, st, F, C, K); return; }
   if (F.gnd < 0) { if (!M.nodrift) airDrift(F, C, K); if (K.tapDown && F.vy > -2 && !F.ff && !M.noff) { F.ff = 1; F.vy = C.ffall; } }
   else if (!M.keepv) groundFric(F, C);
@@ -485,7 +485,7 @@ function ledgeAct(S, st, F, C, K) {
 function leaveLedge(S, F) { if (F.ledge >= 0 && S.lo[F.ledge] === F.port) S.lo[F.ledge] = -1; F.ledge = -1; }
 function tryLedge(S, st, F, C) {
   // lgUp : ce coup attrape le rebord même en montant (Pip qui bat des ailes collé au bord s'y accroche)
-  // help : une recovery (up B) attrape aussi le rebord en montant, comme dans Smash
+  // help : une recovery (up B) attrape aussi le rebord en montant comme dans les jeux du genre
   if (F.lgc > 0 || F.pin.y > 0.6 || F.vy < -1 && !(F.act === 'att' && (C.moves[F.mv].lgUp || C.moves[F.mv].help))) return false;
   const ok = F.act === 'fall' || F.act === 'help' || F.act === 'tumble' || (F.act === 'adodge' && F.af > 20) || (F.act === 'att' && C.moves[F.mv].lg && F.af > (C.moves[F.mv].lg | 0));
   if (!ok) return false;
@@ -546,12 +546,12 @@ function physics(S, st, F, C, K) {
   }
   // les côtés et le dessous du sol : on ne passe pas au travers
   for (const s0 of st.sol) {
-    // comme le dessin (et Smash), l'île se rétrécit sous le rebord : le mur penche vers l'intérieur, on glisse dessus
+    // comme le dessin, l'île se rétrécit sous le rebord : le mur penche vers l'intérieur, on glisse dessus
     const ins = Math.max(0, F.y - C.h - s0.y1 - 30) * 0.45, s = { x1: s0.x1 + ins, x2: s0.x2 - ins, y1: s0.y1, y2: s0.y2 };
     const w = C.r * 0.6;
     if (s.x1 < s.x2 && F.y > s.y1 + 0.5 && F.y - C.h < s.y2 && F.x > s.x1 - w && F.x < s.x2 + w) {
       if (py - C.h >= s.y2 - 1 && F.y - C.h < s.y2) {
-        // comme Smash : près du bord, la tête glisse sous le sol vers l'extérieur sans perdre la montée
+        // comme dans les jeux du genre : près du bord, la tête glisse sous le sol vers l'extérieur sans perdre la montée
         const dl = F.x - (s.x1 - w), dr = s.x2 + w - F.x;
         if (F.act !== 'hurt' && Math.min(dl, dr) < C.r + 70) { F.x = dl < dr ? Math.max(s.x1 - w, F.x - 14) : Math.min(s.x2 + w, F.x + 14); if (F.x > s.x1 - w && F.x < s.x2 + w) F.y = s.y2 + C.h; F.vx = 0; continue; }
         F.y = s.y2 + C.h; F.vy = Math.max(0, F.vy); F.ky = Math.abs(F.ky) * 0.5; continue;
@@ -601,7 +601,7 @@ function resolveHits(S) {
     }
   }
 }
-// deux coups au sol qui se croisent s'entrechoquent (comme dans Smash) : moins de 9 % d'écart, les deux reculent ; sinon seul le plus faible
+// deux coups au sol qui se croisent s'entrechoquent : moins de 9 % d'écart, les deux reculent ; sinon seul le plus faible
 const activeHb = F => { if (F.act !== 'att' || F.hl > 0 || F.gnd < 0) return []; const M = CHARS[F.ci].moves[F.mv]; return (M.hb || []).filter(h => h.t !== 'g' && F.af >= h.s && F.af <= h.e); };
 function clanks(S) {
   const fs = S.fs;
@@ -638,7 +638,7 @@ function pshield(S, A, T, h, hx, hy) {
   if (A && !h.proj) { A.hl = Math.floor(clamp(h.d * 0.45 + 4, 3, 14)); if (A.gnd >= 0) A.vx = -sgn(T.x - A.x) * Math.min(4, h.d * 0.12); moveMul(A); }
   evt(S, { t: 'parry', x: hx, y: hy, p: T.port, ps: 1 });
 }
-// les coups répétés s'usent (comme dans Smash) : la file des 9 derniers coups qui ont touché ; un coup absent de la file est « frais »
+// les coups répétés s'usent : la file des 9 derniers coups qui ont touché ; un coup absent de la file est « frais »
 function staleMul(A) { if (!A || !A.mv) return 1; let m = 1, fresh = 1; A.stq.forEach((k, i) => { if (k === A.mv) { m -= STALE[i]; fresh = 0; } }); return fresh ? 1.05 : m; }
 // le multiplicateur est calculé au premier coup qui porte, puis le coup entre dans la file (un coup à plusieurs touches compte une fois)
 function moveMul(A) { if (!A || !A.mv) return 1; if (A.m.stm == null) { A.m.stm = staleMul(A); A.stq.unshift(A.mv); if (A.stq.length > 9) A.stq.length = 9; } return A.m.stm; }
@@ -699,10 +699,10 @@ function applyHit(S, A, T, h, dir, hx, hy, isThrow, chg = 1) {
   T.lnk = h.ln ? 1 : 0;  // pris dans un coup à plusieurs touches : il ne tombe pas tant qu'il est sonné (même un lourd qui tombe vite reste dedans)
   T.tum = kb >= 80 ? 1 : 0;
   setAct(T, 'hurt'); T.mv = '';
-  // jab lock (comme Smash) : un petit coup sur un perso qui vient de tomber à terre (8 premières images) le garde au sol ; il se
+  // jab lock (comme dans les jeux du genre) : un petit coup sur un perso qui vient de tomber à terre (8 premières images) le garde au sol ; il se
   // relève ensuite tout seul, et on ne peut pas le bloquer deux fois de suite (pas de boucle)
   if (down && kb < 60 && T.gnd >= 0 && downAf <= 8 && !T.jl) { setAct(T, 'knock'); T.jl = 1; T.kx = dir * 1.5; T.ky = 0; T.hs = 0; T.tum = 0; }
-  // flip : le coup le retourne (Confusion) ; dz : il reste étourdi s'il regardait l'attaquant et qu'il est au sol (Entrave, comme Mewtwo)
+  // flip : le coup le retourne (Confusion) ; dz : il reste étourdi s'il regardait l'attaquant et qu'il est au sol
   if (h.flip) T.face = -T.face;
   if (h.dz && T.gnd >= 0 && T.face === -dir) { setAct(T, 'dizzy'); T.dizzy = Math.min(200, h.dz + p * 0.6); T.kx = T.ky = 0; T.hs = 0; }
   if (T.gnd >= 0) { if (T.ky < -3.5 || kb >= 60) { toAir(T); T.y -= 1; } else { T.ky = 0; } }
@@ -730,7 +730,7 @@ function spawnProj(S, F, o) {
 function stepProj(S, st) {
   for (const p of S.pr) {
     p.age++; p.vy += p.g || 0; p.vx += p.ax || 0; p.x += p.vx; p.y += p.vy;
-    // walk : il marche sur le sol (walk = sa demi-hauteur), fait demi-tour au bord, tombe s'il n'a plus de sol et saute s'il vole trop longtemps (le Mékakoopa)
+    // walk : il marche sur le sol (walk = sa demi-hauteur), fait demi-tour au bord, tombe s'il n'a plus de sol et saute s'il vole trop longtemps
     if (p.walk && !p.lt) { const g0 = st.sol.find(s => p.x > s.x1 && p.x < s.x2 && p.y + p.walk >= s.y1 - 2 && p.y + p.walk <= s.y1 + Math.max(14, p.vy + 2));
       if (g0) { p.y = g0.y1 - p.walk; p.vy = 0; p.air = 0; p.g = 0; const ah = p.x + sgn(p.vx) * p.walk; if (ah <= g0.x1 || ah >= g0.x2) p.vx = -p.vx; }
       else { p.vy = Math.min(p.vy + 0.9, 18); if ((p.air = (p.air | 0) + 1) > 50) p.dead = 1; } }

@@ -2,10 +2,10 @@
 // chute…) est commun. Rien ici ne touche à la partie : c'est seulement le dessin.
 // idle(t) et win(t) donnent une pose (t en images) ; walk donne les bras, l'arme et le buste pendant la marche (s1, s2 : balancement des bras).
 const STYLE = {
-  kael: {  // la garde de Marth : droit, le poids sur la jambe de derrière, la lame tenue bas devant lui, pointe vers le sol en biais, la main libre près de la hanche
+  kael: {  // la garde du modèle : droit, le poids sur la jambe de derrière, la lame tenue bas devant lui, pointe vers le sol en biais, la main libre près de la hanche
     idle: t => { const b = Math.sin(t * 0.045); return { t: 4, h: -3, y: 15 + b * 1.4, l1: -28, k1: 22, l2: 26, k2: 24, a1: -26, e1: 36 + b * 3, a2: 40 + b * 2, e2: 12, w: 4 - b * 2 }; },
     walk: { t: 4, h: -2, a1: -24, e1: 34, s1: 8, a2: 40, e2: 12, s2: 3, w: 4 },
-    // la course de Marth : penché en avant, l'épée tenue en arrière et basse, la lame presque à l'horizontale derrière lui ; la main libre balance devant
+    // la course du modèle : penché en avant, l'épée tenue en arrière et basse, la lame presque à l'horizontale derrière lui ; la main libre balance devant
     run: (sw, bob) => ({ t: 20 + bob * 2, h: -6 - bob, x: 6, a2: -52 + sw * 5, e2: 12, w: -42 - sw * 4, a1: 34 + sw * 34, e1: 64 - sw * 14 }),
     win: t => { const b = Math.sin(t * 0.06); return { t: -5, h: -12, y: 4, l1: -16, l2: 20, a1: -46, e1: 104, a2: 172 + b * 2, e2: 0, w: 0 }; },  // la lame levée droit vers le ciel, la main libre sur la hanche
   },

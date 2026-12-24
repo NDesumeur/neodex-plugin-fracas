@@ -35,7 +35,7 @@ JAB_AIM.ophis = [16, 16];
     // (+2,2 % par dose au bout, +1,6 % plus près, et chacune grossit déjà le coup) ; sans venin, elle en pose une
     sspec: Object.assign(lashMove(52, 15, 18, OPV(70, { t: 22, x: 14, l2: 52, k2: 28, l1: -44, k1: 6 }), OPV(170, { t: -12, x: -8 })), { air: 1, ll: 16,
       on: (S, F, f) => { if (F.gnd < 0 && f < 30) F.vy = Math.min(F.vy, 1.5); } }),
-    // TOUPIE DE VIPÈRES (comme la Plante Piranha et son hélice) : les bras levés, ses vipères tournent au-dessus de sa tête comme des pales ;
+    // TOUPIE DE VIPÈRES : les bras levés, ses vipères tournent au-dessus de sa tête comme des pales ;
     // elle monte longtemps en se dirigeant au stick (8-52), chaque pale mord et empoisonne, puis un dernier coup qui éjecte ; chute sans défense après
     uspec: { f: 74, air: 1, help: 1, lg: 10, lgUp: 1, hll: 22, noPlant: 1, pose: [[0, P({ y: 20, t: 14, a2: 30, e2: 40 })], [6, P({ t: -2, a1: 172, e1: 6, a2: 168, e2: 8, l1: -6, k1: 20, l2: 10, k2: 30 }), 'o'],
         [52, P({ t: -2, a1: 172, e1: 6, a2: 168, e2: 8, l1: -10, k1: 26, l2: 14, k2: 36 })], [60, P({ t: 4, a1: 150, e1: 20, a2: 140, e2: 20, l1: -10, k1: 40, l2: 20, k2: 50 })], [74, P()]],

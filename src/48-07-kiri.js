@@ -1,7 +1,7 @@
 // 17. Kiri, mante religieuse : grand, fin, rapide. Ses avant-bras sont deux faux dentelées (l'arme, wpn, prolonge l'avant-bras de devant ;
 // celle de derrière est dessinée pareille). Au repos il garde les faux repliées devant lui, comme en prière.
 // Ses coups sont à lui (Nolan, 30/11) : des pinces qui claquent plusieurs fois et enchaînent ; pinces voraces, ruée qui attrape,
-// envol des pinces, et le ralenti de Bayonetta (bas B).
+// envol des pinces, et le ralenti du modèle (bas B).
 const KI = o => P(Object.assign({ t: 8, h: -6, a1: 128, e1: -116, a2: 140, e2: -122, w: 0 }, o));  // les deux faux repliées devant la poitrine
 const KS = (a2, o) => KI(Object.assign({ e2: 0 }, o, { a2 }));  // la faux de devant dépliée, dans l'angle a2
 MOVES.kiri = { arch: 'light', tempo: 0.97, pum: { d: 1.4, cd: 8 }, mv: (C, b, dm) => { const R = C.h * 0.1, N = { t: 'n' }, TP = ['tip', 'mid'], TW = ['tip', 'mid', 'w1'], T = TUCK;
@@ -83,7 +83,7 @@ mk({ id: 'kiri', bal: 1.18, nom: 'Kiri', titre: 'Mante religieuse', h: 170, r: 2
       on: (S, F, f, K) => { if (f < 8) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); return; } if (f === 8) { toAir(F); F.ff = 0; evt(S, { t: 'gust', x: F.x, y: F.y - 60, r: 50 }); }
         if (f < 32) { F.vy = -15; F.vx = K.sx * 5; F.m.nograv = 1; } else { F.m.nograv = 0; F.vx *= 0.9; } },
       hits: multi(8, 28, 4, ['hip'], 44, 1.3, 367, 40, 0, { dy: -110, ln: 1, t: 'n' }).concat([hit(31, 33, ['hip'], 48, 4, 80, 60, 110, { dy: -110, id: 40, t: 'n' })]) },
-    // RALENTI (le Witch Time de Bayonetta) : il attend, les pinces jointes ; si on le frappe, il esquive et le temps ralentit
+    // RALENTI : il attend, les pinces jointes ; si on le frappe, il esquive et le temps ralentit
     // pour l'attaquant (2 s, il ne bouge qu'une image sur quatre, F.wt) : Kiri a le temps de le punir
     dspec: { f: 56, exact: 1, air: 1, ll: 10, ctr: [5, 24], pose: [[0, P()], [5, KI({ t: -6, y: 10, a1: 150, e1: -140, a2: 156, e2: -146 }), 'o'], [24, KI({ t: -6, y: 10, a1: 150, e1: -140, a2: 156, e2: -146 })], [56, P()]],
       onCtr: (S, F, A) => { A.wt = 120; A.hl = 0; F.inv = 14; evt(S, { t: 'gust', x: F.x, y: F.y - 80, r: 70 }); startMove(S, F, 'kiriwt'); } },

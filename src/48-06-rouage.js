@@ -1,13 +1,13 @@
 // 16. Rouage, machine à vapeur sur une roue (body 'wheel' : une tige qui se tasse au-dessus d'une seule roue). Léger et très
 // rapide. Il cogne avec ses deux poings à piston.
-// Refait sur Pichu (choix de Nolan, 30/11) : petit et vif, la vapeur à la place de l'électricité, et sa chaudière le brûle un peu.
+// Refait sur un modèle (choix de Nolan, 30/11) : petit et vif, la vapeur à la place de l'électricité, et sa chaudière le brûle un peu.
 const RO = o => P(Object.assign({ t: 4, pl: 1, a1: 40, e1: 90, a2: 60, e2: 100, w: 0 }, o));  // en garde, les deux poings levés
-// la surchauffe (comme Pichu qui se blesse avec son électricité) : quand le coup touche, la chaudière le brûle un peu
+// la surchauffe (comme le modèle qui se blesse avec son électricité) : quand le coup touche, la chaudière le brûle un peu
 const boil = d => (S, A) => { A.dmg = Math.min(999, A.dmg + d); };
 MOVES.rouage = { arch: 'light', pum: { d: 1.4, cd: 13 }, mv: (C, b, dm) => { const R = C.h * 0.1, N = { t: 'n' }, F2 = ['w2', 'e2'], F1 = ['w1', 'e1'], FB = F1.concat(F2), A = o => RO(Object.assign({ pl: 0 }, o));
   const SPIN = (r, o) => Object.assign(RO(Object.assign({ a1: -90, e1: 0, a2: 90, e2: 0, t: 6 }, o)), { r });
   const puff = (dx, dy, vx) => (S, F) => spawnProj(S, F, { k: 'steam', dx, dy, vx: vx || 0, life: 10, r: 24, d: 0.1, a: 361, b: 0, kg: 0, pierce: 1, ghost: 1 });
-  // les coups de Pichu (Smash Ultimate), image par image ; la vapeur remplace l'électricité, et comme lui il se brûle un peu (boil)
+  // les coups du modèle, image par image ; la vapeur remplace l'électricité, et comme lui il se brûle un peu (boil)
   return Object.assign(grabMv(C, { s: 6, f: 31, r: 0.12, pose: RO({ t: 16, x: 10, a1: 70, e1: 10, a2: 80, e2: 0 }) }), {
     // des petits crochets très rapides, puis un coup des deux poings
     jab: { f: 16, exact: 1, nx: 'jab2', nw: 7, pose: [[0, P()], [1, RO({ a2: 40, e2: 120, t: 0 })], [2, RO({ a2: 88, e2: 10, t: 12, x: 6 }), 'o'], [5, RO({ a2: 86, e2: 12, t: 12, x: 6 })], [16, P()]], hits: [hit(2, 3, F2, R * 1.1, 1.4 * dm, 361, 18, 15, N)] },
@@ -49,7 +49,7 @@ MOVES.rouage = { arch: 'light', pum: { d: 1.4, cd: 13 }, mv: (C, b, dm) => { con
     // bas : il pique tête la première, entouré de vapeur (le début envoie vers le bas)
     dair: { f: 47, exact: 1, air: 1, ll: 22, onHit: boil(1.8), on: (S, F, f) => { if (f >= 14 && f <= 26) F.vy = Math.max(F.vy, 11); }, pose: [[0, P()], [10, A({ y: -14, t: -20 })], [14, Object.assign(A({ a1: 170, a2: 170, e1: 0, e2: 0 }), { r: 180 }), 'o'], [26, Object.assign(A({ a1: 170, a2: 170, e1: 0, e2: 0 }), { r: 180 })], [47, P()]],
       hits: [hit(14, 17, ['hip'], R * 1.7, 13 * dm, 270, 30, 80, Object.assign({ dy: 20 }, N)), hit(18, 26, ['hip'], R * 1.6, 12 * dm, 361, 30, 80, Object.assign({ dy: 20, id: 1 }, N))] },
-    // les lancers de Pichu : cinq brûlures puis il le jette (avant), il roule en arrière (arrière), deux coups de tête (haut), assis dessus (bas)
+    // les lancers du modèle : cinq brûlures puis il le jette (avant), il roule en arrière (arrière), deux coups de tête (haut), assis dessus (bas)
     fthrow: thrw(b, 'fthrow', { f: 43, d: 6, a: 45, b: 60, g: 70, pre: [[11, 1.5], [15, 1.5], [19, 1.5], [23, 1.5]] }), bthrow: thrw(b, 'bthrow', { f: 49, d: 9, a: 45, b: 70, g: 60 }),
     uthrow: thrw(b, 'uthrow', { f: 35, d: 5, a: 88, b: 60, g: 70, pre: [[14, 5]] }), dthrow: thrw(b, 'dthrow', { f: 39, d: 4, a: 70, b: 70, g: 40, pre: [[14, 4]] }) }); } };
 STYLE.rouage = {  // la machine : en équilibre sur sa roue, elle tangue un peu ; la garde haute
@@ -62,11 +62,11 @@ mk({ id: 'rouage', bal: 1.38, nom: 'Rouage', titre: 'Machine à vapeur', body: '
   hurt: { leg: 0.12, arm: 0.08 }, bones: { thigh: 0.14, shin: 0.16, torso: 0.34, head: 0.12, ua: 0.17, fa: 0.19 }, kit: { dm: 1.12, el: 'n' },
   pz: { crouch: () => RO({ y: 24, t: 16 }), jsq: () => RO({ y: 20 }), land: (F) => RO({ y: 20 * Math.max(0, 1 - F.af / Math.max(1, F.ll)) + 4 }) },
   spec: {
-    // BOULE DE VAPEUR (Fatal-Foudre) : une boule de vapeur brûlante qui roule au sol devant lui (il se brûle un peu en la lâchant)
+    // BOULE DE VAPEUR : une boule de vapeur brûlante qui roule au sol devant lui (il se brûle un peu en la lâchant)
     nspec: { f: 51, exact: 1, air: 1, ll: 14, pose: [[0, P()], [12, RO({ t: -6, a2: 40, e2: 120 })], [18, RO({ t: 14, x: 6, a2: 70, e2: 0 }), 'o'], [30, RO({ t: 10, a2: 70, e2: 0 })], [51, P()]],
       on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 3); if (f === 18) { F.dmg = Math.min(999, F.dmg + 0.8);
         spawnProj(S, F, { k: 'boil', dx: 56, dy: -50, vx: 7, vy: F.gnd < 0 ? 4 : 0, g: 0.9, walk: 16, life: F.gnd < 0 ? 100 : 84, r: 30, d: 5, a: 60, b: 40, kg: 40, t: 'n' }); } } },
-    // COUP DE BÉLIER (Coud'Krâne) : garder B charge la chaudière ; il part tête la première, plus loin et plus fort s'il a chargé
+    // COUP DE BÉLIER : garder B charge la chaudière ; il part tête la première, plus loin et plus fort s'il a chargé
     sspec: { f: 70, exact: 1, air: 1, ll: 18, chg: 6, chgB: 1, keepv: 1, onHit: (S, A, T) => { T.dmg += (A.m.c || 0) * 16; boil(2.1)(S, A); },
       pose: [[0, P()], [6, RO({ y: 18, t: 24, a1: -40, a2: -40 }), 'o'], [17, RO({ t: 50, x: 20, a1: 140, e1: 0, a2: 140, e2: 0 }), 'o'], [40, RO({ t: 50, x: 20, a1: 140, e1: 0, a2: 140, e2: 0 })], [70, P()]],
       on: (S, F, f) => { if (f === 7) F.m.c = Math.min(1, F.chg / 60); const c = F.m.c || 0; if (f >= 17 && f < 40) { F.vx = F.face * (11 + c * 9); if (F.gnd < 0) F.vy = Math.min(F.vy, 1); } else if (f >= 40) F.vx *= 0.85;
@@ -80,7 +80,7 @@ mk({ id: 'rouage', bal: 1.38, nom: 'Rouage', titre: 'Machine à vapeur', body: '
         if (f === 8) go(0); if (f === 22 && go(1)) F.m.two = 1;
         if (f < 20 || (F.m.two && f >= 22 && f < 34)) { F.vx = F.m.dx * 26; F.vy = F.m.dy * 26; F.m.nograv = 1; } else { F.m.nograv = 0; F.vx *= 0.8; if (F.vy < 0) F.vy *= 0.7; } },
       hits: [hit(8, 17, ['hd', 'sh'], 26, 2, 80, 40, 30, { t: 'n' })] },
-    // COUP DE CHAUDIÈRE (Tonnerre) : un jet de vapeur tombe du ciel sur lui ; s'il le touche, une grosse explosion de vapeur tout autour
+    // COUP DE CHAUDIÈRE : un jet de vapeur tombe du ciel sur lui ; s'il le touche, une grosse explosion de vapeur tout autour
     // (la chaudière lui fait mal : 4,2 %), et il est intouchable pendant l'explosion
     dspec: { f: 66, exact: 1, air: 1, ll: 14, pose: [[0, P()], [9, RO({ t: -8, a1: 170, e1: 0, a2: 170, e2: 0 }), 'o'], [24, RO({ t: -8, a1: 170, e1: 0, a2: 170, e2: 0 })], [28, RO({ y: 14, t: 20, a1: -60, a2: -60 }), 'o'], [66, P()]],
       on: (S, F, f) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2);

@@ -1,7 +1,7 @@
 // 13. Zéphine, danseuse du vent : très légère, quatre sauts, elle plane en gardant saut appuyé. Une baguette à chaque main ;
 // le grand ruban de la main de devant frappe : il est tendu jusqu'au bout de l'arme (wpn) et garde la trace de son chemin,
 // si bien qu'on voit exactement où le coup est passé.
-// Refaite d'après le retour de Nolan, sur la logique de Min Min : ses rubans sont ses bras. A fouette avec le ruban de devant,
+// Refaite d'après le retour de Nolan, sur la logique du modèle : ses rubans sont ses bras. A fouette avec le ruban de devant,
 // très loin mais lentement (coup incliné, smash, aériens) ; B fouette avec le ruban de derrière, qui finit en bourrasque ;
 // A et B ensemble : les deux rubans à la fois (DUO). Le bout du ruban frappe plus fort que le reste.
 const ZA = (a2, o) => P(Object.assign({ e2: 0, w: 0, a1: -120, e1: 20 }, o, { a2 }));  // le bras du ruban tendu, l'autre levé en arrière
@@ -91,7 +91,7 @@ const ZEP_TIP = {};
 function dmgScale(C, k) { const sc = h => h && h.d != null ? Object.assign({}, h, { d: h.d * k }, h.sw && h.sw.d != null ? { sw: Object.assign({}, h.sw, { d: h.sw.d * k }) } : {}) : h;
   for (const n in C.moves) { const M = C.moves[n], o = {}; for (const key of ['hb', 'hits']) if (Array.isArray(M[key])) o[key] = M[key].map(sc);
     if (M.thr && M.thr.d) o.thr = Object.assign({}, M.thr, { d: M.thr.d * k }); C.moves[n] = Object.assign({}, M, o); } }
-// Min Min : les deux rubans sont deux bras. Dès que le ruban d'une touche a fini de frapper, l'autre touche lance le ruban de l'autre bras
+// le modèle : les deux rubans sont deux bras. Dès que le ruban d'une touche a fini de frapper, l'autre touche lance le ruban de l'autre bras
 // sans attendre la fin du coup. Garder la touche jusqu'au bout du coup ajoute l'effet (une bourrasque part du bout du ruban), mais coûte
 // ZHOLD images de plus à la fin, et plus de relais.
 const ZHOLD = 14;
@@ -126,7 +126,7 @@ function zLash(C, k, len, tip, body, o = {}) {
   zLash(Z, 'nspec', 400, T(26, 9, 40, 45, 80), T(20, 9, 40, 45, 80));
   zLash(Z, 'sspec', 380, T(26, 10, 60, 45, 84), T(20, 10, 60, 45, 84));
   zLash(Z, 'duo', 420, T(30, 15, 45, 50, 92), T(22, 15, 45, 50, 92));
-  // les deux bras de Min Min : chaque ruban a sa touche (A celui de devant, B celui de derrière)
+  // les deux bras du modèle : chaque ruban a sa touche (A celui de devant, B celui de derrière)
   for (const k of ['ftilt', 'ftiltU', 'ftiltD', 'fsmash', 'fair', 'bair']) zArm(Z, k, B_A, k === 'bair' ? { vx: -11 } : { vx: k === 'ftiltD' ? 9 : 11, vy: k === 'ftiltU' ? -5 : k === 'ftiltD' ? 3 : 0 });
   zArm(Z, 'nspec', B_B, { vx: 12, life: 34, r: 30, d: 4, b: 40, kg: 60 }); zArm(Z, 'sspec', B_B, { vx: 8, vy: -8, life: 30, r: 28, d: 4, a: 60, b: 40, kg: 60 });
   dmgScale(Z, 0.82); }  // Nolan (30/11) : encore trop fort

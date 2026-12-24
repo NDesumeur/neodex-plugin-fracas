@@ -136,7 +136,7 @@ function drawFx(g, V, P, s) {
       for (const [col, w] of [[p.col, 1], ['#ffffff', 0.45]]) { g.fillStyle = col; g.globalAlpha = k * (w < 1 ? 1 : 0.85); g.beginPath();
         for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + (hash(p.seed + i) - 0.5) * 0.5, long = i === 0 ? 1.7 : 0.45 + hash(p.seed + i * 7) * 0.7, r1 = R * long * w, r2 = R * 0.22 * w; g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a + Math.PI / 7) * r2, Math.sin(a + Math.PI / 7) * r2); } g.closePath(); g.fill(); }
       g.restore(); }
-    else if (p.k === 'smoke') {  // une bouffée de fumée d'éjection, comme Smash : ombrée dessous, bosselée, elle gonfle puis s'efface
+    else if (p.k === 'smoke') {  // une bouffée de fumée d'éjection, comme dans les jeux du genre : ombrée dessous, bosselée, elle gonfle puis s'efface
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, k * 1.8) * 0.9; const r = p.s * s * (0.5 + (1 - k) * 0.9), lump = (c, dx, dy, rr) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 3; i++) { const a = p.seed + i * 2.1; g.moveTo(x + dx + Math.cos(a) * rr * 0.45 + rr * 0.6, y + dy + Math.sin(a) * rr * 0.45); g.arc(x + dx + Math.cos(a) * rr * 0.45, y + dy + Math.sin(a) * rr * 0.45, rr * 0.6, 0, 7); } g.arc(x + dx, y + dy, rr * 0.7, 0, 7); g.fill(); };
       lump(p.sh, r * 0.1, r * 0.16, r); lump(p.col, 0, 0, r * 0.9); g.globalAlpha *= 0.55; lump('#ffffff', -r * 0.2, -r * 0.22, r * 0.45); }
     else if (p.k === 'bolt') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.strokeStyle = p.col; g.lineWidth = 2.5; g.beginPath(); let xx = x, yy = y; g.moveTo(xx, yy); for (let i = 0; i < 6; i++) { xx += Math.cos(p.rot) * p.s * s / 6 + (Math.random() - 0.5) * 14 * s; yy += Math.sin(p.rot) * p.s * s / 6 + (Math.random() - 0.5) * 14 * s; g.lineTo(xx, yy); } g.stroke(); }
@@ -264,7 +264,7 @@ function drawProj(g, p, P, s, t, S, pals) {
     g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#e2a8ff'; g.lineWidth = Math.max(1.5, r * 0.1); g.beginPath(); for (let i = 0; i < 5; i++) { const a = t * 0.3 + i * 1.26; g.moveTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); g.lineTo(x + Math.cos(a + 0.4) * r * 1.2, y + Math.sin(a + 0.4) * r * 1.2); } g.stroke(); }
   else if (k === 'plasma') { glow('#4af0ff', r * 2); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 6; i++) { const a = t * 0.4 + i; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4); } g.stroke(); }
   else if (k === 'disc') { g.globalCompositeOperation = 'source-over'; g.translate(x, y); g.rotate(p.age * 0.6); g.fillStyle = '#c9d0da'; g.strokeStyle = '#140c1e'; g.lineWidth = 2.5; g.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r : r * 0.75, a = i * Math.PI / 8; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#4af0ff'; g.beginPath(); g.arc(0, 0, r * 0.3, 0, 7); g.fill(); g.restore(); return; }
-  else if (k === 'fire') {  // la boule de feu de Brasa (comme celle de Ryu) : une grosse boule qui laisse une traînée de flammes
+  else if (k === 'fire') {  // la boule de feu de Brasa : une grosse boule qui laisse une traînée de flammes
     const d = sgn(p.vx) || 1; g.save();
     const halo = g.createRadialGradient(x, y, 0, x, y, r * 2.6); halo.addColorStop(0, 'rgba(255,190,80,0.55)'); halo.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * 2.6, 0, 7); g.fill();
     g.globalCompositeOperation = 'lighter';
@@ -425,7 +425,7 @@ function drawFighter(g, S, F, V, P, s, look, t, palIdx) {
   }
   if (F.act === 'att' && M && M.chg && F.chg > 0 && F.af === M.chg - 1) {  // le coup chargé : plus il est chargé, plus il brille et pulse vite ; plein, un anneau
     const k = clamp(F.chg / (M.chgT || 60), 0, 1), cx = F.x, cy = F.y - C.h * 0.5;
-    // comme dans Smash : le corps clignote franchement en jaune-blanc (plus vite une fois plein) et des éclats en étoile scintillent dessus
+    // comme dans les jeux du genre : le corps clignote franchement en jaune-blanc (plus vite une fois plein) et des éclats en étoile scintillent dessus
     const on = Math.floor(t / (k >= 1 ? 2 : 4)) % 2; o.globalCompositeOperation = 'source-atop'; o.fillStyle = on ? `rgba(255,246,190,${0.42 + k * 0.33})` : 'rgba(255,236,150,0.12)'; o.fillRect(0, 0, box, box); o.globalCompositeOperation = 'source-over';
     o.save(); o.globalCompositeOperation = 'lighter'; o.fillStyle = '#fffbe6';
     for (let i = 0; i < 3; i++) { const ph = (t + i * 5) % 15, a = Math.sin(ph / 15 * Math.PI), sd = Math.floor((t + i * 5) / 15) * 3 + i;  // chaque éclat vit 15 images à un endroit du corps
@@ -477,7 +477,7 @@ function drawFighter(g, S, F, V, P, s, look, t, palIdx) {
   if (M && M.hb && M.hb.some(h => F.af >= h.s - 3 && F.af <= h.e + 1)) { const an = trailAnchor(C, M); if (an && j[an]) {
       const blade = (an === 'tip' || an === 'mid') && C.wpn, a = blade ? j.tip : j[an], par = { w2: 'e2', w1: 'e1', f2: 'k2', f1: 'k1', k2: 'hip', k1: 'hip', e2: 'sh', tip: 'w2', mid: 'w2' }[an] || 'hip';
       const b = blade ? lerpP(j.w2, j.tip, 0.35) : lerpP(j[par], a, 0.5), W = q => P(F.x + q[0] * F.face, F.y + q[1]);
-      const e = blade ? [W(a), W(b), W(j.w2)] : [W(a), W(b)]; if (tr.length && tr[0].length !== e.length) tr.length = 0; tr.push(e); if (tr.length > (e.length > 2 ? 4 : 11)) tr.shift(); } }  // une lame : 4 images de traînée, comme dans Smash
+      const e = blade ? [W(a), W(b), W(j.w2)] : [W(a), W(b)]; if (tr.length && tr[0].length !== e.length) tr.length = 0; tr.push(e); if (tr.length > (e.length > 2 ? 4 : 11)) tr.shift(); } }  // une lame : 4 images de traînée comme dans les jeux du genre
   else if (tr.length) tr.splice(0, 2);
   if (tr.length > 1 && !C.noTrail) { const ec = (ELEM[(M && M.hits && M.hits[0] && M.hits[0].t) || 'n'] || ELEM.n)[1];
     if (tr[0].length > 2) drawSlash(g, tr, ec === ELEM.n[1] ? '#9fd4ff' : ec, s, M && /smash$/.test(F.mv)); else drawTrail(g, tr, ec, s); }

@@ -38,15 +38,15 @@ Each fighter has **26 moves**: a three-hit jab, three tilts, a dash attack, thre
 - **Ledges**: grabbed automatically while recovering, with some invincibility. Get up, roll, jump or attack from them. One fighter per ledge.
 - **Tech**: shield right before hitting the ground after a hit, in place or rolling.
 - **Platforms** you can jump through from below and drop through by holding down. **Fast fall** in the air.
-- **Input buffer**, like in Smash: a move pressed slightly too early (during landing, hitlag or the end of another move) comes out as soon as the fighter can act.
+- **Input buffer**: a move pressed slightly too early (during landing, hitlag or the end of another move) comes out as soon as the fighter can act.
 - **Short hop**: Jump and Attack together, the aerial comes out right away. On keyboard, up does not jump: it is for up attacks.
 - **Perfect shield**: raise your shield less than 5 frames before the hit; no shield wear, no pushback, and you act at once while the attacker stays frozen.
-- **Like in Smash**: repeated moves get stale (less damage, a fresh move does a bit more), rage (the more damage you have, the harder you launch), SDI (flick the stick during hitlag to shift), crouching reduces knockback, two ground attacks that meet clank, and a big launch can be cut short after 40 frames.
+- **Like in platform fighters**: repeated moves get stale (less damage, a fresh move does a bit more), rage (the more damage you have, the harder you launch), SDI (flick the stick during hitlag to shift), crouching reduces knockback, two ground attacks that meet clank, and a big launch can be cut short after 40 frames.
 - **Footstool**: jump right above an opponent to bounce off them without using your double jump; they crumple (grounded) or get pushed down (airborne).
 - **Run turnaround**: jumping during the turnaround leaves facing backward (for a back aerial); quick back-and-forth at the start of a dash.
 - **Shield tilt**: the bubble follows the stick and shrinks as it wears; a hit outside the bubble hits the body.
 - **Ledge**: less invincibility each time you regrab without landing; grabbing an occupied ledge knocks the other fighter off.
-- **Frame data** based on Smash Ultimate for each kind of fighter (sword, brawler, light, heavy).
+- **Frame data** tuned for each kind of fighter (sword, brawler, light, heavy).
 - **Parry**: drop your shield just before a hit; no damage, and the attacker stays frozen longer. You can also act out of shield with a jump, a grab, the up special or the up smash.
 - **No passing through**: on the ground, fighters push each other apart (rolls go behind).
 - **Each fighter has its own tempo** (a heavy hits later and harder), its own grab (Morgane grabs from afar with her chain, Astra and Nyx with magic, Volt with its claw), its own pummel and throws, and a few signature moves: rapid jab for Lyse and Volt, Kael's stronger sword tip, Gorrok taking hits during his smash wind-up, Brasa's double kick.

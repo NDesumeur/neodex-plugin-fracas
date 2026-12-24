@@ -71,7 +71,7 @@ function kit(C, o = {}) {
   };
   const set = Object.assign({}, blade ? sw : fist);
   if (o.mix) for (const k of o.mix) set[k] = (blade ? fist : sw)[k];  // un perso à arme qui garde quelques coups de pied, et l'inverse
-  // pour les enchaînements (comme dans Smash) : on peut agir avant la fin de l'animation des coups aériens et inclinés, et on retombe vite
+  // pour les enchaînements : on peut agir avant la fin de l'animation des coups aériens et inclinés, et on retombe vite
   for (const k of ['nair', 'fair', 'bair', 'uair', 'dair', 'ftilt', 'utilt', 'dtilt']) {
     const M = set[k] = Object.assign({}, set[k]), e = Math.max(...M.hits.map(h => h.e)), air = /air$/.test(k);
     const ia = e + (air ? 13 : 12); if (ia < M.f) M.ia = ia;

@@ -11,13 +11,13 @@ const aer = o => { const e = Math.max(...o.hits.map(h => h.e)), ia = e + 13; ret
 const TUCK = { l1: -20, k1: 80, l2: 30, k2: 90 };
 
 const SIG = {
-  // Kael : l'escrimeur de l'aube, sur les images de Marth (Smash Ultimate, REF-SSBU.md) : chaque coup sort, touche et finit aux mêmes
+  // Kael : l'escrimeur de l'aube, sur les images du modèle : chaque coup sort, touche et finit aux mêmes
   // images ; la pointe de l'épée frappe plus fort que le reste (KAEL_TP : dégâts pointe / reste). Les arcs et le corps suivent les
-  // animations de Marth (ultimateframedata.com) : K(S, …) tient la lame à l'angle S (0 en bas, 90 devant, 180 en haut, 270 derrière).
+  // animations du modèle : K(S, …) tient la lame à l'angle S (0 en bas, 90 devant, 180 en haut, 270 derrière).
   kael: (C, b, dm) => { const R = C.h * 0.1, TP = KAEL_TP, K = KAEL_K, A = (...a) => Object.assign({}, ...a),
       TK = { l1: 22, k1: 116, l2: 56, k2: 104 },  // en l'air, genoux ramenés sous lui
       GD = P(STYLE.kael.idle(0)),  // chaque coup part de sa garde et y revient
-      // Marth frappe bas et large : genoux pliés, fentes profondes, la main libre part devant pour l'équilibre
+      // le modèle frappe bas et large : genoux pliés, fentes profondes, la main libre part devant pour l'équilibre
       ST = { y: 18, l1: -30, k1: 24, l2: 34, k2: 40 },                           // campé, genoux pliés
       WD = { y: 24, l1: -40, k1: 12, l2: 42, k2: 50 },                           // large, après un coup
       LG = { y: 38, l1: -60, k1: 4, l2: 66, k2: 96 },                            // la fente profonde
@@ -77,7 +77,7 @@ const SIG = {
       dsmash: own({ f: 55, chg: 4, pose: [[0, GD], [4, K(230, A({ t: 10, A: 40, E: 120, a1: 40 }, CR))], [6, K(86, A({ t: 34, x: 8, A: 82, E: 2, a1: -90 }, KN)), 'o'], [11, K(84, A({ t: 34, x: 8, A: 80, E: 2, a1: -90 }, KN))],
           [17, K(266, A({ t: 24, A: 160, E: 92, a1: 40 }, KN))], [21, K(-86, A({ t: 20, x: -8, A: -80, E: 2, a1: 90 }, KN)), 'o'], [30, K(-88, A({ t: 20, x: -8, A: -82, E: 2, a1: 90 }, KN))], [55, GD]],
         hits: TP(6, 7, R, 12 * dm, 8 * dm, 30, 32, 92, { id: 1 }).concat(TP(21, 23, R, 17 * dm, 12 * dm, 30, 34, 96, { id: 2, ax: 1 })) }),
-      // neutre aérien (Marth) : genoux ramenés haut, bras en croix (3-4, la lame en arrière vers le bas), la lame passe au-dessus de lui et
+      // neutre aérien : genoux ramenés haut, bras en croix (3-4, la lame en arrière vers le bas), la lame passe au-dessus de lui et
       // tranche devant (6-7) ; bras en croix à nouveau, la lame levée derrière (10-14) ; puis un tour complet : devant (15-16), derrière (17-18),
       // de nouveau devant (19-21) ; il retombe recroquevillé, les bras ouverts
       nair: (NT => own({ f: 49, ll: 7, pose: [[0, GD], [1, K(-36, A({ t: -2, A: -50, E: 12, a1: 60, e1: 24 }, NT))], [3, K(-58, A({ t: -4, A: -92, E: 6, a1: 84, e1: 10 }, NT))], [4, K(-62, A({ t: -4, A: -96, E: 6, a1: 86, e1: 8 }, NT))],
@@ -92,7 +92,7 @@ const SIG = {
           [7, K(94, A({ t: 8, A: 94, E: 2 }, TK)), 'lin'], [8, K(46, A({ t: 14, A: 58, E: 0 }, TK)), 'lin'], [11, K(12, A({ t: 16, A: 30, E: 4 }, TK)), 'o'], [18, K(10, A({ t: 14, A: 28, E: 6 }, TK))], [37, GD]],
         hits: TP(6, 8, R, 11.5 * dm, 8 * dm, 361, 30, 92) }, 1),
       // arrière aérien : la lame dressée devant son visage, il se retourne (image 5, turn) et tranche en remontant, du bas jusqu'au-dessus
-      // de lui (7-11) ; il reste tourné ensuite, comme Marth
+      // de lui (7-11) ; il reste tourné ensuite, comme le modèle
       bair: own({ f: 39, ll: 10, turn: 5, pose: [[0, GD], [3, K(166, A({ t: -4, A: 96, E: 64 }, TK))], [5, K(-4, A({ t: 8, A: 4, E: 16 }, TK))], [7, K(50, A({ t: 10, A: 52, E: 2 }, TK)), 'lin'],
           [9, K(96, A({ t: 6, A: 94, E: 4 }, TK)), 'lin'], [11, K(142, A({ t: 0, A: 136, E: 8 }, TK)), 'o'], [17, K(166, A({ t: -4, A: 156, E: 12 }, TK))], [39, GD]],
         hits: TP(7, 11, R, 12.5 * dm, 9 * dm, 361, 30, 98) }, 1),
@@ -105,8 +105,8 @@ const SIG = {
           [11, K(0, A({ t: 10, A: 2, E: 2 }, TK)), 'lin'], [12, K(40, A({ t: 8, A: 40, E: 2 }, TK)), 'lin'], [13, K(62, A({ t: 6, A: 60, E: 2 }, TK)), 'o'], [20, K(80, A({ t: 4, A: 76, E: 4 }, TK))], [59, GD]],
         hits: [hit(11, 11, ['tip'], R * 1.15, 15 * dm, 270, 30, 84, { t: 'l', id: 1 })].concat(TP(9, 13, R, 14 * dm, 12 * dm, 361, 30, 84, { id: 1 })) }, 1),
     }; },
-  // Lyse : la ninja du vent, sur les images de Sheik (Smash Ultimate, ultimateframedata.com) : chaque coup sort, touche et finit aux
-  // mêmes images, avec les dégâts de Sheik. La dague dans la main de devant, les coups de pied comme Sheik ; au sol, le pied d'appui
+  // Lyse : la ninja du vent, sur les images du modèle : chaque coup sort, touche et finit aux
+  // mêmes images, avec les dégâts du modèle. La dague dans la main de devant, les coups de pied comme le modèle ; au sol, le pied d'appui
   // reste posé (le genou ne passe jamais sous le sol), en l'air les genoux sont ramenés.
   lyse: (C, b, dm) => { const R = C.h * 0.1, BL = ['tip', 'mid'], BW = ['tip', 'mid', 'w2'], FT = ['f2', 'k2'], BK = ['f1', 'k1'], A = (...a) => Object.assign({}, ...a);
     const GD = P(STYLE.lyse.idle(0)), V = { t: 'v' }, v = o => A(V, o),
@@ -132,7 +132,7 @@ const SIG = {
       jabf: own({ exact: 1, f: 35, pose: [[0, s2], [3, P(A({ t: 10, a2: 20, e2: 30, w: 30, a1: 30, e1: 60 }, ST, { y: 34 }))], [5, P(A({ t: 34, x: 18, a2: 100, e2: 0, w: 0, a1: -70, e1: 20 }, LG)), 'o'],
           [12, P(A({ t: 34, x: 18, a2: 104, e2: 4, w: 0, a1: -70, e1: 20 }, LG))], [35, GD]],
         hits: [hit(5, 6, BL, R * 1.1, 2, 361, 42, 110, V)] }),
-      // les inclinés de Sheik : un coup de pied vif devant qui enchaîne sur lui-même (5-8), un coup de pied tout droit vers le haut
+      // les inclinés du modèle : un coup de pied vif devant qui enchaîne sur lui-même (5-8), un coup de pied tout droit vers le haut
       // qui touche deux fois (5-8 puis 16-23), et un balayage au ras du sol qui soulève (5-6)
       ftilt: own({ exact: 1, f: 24, pose: [[0, GD], [3, P(A({ t: -10, l2: 60, k2: 90, a1: -30, a2: 40, e2: 50 }, KS))], [5, P(A({ t: -22, l2: 112, k2: 0, a1: -40, e1: 30, a2: 20, e2: 40, w: 0 }, KS)), 'o'],
           [9, P(A({ t: -22, l2: 110, k2: 4, a1: -40, e1: 30, a2: 20, e2: 40, w: 0 }, KS))], [24, GD]],
@@ -164,7 +164,7 @@ const SIG = {
           [8, P(A({ t: 4, x: 4, a2: 30, e2: 20, a1: -70, e1: 20, w: 0 }, CR)), 'o'], [9, P(A({ t: 4, x: 4, a2: 30, e2: 20, a1: -70, e1: 20, w: 0 }, CR))], [12, P(A({ t: 10, a2: 50, e2: 30, a1: -40, e1: 40, w: 0 }, LW))],
           [15, P(A({ t: 30, x: -4, a2: 80, e2: 20, a1: -40, e1: 30, w: 0 }, CB)), 'o'], [16, P(A({ t: 30, x: -4, a2: 80, e2: 20, a1: -40, e1: 30, w: 0 }, CB))], [30, P(A({ t: 10, a2: 50, e2: 30, a1: -40, e1: 40, w: 0 }, LW, { y: 36 }))], [48, GD]],
         hits: [hit(8, 9, FT, R * 1.1, 4, 361, 55, 90, v({ id: 1 })), hit(15, 16, BK, R * 1.1, 6, 361, 62, 110, v({ id: 2 }))] }),
-      // neutre aérien (Sheik) : un coup de pied tendu en tournant, net au début (3-6), plus faible ensuite (7-30) ; moins fort qu'avant (retour de Nolan)
+      // neutre aérien : un coup de pied tendu en tournant, net au début (3-6), plus faible ensuite (7-30) ; moins fort qu'avant (retour de Nolan)
       nair: own({ exact: 1, f: 49, ll: 6, pose: [[0, AG], [2, P({ t: -6, l2: 70, k2: 60, l1: -20, k1: 90, a1: -60, a2: -40, e2: 30, w: 0 })],
           [3, P({ t: -14, l2: 96, k2: 0, l1: -20, k1: 100, a1: -70, e1: 20, a2: -50, e2: 30, w: 0, r: 0 }), 'o'], [12, P({ t: -14, l2: 96, k2: 0, l1: -20, k1: 100, a1: -70, e1: 20, a2: -50, e2: 30, w: 0, r: -360 }), 'lin'],
           [30, P({ t: -14, l2: 92, k2: 6, l1: -20, k1: 100, a1: -70, e1: 20, a2: -50, e2: 30, w: 0, r: -360 })], [49, Object.assign({}, AG, { r: -360 })]],
@@ -187,7 +187,7 @@ const SIG = {
         hits: raps(4, 12, 4, ['f2', 'f1'], R * 1.05, 1, 'v').concat([hit(23, 24, ['f2', 'k2', 'f1'], R * 1.15, 4, 85, 55, 130, v({ id: 20 }))]) }),
       // bas aérien (retour de Nolan : plus vif, il enfonce) : un court arrêt en l'air, elle se ramasse, puis plonge en biais le pied en
       // avant (9-12, il enfonce fort) ; plus faible ensuite (13-25)
-      // posée pendant la plongée : un coup au ras du sol (1-2), comme Sheik, puis la retombée
+      // posée pendant la plongée : un coup au ras du sol (1-2), comme le modèle, puis la retombée
       dair: aer({ exact: 1, f: 44, ll: 18, land: (S, F, C) => { if (F.af >= 9 && F.af <= 25) { startMove(S, F, 'dairl'); return; }
           F.ll = F.af < 8 || F.af > 31 ? 3 : 18; if (C.alc && F.m.con) F.ll = Math.max(3, Math.ceil(F.ll / 2)); setAct(F, 'land'); },
         on: (S, F, f) => { if (F.gnd >= 0) return; if (f < 9) { F.vy = Math.min(F.vy, 2); F.vx *= 0.9; } else if (f <= 25) { F.vy = 24; F.vx = F.face * 7; } },
@@ -198,8 +198,8 @@ const SIG = {
       dairl: own({ exact: 1, f: 22, pose: [[0, P(A({ t: 30, a2: 120, e2: 30, a1: 100, e1: 30, w: 0 }, LW))], [2, P(A({ t: 24, a2: 60, e2: 20, a1: -40, e1: 40, w: 0 }, LW)), 'o'], [22, GD]],
         hits: [hit(1, 2, ['f2', 'k2', 'f1', 'k1'], R * 1.2, 4, 45, 60, 50, V)] }) };
   },
-  // Gorrok : le golem des cimes, sur les images de Ganondorf (Smash Ultimate, ultimateframedata.com) : chaque coup sort, touche et finit
-  // aux mêmes images, avec les dégâts de Ganondorf. Là où Ganondorf a son épée (les smashs), Gorrok frappe des deux poings. Au sol, le pied
+  // Gorrok : le golem des cimes, sur les images du modèle : chaque coup sort, touche et finit
+  // aux mêmes images, avec les dégâts du modèle. Là où le modèle a son épée (les smashs), Gorrok frappe des deux poings. Au sol, le pied
   // d'appui reste posé ; en l'air, les genoux sont ramenés.
   gorrok: (C, b, dm) => { const R = C.h * 0.1, FS = ['w2', 'e2'], BF = ['w2', 'w1'], FT = ['f2', 'k2'], A = (...a) => Object.assign({}, ...a);
     const GD = P(STYLE.gorrok.idle(0)),
@@ -213,32 +213,32 @@ const SIG = {
       B1 = { a1: 12, e1: 20 }, B2 = { a2: 22, e2: 24 };                    // le bras de derrière, celui de devant, au repos
     const HUP = P(A({ t: -16, a1: 190, e1: 10, a2: 186, e2: 10 }, WD, { y: 22 }));  // les deux poings levés au-dessus de la tête
     return {
-      // jab (Ganondorf) : le bras de devant ramené contre la poitrine, puis un revers du poing devant, à hauteur d'épaule, en avançant
+      // jab : le bras de devant ramené contre la poitrine, puis un revers du poing devant, à hauteur d'épaule, en avançant
       // d'un pas (7-8) ; l'autre bras ne bouge pas
       jab: own({ exact: 1, f: 26, nx: '', pose: [[0, GD], [4, P(A({ t: 10, a2: 150, e2: 120 }, B1, ST))], [7, P(A({ t: 26, x: 10, a2: 84, e2: 0 }, B1, LG)), 'o'],
           [12, P(A({ t: 24, x: 10, a2: 88, e2: 6 }, B1, LG))], [26, GD]],
         hits: [hit(7, 8, FS, R * 1.1, 11, 361, 40, 70)] }),
-      // avant incliné (Ganondorf) : un coup de pied tendu devant à hauteur de hanche, le buste en arrière, les bras restent le long du corps
+      // avant incliné : un coup de pied tendu devant à hauteur de hanche, le buste en arrière, les bras restent le long du corps
       // (10-12), le pied plus fort que le genou
       ftilt: own({ exact: 1, f: 39, pose: [[0, GD], [6, P(A({ t: 6 }, B1, B2, KS, { l2: 70, k2: 110 }))], [10, P(A({ t: -14 }, B1, B2, KS, { l2: 96, k2: 0 })), 'o'],
           [16, P(A({ t: -14 }, B1, B2, KS, { l2: 94, k2: 4 }))], [39, GD]],
         hits: [hit(10, 12, ['f2'], R * 1.1, 14, 361, 30, 92, { id: 1 }), hit(10, 12, ['k2'], R, 13, 361, 30, 90, { id: 1 })] }),
-      // haut incliné (le coup de pied volcan de Ganondorf) : les poings serrés le long du corps, il lève la jambe tendue très lentement
+      // haut incliné : les poings serrés le long du corps, il lève la jambe tendue très lentement
       // devant lui, puis la détend vers le ciel dans une explosion (60-61, plus faible 62-63)
       utilt: own({ exact: 1, f: 95, pose: [[0, GD], [6, P(A({ t: 8 }, B1, B2, KS, { l2: 20, k2: 10 }))], [30, P(A({ t: 2 }, B1, B2, KS, { l2: 80, k2: 0 }))],
           [56, P(A({ t: -6 }, B1, B2, KS, { l2: 120, k2: 0 }))], [60, P(A({ t: -14 }, B1, B2, KS, { l2: 140, k2: 0 })), 'o'], [62, P(A({ t: -22 }, B1, B2, KS, { l2: 170, k2: 0 }))],
           [72, P(A({ t: -20 }, B1, B2, KS, { l2: 166, k2: 4 }))], [95, GD]],
         on: (S, F, f) => { if (f === 60) evt(S, { t: 'quake', x: F.x + F.face * 40, y: F.y - C.h * 1.1 }); },
         hits: [hit(60, 61, FT, R * 1.5, 24, 80, 30, 88, { id: 1 }), hit(62, 63, FT, R * 1.3, 13, 80, 30, 80, { id: 1 })] }),
-      // bas incliné (Ganondorf) : accroupi, la jambe de devant part au ras du sol (10-12), les bras restent près du corps
+      // bas incliné : accroupi, la jambe de devant part au ras du sol (10-12), les bras restent près du corps
       dtilt: own({ exact: 1, f: 35, pose: [[0, GD], [6, P(A({ t: 20 }, B1, B2, CR, { l2: 30, k2: 70 }))], [10, P(A({ t: 12, x: 6 }, B1, B2, CR)), 'o'],
           [16, P(A({ t: 12, x: 6 }, B1, B2, CR))], [35, GD]],
         hits: [hit(10, 12, FT, R * 1.1, 14, 30, 50, 70)] }),
-      // attaque en course (Ganondorf) : une charge de l'épaule, penché en avant, le bras de devant collé au corps (10-12 net, 13-19 plus faible)
+      // attaque en course : une charge de l'épaule, penché en avant, le bras de devant collé au corps (10-12 net, 13-19 plus faible)
       dashatk: Object.assign({}, b.dashatk, own({ exact: 1, f: 37, pose: [[0, P(A({ t: 30 }, B1, B2, ST))], [7, P(A({ t: 16, x: -6, a2: 10, e2: 60 }, B1, WD))],
           [10, P(A({ t: 44, x: 18, a2: 0, e2: 30 }, B1, LG)), 'o'], [19, P(A({ t: 42, x: 18, a2: 2, e2: 32 }, B1, LG))], [37, GD]],
         hits: [hit(10, 12, ['c', 'e2'], R * 1.35, 15, 40, 50, 80, { id: 1 }), hit(13, 19, ['c', 'e2'], R * 1.2, 11, 40, 40, 70, { id: 1 })] })),
-      // les smashs de Donkey Kong, à deux bras :
+      // les smashs du modèle, à deux bras :
       // smash avant : les deux bras armés loin derrière (charge à l'image 14), puis lancés devant pour frapper des deux mains jointes
       // (22-23) ; les bras et la tête ne peuvent pas être touchés de 20 à 26, il encaisse pendant l'élan
       fsmash: own({ exact: 1, f: 54, chg: 14, arm: [3, 19], intArm: [20, 26], intHead: [20, 26], pose: [[0, GD], [14, P(A({ t: -10, x: -10, a1: -60, e1: 20, a2: -50, e2: 20 }, WD))],
@@ -257,7 +257,7 @@ const SIG = {
         on: (S, F, f) => { if (f === 11) for (const d of [1, -1]) evt(S, { t: 'thud', x: F.x + F.face * d * C.h * 0.35, y: F.y }); },
         hits: [hit(11, 12, ['w2'], R * 1.3, 17, 32, 40, 90, { id: 1, ax: 1 }), hit(11, 12, ['w1'], R * 1.3, 17, 32, 40, 90, { id: 2, ax: 1 }),
           hit(13, 14, ['w2', 'e2'], R * 1.2, 18, 32, 42, 92, { id: 1, ax: 1 }), hit(13, 14, ['w1', 'e1'], R * 1.2, 18, 32, 42, 92, { id: 2, ax: 1 })] }),
-      // neutre aérien (Ganondorf) : deux coups de pied, le pied de devant (7-8 net, 9-12 plus faible) puis l'autre, plus haut et plus fort
+      // neutre aérien : deux coups de pied, le pied de devant (7-8 net, 9-12 plus faible) puis l'autre, plus haut et plus fort
       // (17-18 net, 19-26) ; en descendant vite après le premier, il touche le sol avant le second (qui ne sort pas) ; ac : sans retombée
       // s'il se pose avant l'image 4 ou dès la 37
       nair: own({ exact: 1, f: 40, ll: 10, ac: [4, 37], pose: [[0, AG], [4, P({ t: -4, l2: 40, k2: 100, l1: -10, k1: 90, a1: -40, e1: 60, a2: 40, e2: 60 })],
@@ -266,12 +266,12 @@ const SIG = {
           [26, P({ t: -20, l1: 100, k1: 6, l2: -30, k2: 80, a1: -60, e1: 30, a2: -40, e2: 40 })], [40, AG]],
         hits: [hit(7, 8, ['f2', 'k2'], R * 1.1, 7, 361, 30, 60, { id: 1 }), hit(9, 12, ['f2', 'k2'], R, 5.25, 361, 20, 50, { id: 1 }),
           hit(17, 18, ['f1', 'k1'], R * 1.15, 12, 361, 30, 98, { id: 2 }), hit(19, 26, ['f1', 'k1'], R * 1.05, 9.5, 361, 26, 90, { id: 2 })] }, 1),
-      // avant aérien (Ganondorf) : le poing de devant levé au-dessus de la tête, puis abattu devant lui en arc (14-19), le bout plus fort ;
+      // avant aérien : le poing de devant levé au-dessus de la tête, puis abattu devant lui en arc (14-19), le bout plus fort ;
       // l'autre bras ne bouge pas
       fair: aer({ exact: 1, f: 44, ll: 13, pose: [[0, AG], [10, P(A({ t: -16, a2: 200, e2: 10 }, B1, TK))], [14, P(A({ t: 20, a2: 100, e2: 0 }, B1, TK)), 'o'],
           [19, P(A({ t: 28, a2: 40, e2: 4 }, B1, TK)), 'lin'], [28, P(A({ t: 24, a2: 36, e2: 10 }, B1, TK))], [44, AG]],
         hits: [hit(14, 19, ['w2'], R * 1.35, 18, 361, 32, 90, { id: 1 }), hit(14, 19, ['e2'], R * 1.15, 17, 361, 30, 88, { id: 1 })] }),
-      // arrière aérien (Ganondorf, relevé image par image sur le gif d'ultimateframedata) : il ne se retourne pas. Ramassé, les deux
+      // arrière aérien (le modèle, relevé image par image sur le gif d' : il ne se retourne pas. Ramassé, les deux
       // poings devant la poitrine (1-5), il arme le bras de derrière en travers (7), puis penche tout le buste vers l'arrière et lance un revers,
       // le bras de derrière tendu à l'horizontale derrière lui, la jambe de devant tendue devant pour l'équilibre (10 net, 11-12) ; il tient
       // la pose jusqu'à 25 puis se ramasse. ax : l'adversaire part du côté où il est touché (derrière)
@@ -289,7 +289,7 @@ const SIG = {
           [16, P(A({ t: 0, a1: 150, e1: 30, a2: 140, e2: 30 }, { l1: -6, k1: 4, l2: 12, k2: 4 })), 'o'], [24, P(A({ t: 0, a1: 150, e1: 30, a2: 140, e2: 30 }, { l1: -6, k1: 8, l2: 12, k2: 8 }))], [44, AG]],
         hits: [hit(16, 18, ['f1', 'f2'], R * 1.2, 19, 270, 30, 80, { id: 1 }), hit(16, 18, ['k1', 'k2'], R * 1.1, 17, 270, 28, 76, { id: 1 })] }) };
   },
-  // Astra suit les images de Palutena, mais frappe avec son bâton (retour de Nolan) : il est dans la main de devant (bras 2) ;
+  // Astra suit les images du modèle, mais frappe avec son bâton (retour de Nolan) : il est dans la main de devant (bras 2) ;
   // l'aide S garde le bâton à l'angle voulu (sa : 0 vers le bas, 90 devant, 180 vers le ciel). Les éclats de lumière sont des points (pt) au bout du bâton.
   astra: (C, b, dm) => { const R = C.h * 0.1, A = (...a) => Object.assign({}, ...a), L = { t: 'a' }, l = o => A(L, o), ST = ['tip', 'w2'];
     const S = (...a) => { const q = A({ a2: 30, e2: 52, sa: 180 }, ...a); q.w = q.sa - (q.a2 + q.e2 + (q.t || 0) * 0.6); delete q.sa; return P(q); };
@@ -345,7 +345,7 @@ const SIG = {
       dsmash: own({ exact: 1, f: 67, chg: 13, pose: [[0, GD], [13, S({ t: -8, h: -10, a1: 150, e1: 20, a2: 172, e2: 0, sa: 180 }, WS)], [17, S({ t: 22, h: 8, a1: 90, e1: 30, a2: 70, e2: 0, sa: 4 }, WS, { y: 18 }), 'o'],
           [24, S({ t: 20, h: 8, a1: 92, e1: 30, a2: 68, e2: 4, sa: 4 }, WS, { y: 18 })], [67, GD]],
         hits: [-1, 1].flatMap(s => [hit(17, 19, ['c'], R * 1.7, 15, 30, 35, 95, l({ id: 1, pt: 1, dx: s * 60, dy: 60, ax: 1 })), hit(17, 19, ['c'], R * 1.8, 13, 30, 32, 92, l({ id: 1, pt: 1, dx: s * 125, dy: 60, ax: 1 }))]) }),
-      // neutre aérien (Palutena) : le bâton fait des tours autour d'elle, bras tendu (5-26, un coup toutes les 3 images), puis il éjecte (29-30)
+      // neutre aérien : le bâton fait des tours autour d'elle, bras tendu (5-26, un coup toutes les 3 images), puis il éjecte (29-30)
       nair: own({ exact: 1, f: 50, ll: 12, pose: [[0, AG], [3, spin(120)], [5, spin(90), 'lin'], [9, spin(-90), 'lin'], [13, spin(-270), 'lin'], [17, spin(-450), 'lin'], [21, spin(-630), 'lin'], [25, spin(-810), 'lin'],
           [29, spin(-990, { t: 8 }), 'o'], [31, spin(-1000, { t: 8 })], [50, S(AGo, TK, { a2: 30 - 1080, sa: 180 - 1080 })]],
         hits: raps(5, 26, 3, ['c'], R * 1.9, 1.2, 'a').concat(raps(5, 26, 3, ['tip'], R * 1.2, 1.2, 'a'), [hit(29, 31, ['tip', 'c'], R * 1.5, 5, 361, 40, 110, l({ id: 2 }))]) }, 1),
@@ -365,9 +365,9 @@ const SIG = {
       dair: aer({ exact: 1, f: 57, ll: 11, pose: [[0, AG], [7, S(F1, { t: -8, a2: 150, e2: 20, sa: 180 }, TK)], [10, S(F1, { t: 8, a2: 20, e2: 0, sa: 2 }, TK), 'o'], [15, S(F1, { t: 8, a2: 22, e2: 4, sa: 4 }, TK)], [57, AG]],
         hits: [hit(10, 11, ST, R * 1.3, 11, 270, 28, 80, l({ id: 1 })), glow(10, 11, 'tip', 0, 4, R * 1.6, 11, 270, 28, 80, { id: 1 })] }),
     }; },
-  // Volt : un mélange de Samus et de Mega Man (retour de Nolan), images exactes. De Samus : le jab en deux coups, le coup de pied
+  // Volt : un mélange de deux modèles (retour de Nolan), images exactes. Du premier modèle : le jab en deux coups, le coup de pied
   // incliné, la charge à l'épaule, le canon du smash avant, le balayage du smash bas, les aériens neutre, arrière (avec la décharge
-  // dans le dos), haut (la perceuse) et bas. De Mega Man : l'uppercut (incliné haut), la glissade (incliné bas), la sphère
+  // dans le dos), haut (la perceuse) et bas. Du second modèle : l'uppercut (incliné haut), la glissade (incliné bas), la sphère
   // électrique au-dessus de la tête (smash haut) et la lame qui s'abat devant (avant aérien).
   volt: (C, b, dm) => { const R = C.h * 0.1, E = 'e', A = (...a) => Object.assign({}, ...a), e = o => A({ t: E }, o);
     const GD = P(STYLE.volt.idle(0)),
@@ -390,56 +390,56 @@ const SIG = {
           [9, P(A({ t: 10, x: 10, a1: 30, e1: 100, a2: 136, e2: 0 }, LG))], [28, GD]],
         on: (S, F, f) => { if (f === 6) zap(S, F, 110, 150, 50); },
         hits: [hit(6, 9, ['w2', 'e2'], R * 1.3, 8, 50, 40, 80, e({ id: 1 }))] }),
-      // incliné avant (Samus) : un coup de pied tendu à hauteur de poitrine (8-10), le pied plus fort ; incliné vers le haut ou le bas
+      // incliné avant : un coup de pied tendu à hauteur de poitrine (8-10), le pied plus fort ; incliné vers le haut ou le bas
       ftilt: ft(90), ftiltU: ft(118), ftiltD: ft(66),
-      // incliné haut (Mega Man) : accroupi, puis un uppercut qui le soulève (6, puis plus faible 7-9 et 10-16) ; long à finir
+      // incliné haut : accroupi, puis un uppercut qui le soulève (6, puis plus faible 7-9 et 10-16) ; long à finir
       utilt: own({ exact: 1, f: 69, pose: [[0, GD], [3, P(A({ t: 24, a1: 20, e1: 100, a2: -10, e2: 120 }, CR))], [6, P(A({ t: 16, x: 10, h: -4, a1: -40, e1: 60, a2: 70, e2: 10 }, { y: 30, l1: -30, k1: 60, l2: 30, k2: 60 })), 'o'], [8, P(A({ t: -8, x: 6, h: -10, a1: -40, e1: 60, a2: 170, e2: 0 }, { y: 0, l1: -14, k1: 6, l2: 10, k2: 20 }))],
           [10, P(A({ t: -10, x: 6, h: -12, a1: -40, e1: 60, a2: 180, e2: 0 }, { y: 0, l1: -14, k1: 6, l2: 10, k2: 20 }))], [16, P(A({ t: -8, x: 6, a1: -40, e1: 60, a2: 176, e2: 4 }, ST))], [40, P(A({ t: 4, a1: 30, e1: 90, a2: 120, e2: 40 }, ST))], [69, GD]],
         on: (S, F, f) => { if (f === 6) zap(S, F, 30, 230, 60); },
         hits: [hit(6, 6, ['w2', 'e2'], R * 1.3, 17, 82, 32, 92, e({ id: 1 })), hit(7, 9, ['w2', 'e2'], R * 1.2, 12, 82, 30, 86, e({ id: 1 })), hit(10, 16, ['w2'], R * 1.1, 8, 82, 26, 70, e({ id: 1 }))] }),
-      // incliné bas (Mega Man) : il glisse au ras du sol, le pied devant (5-8, puis plus faible 9-21)
+      // incliné bas : il glisse au ras du sol, le pied devant (5-8, puis plus faible 9-21)
       dtilt: own({ exact: 1, f: 45, keepv: 1, slide: 1, on: (S, F, f) => { if (f >= 5 && f <= 21) F.vx = F.face * Math.max(2, 12 - (f - 5) * 0.6); else if (f > 21) F.vx *= 0.8; },
         pose: [[0, GD], [3, P(A(ARM, { t: 20 }, CR))], [5, P({ y: 66, t: -34, h: 16, a1: -70, e1: 30, a2: -50, e2: 30, l2: 70, k2: 0, l1: -80, k1: -20 }), 'o'], [21, P({ y: 66, t: -32, h: 16, a1: -68, e1: 34, a2: -48, e2: 34, l2: 70, k2: 4, l1: -80, k1: -18 })],
           [30, P(A(ARM, { t: 16 }, CR))], [45, GD]],
         hits: [hit(5, 8, ['f2', 'k2'], R * 1.1, 8, 70, 60, 40, e({ id: 1 })), hit(9, 21, ['f2', 'k2'], R, 5, 70, 40, 30, e({ id: 1 }))] }),
-      // attaque en course (Samus) : une charge à l'épaule (8-9, puis plus faible 10-18)
+      // attaque en course : une charge à l'épaule (8-9, puis plus faible 10-18)
       dashatk: Object.assign({}, b.dashatk, own({ exact: 1, f: 40, pose: [[0, P(A(ARM, { t: 20 }, ST))], [5, P(A({ t: 30, a1: 20, e1: 110, a2: 0, e2: 120 }, ST))], [8, P(A({ t: 42, x: 18, h: 10, a1: -20, e1: 110, a2: -10, e2: 120 }, LG)), 'o'],
           [18, P(A({ t: 40, x: 18, h: 10, a1: -18, e1: 110, a2: -8, e2: 120 }, LG))], [40, GD]],
         hits: [hit(8, 9, ['e2', 'e1'], R * 1.5, 10, 65, 60, 60, e({ id: 1 })), hit(10, 18, ['e2', 'e1'], R * 1.3, 6, 65, 40, 50, e({ id: 1 }))] })),
-      // smash avant (Samus) : le poing ramené à la poitrine (charge à 4), puis le bras-canon tendu : une décharge au bout (10-11)
+      // smash avant : le poing ramené à la poitrine (charge à 4), puis le bras-canon tendu : une décharge au bout (10-11)
       fsmash: own({ exact: 1, f: 47, chg: 4, pose: [[0, GD], [4, P(A({ t: -10, x: -8, a1: 40, e1: 100, a2: 10, e2: 140 }, ST, { l2: 36, k2: 30 }))], [10, P(A({ t: 20, x: 16, h: 6, a1: -30, e1: 40, a2: 90, e2: 0 }, LG)), 'o'],
           [16, P(A({ t: 18, x: 16, h: 6, a1: -30, e1: 40, a2: 88, e2: 4 }, LG))], [47, GD]],
         on: (S, F, f) => { if (f === 10) zap(S, F, 150, 110, 90); },
         hits: [hit(10, 11, ['w2', 'e2'], R * 1.3, 12, 361, 30, 100, e({ id: 1 })), hit(10, 11, ['w2'], R * 1.6, 14, 361, 32, 102, e({ id: 1, pt: 1, dx: 30 }))] }),
-      // smash haut (Mega Man) : les deux mains au ciel, une sphère électrique au-dessus de lui frappe 6 fois (8-28), puis éclate (31)
+      // smash haut : les deux mains au ciel, une sphère électrique au-dessus de lui frappe 6 fois (8-28), puis éclate (31)
       usmash: own({ exact: 1, f: 67, chg: 5, pose: [[0, GD], [5, P(A({ t: 16, a1: 20, e1: 90, a2: 30, e2: 90 }, ST, { y: 26 }))], [8, P(A({ t: -4, h: -14, a1: 168, e1: 10, a2: 172, e2: 10 }, ST)), 'o'],
           [28, P(A({ t: -4, h: -14, a1: 166, e1: 14, a2: 170, e2: 14 }, ST))], [31, P(A({ t: -8, h: -16, a1: 176, e1: 0, a2: 178, e2: 0 }, ST, { y: 2 })), 'o'], [40, P(A({ t: -6, a1: 170, e1: 6, a2: 172, e2: 6 }, ST))], [67, GD]],
         on: (S, F, f) => { if ([8, 11, 15, 19, 23, 27, 31].includes(f)) zap(S, F, 10, C.h + 40, f === 31 ? 110 : 60); },
         hits: [8, 11, 15, 19, 23, 27].map((f, i) => rap(f, ['w2'], R * 2.2, i < 2 ? 2 : 1.5, E, 10 + i, { pt: 1, dy: -30 })).concat([rap(8, ['c'], R * 1.8, 2, E, 10, { dx: 30 })], [hit(31, 32, ['w2'], R * 2.4, 6, 90, 50, 120, e({ id: 20, pt: 1, dy: -30 }))]) }),
-      // smash bas (Samus) : accroupi, un balayage du pied devant (9-10), puis derrière (17-18)
+      // smash bas : accroupi, un balayage du pied devant (9-10), puis derrière (17-18)
       dsmash: own({ exact: 1, f: 43, chg: 3, pose: [[0, GD], [3, P(A(ARM, { t: 20 }, CR))], [9, P(A({ t: 20, a1: -60, e1: 30, a2: 40, e2: 60 }, CR, { l2: 86, k2: 0 })), 'o'], [12, P(A(ARM, { t: 20 }, CR))],
           [17, P(A({ t: 24, a1: 60, e1: 40, a2: -40, e2: 40 }, CR, { l1: -88, k1: 0, l2: 40, k2: 110 })), 'o'], [20, P(A({ t: 24, a1: 60, e1: 40, a2: -40, e2: 40 }, CR, { l1: -86, k1: 4, l2: 40, k2: 110 }))], [43, GD]],
         hits: [hit(9, 10, ['f2', 'k2'], R * 1.2, 10, 30, 40, 90, e({ id: 1 })), hit(17, 18, ['f1', 'k1'], R * 1.2, 12, 30, 42, 95, e({ id: 2, ax: 1 }))] }),
-      // neutre aérien (Samus) : un coup de pied devant (8-11), puis il tourne et frappe derrière (14-15, plus faible 16-22)
+      // neutre aérien : un coup de pied devant (8-11), puis il tourne et frappe derrière (14-15, plus faible 16-22)
       nair: own({ exact: 1, f: 44, ll: 9, pose: [[0, AG], [5, P(A(ARM, { t: 4, l2: 80, k2: 120, l1: -10, k1: 80 }))], [8, P(A({ t: -14, a1: 60, e1: 60, a2: 30, e2: 80, l2: 92, k2: 0, l1: -20, k1: 90 })), 'o'],
           [11, P(A({ t: -14, a1: 60, e1: 60, a2: 30, e2: 80, l2: 90, k2: 6, l1: -20, k1: 90 }))], [14, P(A({ t: 16, a1: 40, e1: 60, a2: 60, e2: 80, l1: -94, k1: 0, l2: 30, k2: 100 })), 'o'],
           [22, P(A({ t: 16, a1: 40, e1: 60, a2: 60, e2: 80, l1: -90, k1: 6, l2: 30, k2: 100 }))], [44, AG]],
         hits: [hit(8, 11, ['f2', 'k2'], R * 1.1, 10, 361, 30, 90, e({ id: 1 })), hit(14, 15, ['f1', 'k1'], R * 1.1, 9, 361, 30, 90, e({ id: 2, ax: 1 })), hit(16, 22, ['f1', 'k1'], R, 8, 361, 26, 80, e({ id: 2, ax: 1 }))] }, 1),
-      // avant aérien (Mega Man) : une lame électrique sort de son poing et s'abat devant lui en arc (9-11), plus faible ensuite (12-17)
+      // avant aérien : une lame électrique sort de son poing et s'abat devant lui en arc (9-11), plus faible ensuite (12-17)
       fair: aer({ exact: 1, f: 39, ll: 11, pose: [[0, AG], [5, P(A({ t: -12, a1: 30, e1: 100, a2: 176, e2: 20 }, TK))], [9, P(A({ t: 4, a1: 30, e1: 100, a2: 140, e2: 0 }, TK)), 'o'], [11, P(A({ t: 16, a1: 30, e1: 100, a2: 60, e2: 0 }, TK)), 'lin'],
           [17, P(A({ t: 18, a1: 30, e1: 100, a2: 40, e2: 10 }, TK))], [39, AG]],
         on: (S, F, f) => { if (f === 10) zap(S, F, 100, 110, 50); },
         hits: [hit(9, 11, ['w2', 'e2'], R * 1.4, 8.5, 45, 40, 80, e({ id: 1 })), hit(9, 11, ['w2'], R * 1.5, 8, 45, 40, 80, e({ id: 1, pt: 1, dx: 26 })), hit(12, 17, ['w2'], R * 1.1, 5, 45, 30, 60, e({ id: 1 }))] }),
-      // arrière aérien (Samus) : un coup de pied en arrière (9-10, plus faible 11-14) et une décharge électrique qui sort de son dos
+      // arrière aérien : un coup de pied en arrière (9-10, plus faible 11-14) et une décharge électrique qui sort de son dos
       bair: aer({ exact: 1, f: 40, ll: 14, pose: [[0, AG], [6, P(A(ARM, { t: 10, l1: -40, k1: 120, l2: 30, k2: 90 }))], [9, P(A({ t: 30, x: 4, a1: -60, e1: 40, a2: -50, e2: 40, l1: -104, k1: 0, l2: 30, k2: 100 })), 'o'],
           [14, P(A({ t: 28, x: 4, a1: -58, e1: 44, a2: -48, e2: 44, l1: -100, k1: 6, l2: 30, k2: 100 }))], [40, AG]],
         on: (S, F, f) => { if (f === 9) zap(S, F, -C.r * 1.6, C.h * 0.55, 100); },
         hits: [hit(9, 10, ['f1'], R * 1.2, 14, 361, 30, 95, e({ id: 1, ax: 1 })), hit(9, 10, ['k1'], R * 1.1, 12, 361, 30, 92, e({ id: 1, ax: 1 })), hit(9, 10, ['c'], R * 1.5, 12, 361, 30, 92, e({ id: 1, ax: 1, dx: -C.r * 1.5 })),
           hit(11, 14, ['f1', 'k1'], R * 1.05, 9, 361, 26, 80, e({ id: 1, ax: 1 }))] }),
-      // haut aérien (Samus) : LA PERCEUSE, les poings joints au-dessus de la tête, il tourne en vrille (5, puis 7-14 toutes les 3 images, puis 16-17)
+      // haut aérien : LA PERCEUSE, les poings joints au-dessus de la tête, il tourne en vrille (5, puis 7-14 toutes les 3 images, puis 16-17)
       uair: aer({ exact: 1, f: 38, ll: 18, pose: [[0, AG], [4, P(A({ t: -6, a1: 172, e1: 0, a2: 178, e2: 0 }, TK)), 'o']].concat([6, 8, 10, 12, 14, 16].map((f, i) => [f, P(A({ t: i % 2 ? -2 : -8, a1: i % 2 ? 178 : 168, e1: 0, a2: i % 2 ? 168 : 182, e2: 0 }, TK))]), [[26, P(A({ t: 0, a1: 150, e1: 20, a2: 154, e2: 20 }, TK))], [38, AG]]),
         hits: [rap(5, ['w2', 'w1'], R * 1.2, 3, E, 9)].concat(raps(7, 14, 3, ['w2', 'w1'], R * 1.3, 1.2, E), [hit(16, 17, ['w2', 'w1'], R * 1.4, 4, 88, 45, 130, e({ id: 30 }))]) }),
-      // bas aérien (Samus) : le bras-canon levé s'abat sous lui ; au milieu du geste il envoie vers le bas (19-21)
+      // bas aérien : le bras-canon levé s'abat sous lui ; au milieu du geste il envoie vers le bas (19-21)
       dair: aer({ exact: 1, f: 47, ll: 12, pose: [[0, AG], [10, P(A({ t: -10, a1: 40, e1: 100, a2: 170, e2: 30 }, TK))], [17, P(A({ t: 8, a1: 40, e1: 100, a2: 60, e2: 0 }, TK)), 'o'], [19, P(A({ t: 12, a1: 40, e1: 100, a2: 10, e2: 0 }, TK)), 'lin'],
           [23, P(A({ t: 12, a1: 40, e1: 100, a2: -10, e2: 4 }, TK))], [47, AG]],
         hits: [hit(17, 18, ['w2', 'e2'], R * 1.2, 10, 361, 30, 80, e({ id: 1 })), hit(19, 21, ['w2'], R * 1.4, 14, 270, 24, 80, e({ id: 1 })), hit(22, 23, ['w2', 'e2'], R * 1.1, 10, 361, 30, 80, e({ id: 1 }))] }),
@@ -458,19 +458,19 @@ const SIG = {
           [5, P({ y: 40, t: 34, x: 10, a2: 70, e2: 0, a1: 20, e1: 90, l1: 10, k1: 104, l2: 60, k2: 30 }), 'o'], [11, P({ y: 40, t: 34, x: 10, a2: 68, e2: 4, a1: 20, e1: 90, l1: 10, k1: 104, l2: 60, k2: 30 })], [24, P()]],
         hits: [hit(5, 7, ['w2', 'e2'], R * 1.05, 7 * dm, 78, 50, 45, { t: F_ })] }) };
   },
-  // Morgane : la capitaine des abysses, sur les images de Cloud (Smash Ultimate, ultimateframedata.com) : l'ancre se manie comme la
-  // grande épée de Cloud, à deux mains, large et lourde. Chaque coup sort, touche et finit aux mêmes images, avec les dégâts de Cloud ;
+  // Morgane : la capitaine des abysses, sur les images du modèle : l'ancre se manie comme la
+  // grande épée du modèle, à deux mains, large et lourde. Chaque coup sort, touche et finit aux mêmes images, avec les dégâts du modèle ;
   // la tête de l'ancre frappe un peu plus fort que le manche. M2(S, …) tient l'ancre à l'angle S (0 en bas, 90 devant, 180 en haut,
   // 270 derrière) avec la main libre sur le manche ; M1 la tient d'une seule main.
-  // Nyx : la sorcière de l'ombre sur le corps et les coups de Mewtwo (ultimateframedata) : longues jambes fines, une queue d'ombre qui
-  // fouette (ftilt, utilt, dtilt, bair, uair), les griffes et la magie pour le reste. Tous `exact` : mêmes images et dégâts que Mewtwo.
+  // Nyx : la sorcière de l'ombre sur le corps et les coups du modèle : longues jambes fines, une queue d'ombre qui
+  // fouette (ftilt, utilt, dtilt, bair, uair), les griffes et la magie pour le reste. Tous `exact` : mêmes images et dégâts que le modèle.
   // N(a2, o) : bras de devant tendu à l'angle a2, la griffe dans son prolongement ; TL(q, qk, o) : la queue à l'angle q (0 bas, 90 devant,
   // 180 haut, 270 derrière), courbée de qk au bout.
   nyx: (C, b, dm) => { const R = C.h * 0.1, D = { t: 'd' }, A = (...a) => Object.assign({}, ...a), CL = ['tip', 'mid', 'w2'], BOTH = ['tip', 'mid', 'w2', 'w1'], TT = ['tt', 'tm'],
       GD = P(STYLE.nyx.idle(0)), N = (a2, o) => NYX_P(a2, o), TL = (q, qk, o) => P(A({ q, qk }, o)),
       ST = { y: 12, l1: -24, k1: 20, l2: 28, k2: 30 }, LG = { y: 30, l1: -50, k1: 6, l2: 56, k2: 70 }, CR = { y: 36, l1: -20, k1: 90, l2: 40, k2: 96 },
       TK = { l1: 10, k1: 100, l2: 40, k2: 96 }, two = o => P(A({ e1: 0, e2: 0, w: 0 }, o)),
-      // la queue frappe plus fort au bout (tt) qu'au milieu (tm), comme les coups de queue de Mewtwo (près / loin)
+      // la queue frappe plus fort au bout (tt) qu'au milieu (tm), comme les coups de queue du modèle (près / loin)
       TQ = (s, e, r, dt, dm2, a, bb, g, o) => [hit(s, e, ['tt'], r, dt, a, bb, g, A({}, D, o)), hit(s, e, ['tm'], r * 1.1, dm2, a, bb - 2, g - 4, A({}, D, o))];
     return {
       // jab : un revers de griffe (5-6), puis la rafale de magie (B_A gardé) et la poussée finale
@@ -501,7 +501,7 @@ const SIG = {
       dsmash: own({ exact: 1, f: 40, chg: 15, on: (S, F, f) => { if (f === 21) evt(S, { t: 'quake', x: F.x, y: F.y }); },
         pose: [[0, GD], [12, two(A({ t: -6, a1: 150, a2: 160, e1: 30, e2: 30 }, ST))], [15, two(A({ t: -8, a1: 160, a2: 170, e1: 30, e2: 30 }, ST))], [21, two(A({ t: 40, x: 6, a1: 20, a2: 30 }, CR)), 'o'], [28, two(A({ t: 40, x: 6, a1: 22, a2: 32 }, CR))], [40, GD]],
         hits: [hit(21, 23, BOTH, R * 1.5, 16 * dm, 30, 40, 90, D), hit(21, 23, ['f1', 'f2'], R * 1.5, 16 * dm, 30, 40, 90, A({ ax: 1 }, D))] }),
-      // neutre aérien (Mewtwo) : elle se roule en boule, bras croisés, genoux remontés, la queue enroulée autour d'elle ; une boule
+      // neutre aérien : elle se roule en boule, bras croisés, genoux remontés, la queue enroulée autour d'elle ; une boule
       // d'éclairs d'ombre l'entoure (7 à 27, six touches) et la dernière repousse
       nair: aer({ exact: 1, f: 49, ll: 10, on: (S, F, f) => { if ([7, 11, 15, 19, 23, 27].includes(f)) evt(S, { t: 'aura', x: F.x, y: F.y - C.h * 0.55, r: C.h * 0.55, big: f === 27 ? 1 : 0 }); },
         pose: [[0, GD], [4, P(A({ t: 20, a1: 40, e1: 110, a2: 50, e2: 110, w: 0, q: 250, qk: -60 }, TK))], [7, P({ t: 34, y: -10, a1: 50, e1: 130, a2: 60, e2: 130, w: 0, l1: 60, k1: 140, l2: 76, k2: 140, q: 200, qk: -80 }), 'o'],
@@ -553,14 +553,14 @@ const SIG = {
           [8, M2(200, A({ t: -6, A: 180, E: 14 }, ST)), 'lin'], [9, M2(240, A({ t: -10, A: 200, E: 30 }, ST)), 'o'], [18, M2(250, A({ t: -8, A: 204, E: 38 }, ST))], [32, GD]],
         hits: AN(6, 9, R * 1.05, 8 * dm, 7 * dm, 88, 40, 100, { id: 1 }) }),
       // incliné bas : une glissade les pieds devant, l'ancre traînée derrière elle d'une main (7-8, puis plus faible jusqu'à 17)
-      dtilt: own({ exact: 1, f: 40, on: (S, F, f) => { if (F.gnd >= 0 && f >= 6 && f <= 18) F.vx = F.face * (f < 12 ? 14 : 8); },  // une longue glissade, comme Cloud
+      dtilt: own({ exact: 1, f: 40, on: (S, F, f) => { if (F.gnd >= 0 && f >= 6 && f <= 18) F.vx = F.face * (f < 12 ? 14 : 8); },  // une longue glissade, comme le modèle
         pose: [[0, GD], [4, M1(-80, A({ t: -10, A: -60, E: 30, a1: 80, e1: 20 }, CR))], [7, M1(-110, A({ t: -30, A: -90, E: 20, a1: 110, e1: 10 }, SL)), 'o'], [17, M1(-112, A({ t: -30, A: -92, E: 20, a1: 110, e1: 10 }, SL))], [40, GD]],
         hits: [hit(7, 8, FT, R * 1.3, 7 * dm, 78, 56, 45, { t: W, id: 1 }), hit(9, 17, FT, R * 1.15, 5 * dm, 78, 44, 40, { t: W, id: 1 })] }),
       // en courant : l'ancre levée (5) s'abat devant elle en pleine course (9-13, puis plus faible jusqu'à 18)
       dashatk: own({ exact: 1, f: 45, keepv: 1, slide: 1, on: (S, F) => { F.vx *= 0.92; }, pose: [[0, P({ t: 10 })], [5, M2(210, A({ t: -6, A: 190, E: 16 }, TOE))], [9, M2(130, A({ t: 10, x: 10, A: 126, E: 4 }, ST)), 'lin'],
           [11, M2(80, A({ t: 24, x: 16, A: 80, E: 2 }, LG)), 'lin'], [13, M2(40, A({ t: 34, x: 20, A: 46, E: 2 }, LG)), 'o'], [18, M2(30, A({ t: 34, x: 20, A: 40, E: 4 }, LG))], [30, M2(40, A({ t: 22, x: 14, A: 44, E: 10 }, WD))], [45, GD]],
         hits: AN(9, 13, R * 1.05, 11 * dm, 9 * dm, 60, 50, 70, { id: 1 }).concat(AN(14, 18, R, 8 * dm, 6.5 * dm, 60, 40, 60, { id: 1 })) }),
-      // smash avant : trois coups comme Cloud ; l'ancre basse derrière elle (la charge, 5), un revers devant (19), elle remonte (24),
+      // smash avant : trois coups comme le modèle ; l'ancre basse derrière elle (la charge, 5), un revers devant (19), elle remonte (24),
       // passe au-dessus de sa tête et s'abat devant en fente profonde (28-31)
       fsmash: own({ exact: 1, f: 66, chg: 5, pose: [[0, GD], [5, M2(250, A({ t: -12, x: -8, A: 200, E: 30 }, CR))], [16, M2(232, A({ t: -14, A: 196, E: 20 }, ST))], [19, M2(90, A({ t: 16, x: 10, A: 88, E: 4 }, ST)), 'o'],
           [21, M2(40, A({ t: 18, x: 12, A: 46, E: 6 }, ST))], [24, M2(150, A({ t: 6, x: 12, A: 140, E: 8 }, ST)), 'o'], [26, M2(220, A({ t: -10, x: 8, A: 190, E: 24 }, TOE))],
@@ -583,7 +583,7 @@ const SIG = {
       fair: own({ exact: 1, f: 53, ll: 11, pose: [[0, GD], [6, M2(150, A({ t: -6, A: 140, E: 30 }, TK))], [14, M2(200, A({ t: -14, A: 184, E: 20 }, TK))], [18, M2(110, A({ t: 8, A: 106, E: 2 }, TK)), 'lin'],
           [19, M2(40, A({ t: 18, A: 46, E: 2 }, TK)), 'lin'], [22, M2(-10, A({ t: 22, A: 6, E: 4 }, TK)), 'o'], [32, M2(-14, A({ t: 20, A: 2, E: 6 }, TK))], [53, GD]],
         hits: [hit(18, 19, ['tip'], R * 1.15, 14 * dm, 270, 30, 84, { t: W, id: 1 }), hit(18, 19, ['mid', 'w2'], R * 1.05, 13 * dm, 361, 30, 90, { t: W, id: 1 }), hit(20, 25, BL, R, 11 * dm, 361, 24, 84, { t: W, id: 1 })] }, 1),
-      // arrière aérien (Cloud) : l'épée-ancre levée au-dessus de la tête, elle se retourne (5) et l'abat en grand arc derrière elle,
+      // arrière aérien : l'épée-ancre levée au-dessus de la tête, elle se retourne (5) et l'abat en grand arc derrière elle,
       // du haut vers le bas (11-12), puis se remet dans son sens (30)
       bair: own({ exact: 1, f: 42, ll: 8, turn: 5, turnB: 30, pose: [[0, GD], [4, M2(176, A({ t: -8, A: 168, E: 14 }, TK))], [9, M2(216, A({ t: -16, A: 196, E: 20 }, TK))],
           [11, M2(130, A({ t: 10, x: 6, A: 124, E: 4 }, TK)), 'lin'], [12, M2(56, A({ t: 22, x: 10, A: 60, E: 2 }, TK)), 'o'], [22, M2(40, A({ t: 20, x: 8, A: 46, E: 6 }, TK))],
@@ -597,8 +597,8 @@ const SIG = {
         hits: [hit(11, 13, ['tip'], R * 1.15, 13 * dm, 270, 30, 84, { t: W, id: 1 }), hit(11, 13, ['mid', 'w2'], R * 1.05, 12 * dm, 280, 26, 80, { t: W, id: 1 }), hit(14, 39, BL, R, 8 * dm, 280, 20, 70, { t: W, id: 1 })] }, 1)
     }; },
   // Nyx : la sorcière fait jaillir des épines d'ombre du sol, tourne dans son voile et trace une lune noire au-dessus d'elle
-  // Pip : le petit coursier ailé, sur Falco (coups de pied, coups d'aile, salto) et Banjo-Kazooie (la roulade, le coup de bec en
-  // avant aérien, les trois coups de pattes derrière). Tous `exact` : mêmes images et dégâts que le modèle (ultimateframedata).
+  // Pip : le petit coursier ailé, sur le modèle (coups de pied, coups d'aile, salto) et le modèle (la roulade, le coup de bec en
+  // avant aérien, les trois coups de pattes derrière). Tous `exact` : mêmes images et dégâts que le modèle.
   pip: (C, b, dm) => { const R = C.h * 0.1, A = (...a) => Object.assign({}, ...a), GD = P(STYLE.pip.idle(0)),
       ST = { y: 10, l1: -20, k1: 20, l2: 24, k2: 30 }, CR = { y: 30, l1: -20, k1: 90, l2: 40, k2: 96 }, TK = { l1: 10, k1: 100, l2: 40, k2: 96 },
       FT = ['f2', 'k2'], FB = ['f1', 'k1'], LEGS = ['f1', 'f2', 'k1', 'k2'], WG = ['w2', 'e2'],
@@ -606,55 +606,55 @@ const SIG = {
       // un petit coup qui garde l'adversaire dans le coup suivant (comme rap, sur plusieurs images)
       lk = (s, e, at, r, d, id, o) => hit(s, e, at, r, d * dm, 100, 6, 0, A({ id, w: 0, hl: 0.5, ln: 1 }, o));
     return {
-      // jab (Falco) : un coup d'aile devant (2), un coup de l'autre aile (3), puis la rafale de coups de pied et le coup final
+      // jab : un coup d'aile devant (2), un coup de l'autre aile (3), puis la rafale de coups de pied et le coup final
       jab: own({ exact: 1, f: 22, nx: 'jab2', nw: 7, pose: [[0, GD], [1, P(A(ST, { t: 10, a2: 40, e2: 60 }))], [2, P(A(ST, { t: 18, x: 6, a2: 92, e2: 0, w: 0, a1: -20 })), 'o'], [6, P(A(ST, { t: 18, x: 6, a2: 90, e2: 4, w: 0, a1: -20 }))], [22, GD]],
         hits: [hit(2, 3, WG, R * 1.1, 1.5 * dm, 361, 10, 20)] }),
       jab2: own({ exact: 1, f: 25, nx: 'jabr', nw: 7, pose: [[0, P(A(ST, { t: 18, x: 6, a2: 90, e2: 4, a1: -20 }))], [3, P(A(ST, { t: 20, x: 8, a1: 92, e1: 0, a2: -20, e2: 30 })), 'o'], [7, P(A(ST, { t: 20, x: 8, a1: 90, e1: 4, a2: -20, e2: 30 }))], [25, GD]],
         hits: [hit(3, 4, ['w1', 'e1'], R * 1.1, 1.5 * dm, 361, 10, 20)] }),
-      // incliné avant (Falco) : un coup de pied tendu à hauteur de taille (6-8)
+      // incliné avant : un coup de pied tendu à hauteur de taille (6-8)
       ftilt: own({ exact: 1, f: 24, pose: [[0, GD], [3, P(A(ST, { t: -6, l2: 60, k2: 90, a1: -30, a2: 40 }))], [6, P(A(ST, { t: -12, l2: 88, k2: 0, a1: -40, a2: 30 }, { y: 4 })), 'o'], [10, P(A(ST, { t: -12, l2: 86, k2: 4, a1: -40, a2: 30 }, { y: 4 }))], [24, GD]],
         hits: [hit(6, 8, FT, R * 1.15, 6 * dm, 361, 30, 90), hit(6, 8, ['hip'], R * 1.2, 6 * dm, 361, 30, 90)] }),
-      // incliné haut (Falco) : la patte passe devant (5) puis au-dessus de sa tête (12) et l'envoie en l'air
+      // incliné haut : la patte passe devant (5) puis au-dessus de sa tête (12) et l'envoie en l'air
       utilt: own({ exact: 1, f: 29, pose: [[0, GD], [3, P(A(ST, { t: -4, l2: 70, k2: 80, a1: -30, a2: 30 }))], [5, P(A(ST, { t: -16, l2: 130, k2: 10, a1: -40, a2: 20 })), 'o'], [12, P(A(ST, { t: -30, l2: 190, k2: 0, a1: -50, a2: 10 })), 'lin'], [16, P(A(ST, { t: -30, l2: 200, k2: 4, a1: -50, a2: 10 }))], [29, GD]],
         hits: [lk(5, 9, FT, R * 1.1, 3.5, 1), hit(12, 16, FT, R * 1.15, 4 * dm, 88, 50, 120, { id: 2 })] }),
-      // incliné bas (Falco) : accroupi, il balaie le sol d'un coup de patte (8-10) et l'envoie en l'air
+      // incliné bas : accroupi, il balaie le sol d'un coup de patte (8-10) et l'envoie en l'air
       dtilt: own({ exact: 1, f: 29, pose: [[0, GD], [5, P(A(CR, { t: 20, l2: 30, k2: 100 }))], [8, P(A(CR, { t: 24, l2: 92, k2: 0, a1: 60, a2: 60 }, { y: 40 })), 'o'], [12, P(A(CR, { t: 24, l2: 90, k2: 4, a1: 60, a2: 60 }, { y: 40 }))], [29, GD]],
         hits: [hit(8, 10, FT, R * 1.2, 13 * dm, 78, 40, 80), hit(8, 10, ['hip'], R * 1.1, 10.5 * dm, 78, 40, 76)] }),
-      // en courant (Banjo) : il se roule en boule et file en avant (9-12, puis plus faible jusqu'à 20)
+      // en courant : il se roule en boule et file en avant (9-12, puis plus faible jusqu'à 20)
       dashatk: own({ exact: 1, f: 36, keepv: 1, slide: 1, on: (S, F) => { F.vx *= 0.94; },
         pose: [[0, P({ t: 20 })]].concat(spinTo(P(BALL), 6, 22, 0, 720), [[30, P(A(BALL, { r: 720 }))], [36, GD]]),
         hits: [hit(9, 12, ['c'], 40, 12 * dm, 45, 50, 70, { id: 1 }), hit(13, 20, ['c'], 36, 8 * dm, 45, 40, 60, { id: 1 })] }),
-      // smash avant (Falco) : l'aile ramenée derrière (la charge), puis un grand coup d'aile devant (17-19)
+      // smash avant : l'aile ramenée derrière (la charge), puis un grand coup d'aile devant (17-19)
       fsmash: own({ exact: 1, f: 48, chg: 10, pose: [[0, GD], [10, P(A(ST, { t: -14, x: -6, a2: 200, e2: 20, a1: 60 }))], [17, P(A(ST, { t: 26, x: 12, a2: 80, e2: 0, w: 0, a1: -40 }, { l2: 50, k2: 40, y: 18 })), 'o'], [24, P(A(ST, { t: 26, x: 12, a2: 60, e2: 10, a1: -40 }, { l2: 50, k2: 40, y: 18 }))], [48, GD]],
         hits: [hit(17, 19, ['w2'], R * 1.4, 16 * dm, 361, 30, 98), hit(17, 19, ['e2'], R * 1.1, 12 * dm, 361, 28, 92)] }),
-      // smash haut (Falco) : un salto arrière, un premier coup de patte (7) puis le grand (13-20)
+      // smash haut : un salto arrière, un premier coup de patte (7) puis le grand (13-20)
       usmash: own({ exact: 1, f: 49, chg: 4, noPlant: 1, pose: [[0, GD], [4, P(A({ t: 20, l1: -20, k1: 80, l2: 30, k2: 90, a1: 30, a2: 30 }, { y: 20 }))],
           [7, P({ y: -20, t: 0, l2: 150, k2: 0, l1: -20, k1: 60, a1: -60, a2: -50, r: -90 }), 'o'], [13, P({ y: -24, t: 0, l2: 170, k2: 0, l1: -20, k1: 60, a1: -60, a2: -50, r: -200 }), 'lin'],
           [20, P({ y: -10, t: 0, l2: 160, k2: 10, l1: -20, k1: 60, a1: -60, a2: -50, r: -330 }), 'lin'], [28, P(A(ST, {}, { r: -360 }))], [49, P({ r: -360 })]],
         hits: [lk(7, 12, FT, R * 1.2, 4, 1), hit(13, 20, FT, R * 1.3, 13 * dm, 85, 40, 105, { id: 2 })] }),
-      // smash bas (Falco) : le grand écart, une patte de chaque côté (8-10)
+      // smash bas : le grand écart, une patte de chaque côté (8-10)
       dsmash: own({ exact: 1, f: 46, chg: 4, pose: [[0, GD], [4, P(A(CR, { t: 10, a1: 120, a2: 120 }))], [8, P({ y: 44, t: 0, l1: -96, k1: 0, l2: 96, k2: 0, a1: 150, a2: 150 }), 'o'], [14, P({ y: 44, t: 0, l1: -94, k1: 2, l2: 94, k2: 2, a1: 150, a2: 150 })], [46, GD]],
         hits: [hit(8, 10, FT, R * 1.2, 15 * dm, 30, 30, 92), hit(8, 10, FB, R * 1.2, 15 * dm, 30, 30, 92, { ax: 1 })] }),
-      // neutre aérien (Falco) : il tourne sur lui-même pattes tendues (3, 6, 10) et la dernière touche repousse (17-18)
+      // neutre aérien : il tourne sur lui-même pattes tendues (3, 6, 10) et la dernière touche repousse (17-18)
       nair: aer({ exact: 1, f: 46, ll: 9, pose: [[0, GD]].concat(spinTo(P({ t: 0, a1: -90, e1: 0, a2: 90, e2: 0, w: 0, l1: -60, k1: 0, l2: 60, k2: 0 }), 3, 18, 0, 1080), [[24, P(A(TK, { r: 1080 }))], [46, P({ r: 1080 })]]),
         hits: [lk(3, 5, LEGS, R * 1.05, 3, 10, { ln: 2 }), lk(6, 9, LEGS, R * 1.05, 2, 11, { ln: 2 }), lk(10, 13, LEGS, R * 1.05, 2, 12, { ln: 2 }), hit(17, 18, LEGS, R * 1.15, 4 * dm, 361, 30, 100, { id: 20 })] }),
-      // avant aérien (Banjo, le coup de bec de Kazooie) : il se ramasse puis plonge la tête la première, bec en avant (15-17)
+      // avant aérien : il se ramasse puis plonge la tête la première, bec en avant (15-17)
       fair: aer({ exact: 1, f: 51, ll: 11, pose: [[0, GD], [8, P(A(TK, { t: -24, h: -20, a1: 150, a2: 160 }))], [15, P(A(TK, { t: 60, h: 20, x: 10, a1: -100, a2: -90, e1: 0, e2: 0 })), 'o'], [22, P(A(TK, { t: 56, h: 16, x: 8, a1: -100, a2: -90 }))], [51, GD]],
         hits: [hit(15, 17, ['hd'], R * 1.4, 15 * dm, 361, 30, 96), hit(15, 17, ['sh'], R * 1.2, 12 * dm, 361, 28, 90)] }),
-      // arrière aérien (Banjo) : trois coups de pattes derrière lui (8, 12, puis le dernier qui éjecte à 16)
+      // arrière aérien : trois coups de pattes derrière lui (8, 12, puis le dernier qui éjecte à 16)
       bair: aer({ exact: 1, f: 43, ll: 18, pose: [[0, GD], [5, P(A(TK, { t: 20 }))], [8, P({ t: 26, l1: -110, k1: 0, l2: 40, k2: 96 }), 'o'], [11, P(A(TK, { t: 24 }))], [12, P({ t: 26, l1: 10, k1: 100, l2: -110, k2: 0 }), 'o'], [15, P(A(TK, { t: 24 }))],
           [16, P({ t: 30, l1: -116, k1: 0, l2: -104, k2: 0 }), 'o'], [24, P({ t: 28, l1: -112, k1: 4, l2: -100, k2: 4 })], [43, GD]],
         hits: [lk(8, 9, FB, R * 1.1, 1.6, 1, { ax: 1 }), lk(12, 13, FT, R * 1.1, 1.6, 2, { ax: 1 }), hit(16, 17, LEGS, R * 1.2, 4.8 * dm, 361, 45, 110, { id: 3, ax: 1 })] }),
-      // haut aérien (Falco) : un salto, la patte frappe au-dessus de sa tête (7-11)
+      // haut aérien : un salto, la patte frappe au-dessus de sa tête (7-11)
       uair: aer({ exact: 1, f: 33, ll: 9, pose: [[0, GD], [4, P(A(TK, { t: 10 }))], [7, P({ t: -10, l2: 170, k2: 0, l1: 10, k1: 100, a1: -60, a2: -40, r: -40 }), 'o'], [11, P({ t: -10, l2: 200, k2: 0, l1: 10, k1: 100, a1: -60, a2: -40, r: -90 }), 'lin'], [20, P(A(TK, { r: -360 }))], [33, P({ r: -360 })]],
         hits: [hit(7, 11, FT, R * 1.2, 9 * dm, 85, 35, 110)] }),
-      // bas aérien (Falco) : les deux pattes tendues vers le bas (10-14, envoie vers le sol), puis plus faible
+      // bas aérien : les deux pattes tendues vers le bas (10-14, envoie vers le sol), puis plus faible
       dair: aer({ exact: 1, f: 43, ll: 11, pose: [[0, GD], [6, P(A(TK, { t: 0, a1: 150, a2: 160 }))], [10, P({ t: 0, l1: -8, k1: 0, l2: 8, k2: 0, a1: 160, a2: 170, y: -10 }), 'o'], [24, P({ t: 0, l1: -8, k1: 4, l2: 8, k2: 4, a1: 160, a2: 170, y: -10 })], [43, GD]],
         hits: [hit(10, 14, ['f1', 'f2'], R * 1.15, 13 * dm, 280, 25, 85), hit(15, 24, ['f1', 'f2'], R, 8 * dm, 60, 30, 70)] }),
     };
   },
-  // Sable : la chasseuse de primes sur le corps et les coups de Zero Suit Samus (ultimateframedata) : de longues jambes qui frappent
-  // presque tout (bottes à réacteurs), le pistolet paralysant dans la main de devant. Tous `exact` : mêmes images et dégâts que ZSS.
+  // Sable : la chasseuse de primes sur le corps et les coups du modèle : de longues jambes qui frappent
+  // presque tout (bottes à réacteurs), le pistolet paralysant dans la main de devant. Tous `exact` : mêmes images et dégâts que le modèle.
   sable: (C, b, dm) => { const R = C.h * 0.1, A = (...a) => Object.assign({}, ...a), GD = P(STYLE.sable.idle(0)),
       ST = { y: 12, l1: -24, k1: 20, l2: 28, k2: 30 }, CR = { y: 34, l1: -20, k1: 90, l2: 40, k2: 96 }, TK = { l1: 10, k1: 100, l2: 40, k2: 96 },
       FT = ['f2', 'k2'], FB = ['f1', 'k1'], LEGS = ['f1', 'f2', 'k1', 'k2'], US = LEGS.concat(['hip', 'w1', 'w2']), E = { t: 'e' },

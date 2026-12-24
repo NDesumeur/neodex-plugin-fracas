@@ -1,6 +1,6 @@
 // Ce qui rend chaque perso unique en dehors de ses spéciaux : son rythme (un lourd frappe plus tard, un léger plus vite), sa prise
 // (portée, vitesse, chaîne ou ombre qui attrape de loin), ses coups de genou, ses lancers et quelques coups à lui (enchaînement rapide,
-// pointe de l'épée plus forte, armure sur le smash…). Repères : les valeurs de Smash Ultimate, à l'échelle de ce jeu.
+// pointe de l'épée plus forte, armure sur le smash…). Repères : les valeurs de référence, à l'échelle de ce jeu.
 const NORMALS = ['jab', 'jab2', 'jab3', 'jabr', 'jabf', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair'];
 // le même coup, plus lent (k > 1) ou plus rapide (k < 1)
 function retime(M, k) {
@@ -12,8 +12,8 @@ function retime(M, k) {
   if (M.hits) o.hits = M.hits.map(h => Object.assign({}, h, { s: r(h.s), e: Math.max(r(h.s), r(h.e)) }));
   return o;
 }
-// Les images des coups, par type de perso, d'après Smash Ultimate : [premier coup actif, images actives, première image où l'on peut agir,
-// retombée pour les aériens]. épée : Marth, Ike ; combattant : Mario, Ryu ; léger : Sheik, Pikachu ; lourd : Bowser, Ganondorf.
+// Les images des coups, par type de perso, de référence : [premier coup actif, images actives, première image où l'on peut agir,
+// retombée pour les aériens]. quatre types : épée, combattant, léger, lourd.
 const FRAMES = {
   sword: { jab: [5, 2, 20], jab2: [5, 2, 24], jab3: [6, 3, 34], ftilt: [7, 3, 30], utilt: [6, 6, 34], dtilt: [7, 2, 24], dashatk: [10, 4, 40],
     fsmash: [10, 4, 49], usmash: [13, 4, 50], dsmash: [6, 10, 52], nair: [6, 11, 39, 7], fair: [4, 4, 27, 7], bair: [7, 4, 33, 9], uair: [5, 5, 36, 8], dair: [7, 4, 49, 14] },
@@ -36,7 +36,7 @@ function reframe(M, fr) {
   o.hits = hs.map(h => Object.assign({}, h, { s: map(h.s), e: Math.max(map(h.s), map(h.e)) }));
   return o;
 }
-// le coup incliné de côté, orienté vers le haut (u = 1) ou le bas (u = -1) comme dans Smash : le membre qui frappe monte ou descend,
+// le coup incliné de côté, orienté vers le haut (u = 1) ou le bas (u = -1) comme dans les jeux du genre : le membre qui frappe monte ou descend,
 // le buste suit un peu, l'éjection part plus haut ou plus à plat
 function angleTilt(M, u) {
   const kick = M.hits.some(h => [].concat(h.at).some(a => a === 'f2' || a === 'k2')), d = 24 * u, s0 = Math.min(...M.hits.map(h => h.s));
@@ -94,11 +94,11 @@ const tipper = (M, s, e, r, tip, sour, a, b, g, el) => tune(M, {}, [hit(s, e, ['
 
 const MOVES = {
   // Kael : tous ses coups sont des arcs d'épée amples ; la pointe (tip) frappe plus fort que le milieu de la lame
-  // Kael : la prise et les lancers de Marth (prise 6, en courant 8 ; lancers 4 / 4 / 5 / 4) ; ses coups sont dans 45-signes.js
+  // Kael : la prise et les lancers du modèle (prise 6, en courant 8 ; lancers 4 / 4 / 5 / 4) ; ses coups sont dans 45-signes.js
   kael: { arch: 'sword', tempo: 1, pum: { d: 1.6, cd: 10, t: 'l' }, mv: (C, b, dm) => Object.assign(grabMv(C, { s: 6 }), {
     fthrow: thrw(b, 'fthrow', { d: 4, a: 45, b: 65, g: 62, t: 'l' }), bthrow: thrw(b, 'bthrow', { d: 4, a: 45, b: 60, g: 80 }),
     uthrow: thrw(b, 'uthrow', { d: 5, a: 90, b: 70, g: 72 }), dthrow: thrw(b, 'dthrow', { d: 4, a: 75, b: 55, g: 40 }) }) },
-  // Lyse : la prise et les lancers de Sheik (prise 6-7, finie à 36 ; en courant 8, finie à 44 ; chaque lancer : un coup puis le lancer,
+  // Lyse : la prise et les lancers du modèle (prise 6-7, finie à 36 ; en courant 8, finie à 44 ; chaque lancer : un coup puis le lancer,
   // avant 20 / 22, arrière 15 / 17, haut 19 / 21, bas 26 / 30) ; ses autres coups sont dans 45-signes.js
   lyse: { arch: 'light', tempo: 0.85, pum: { d: 1, cd: 6, t: 'v' }, mv: (C, b, dm) => { const GD = P(STYLE.lyse.idle(0)), G = P({ t: 28, x: 14, a1: 64, e1: 6, a2: 18, e2: 26, w: -70, l1: -32, k1: 18, l2: 36, k2: 24 });
     const KS = { y: 6, l1: -8, k1: 6 }, A = (...a) => P(Object.assign({}, ...a)), D = { a1: 40, e1: 10, a2: 10, e2: 30, w: -70 };
@@ -121,7 +121,7 @@ const MOVES = {
       pose: [[0, G], [10, A({ t: 50, y: 30, a1: 40, e1: 20, a2: 30, e2: 30, w: -40, l1: -40, k1: 40, l2: 50, k2: 70 })], [20, A({ t: 50, y: 30, a1: 40, e1: 20, a2: 30, e2: 30, w: -40, l1: -40, k1: 40, l2: 50, k2: 70 })],
         [26, A(KS, { t: 0, a1: -40, e1: 40, a2: 40, e2: 40, w: -6, l2: 70, k2: 30 }), 'o'], [30, A(KS, { t: -16, a1: -50, e1: 30, a2: 30, e2: 40, w: -6, l2: 120, k2: 0 }), 'o'],
         [38, A(KS, { t: -14, a1: -50, e1: 30, a2: 30, e2: 40, w: -6, l2: 116, k2: 4 })], [53, GD]] } }); } },
-  // Gorrok : la prise et les lancers de Ganondorf (prise 8-10, finie à 38 ; en courant 10, finie à 46 ; avant : un coup de poing puis le
+  // Gorrok : la prise et les lancers du modèle (prise 8-10, finie à 38 ; en courant 10, finie à 46 ; avant : un coup de poing puis le
   // lancer à 11 ; arrière : un coup de coude derrière, lancé à 12 ; haut : un coup qui le soulève à 11 ; bas : plaqué au sol à 23) ;
   // ses autres coups sont dans 45-signes.js
   gorrok: { arch: 'heavy', tempo: 1.22, pum: { d: 1.6, cd: 14 }, mv: (C, b, dm) => { const G = P({ t: 30, x: 12, a1: 40, e1: 30, a2: 46, e2: 6, w: 90, l1: -26, k1: 16, l2: 34, k2: 24 }), GD = P(STYLE.gorrok.idle(0));
@@ -141,10 +141,10 @@ const MOVES = {
     const S = (...a) => { const q = A({ a2: 30, e2: 52, sa: 180 }, ...a); q.w = q.sa - (q.a2 + q.e2 + (q.t || 0) * 0.6); delete q.sa; return P(q); };
     const ST = { l1: -30, k1: 16, l2: 34, k2: 24 }, LG = { y: 20, l1: -44, k1: 6, l2: 50, k2: 50 };
     const G = S({ t: 24, x: 16, a1: 76, e1: 6 }, ST);
-    const gm = grabMv(C, { s: 7, act: 1, f: 38, r: 0.1, hand: 'w1', pose: G });  // Palutena : la prise sort à 7, en courant à 10
+    const gm = grabMv(C, { s: 7, act: 1, f: 38, r: 0.1, hand: 'w1', pose: G });  // le modèle : la prise sort à 7, en courant à 10
     gm.dgrab = Object.assign({}, gm.dgrab, { pose: gm.dgrab.pose.map(([f, q, e], i) => [f, i === 1 ? Object.assign({}, q, { y: q.y + 5 }) : q, e]) });
     return Object.assign(gm, rapidJab(C, b, dm, 'a'), {
-      // les lancers de Palutena, raccourcis (retour de Nolan : ceux de Palutena, lâchés à 17-25 images, semblaient figer le jeu) et donnés au bâton
+      // les lancers du modèle, raccourcis (retour de Nolan : ceux du modèle, lâchés à 17-25 images, semblaient figer le jeu) et donnés au bâton
       // avant : elle arme le bâton puis le balaie devant elle, l'éclat le repousse (12)
       fthrow: { f: 36, thr: { f: 12, d: 9, a: 45, b: 60, g: 60, t: 'a' }, pose: [[0, G], [6, S({ t: -10, x: -4, a1: 60, e1: 60, a2: 150, e2: 30, sa: 200 }, ST)], [12, S({ t: 22, x: 12, a1: 70, e1: 40, a2: 96, e2: 0, sa: 90 }, LG), 'o'],
         [18, S({ t: 20, x: 12, a1: 70, e1: 40, a2: 90, e2: 4, sa: 84 }, LG)], [36, GD]] },
@@ -160,10 +160,10 @@ const MOVES = {
         pose: [[0, G], [8, S({ t: -6, h: -8, a1: 120, e1: 30, a2: 160, e2: 10, sa: 190 }, ST)], [16, S({ t: 34, a1: 60, e1: 20, a2: 60, e2: 0, sa: 20 }, LG, { y: 34 }), 'o'], [22, S({ t: 32, a1: 62, e1: 20, a2: 62, e2: 4, sa: 22 }, LG, { y: 34 })], [38, GD]] } }); } },
   volt: { arch: 'fighter', tempo: 1.05, pum: { d: 1.3, cd: 12, t: 'e' }, mv: (C, b, dm) => { const GD = P(STYLE.volt.idle(0)), A = (...a) => P(Object.assign({}, ...a));
     const ST = { l1: -24, k1: 14, l2: 28, k2: 18 }, LG = { y: 22, l1: -46, k1: 6, l2: 52, k2: 50 }, G = A({ t: 26, x: 18, a1: 30, e1: 70, a2: 72, e2: 6 }, ST);
-    const gm = grabMv(C, { s: 6, act: 1, f: 36, r: 0.12, pose: G });  // la prise de Mega Man : elle sort à 6, en courant à 9
+    const gm = grabMv(C, { s: 6, act: 1, f: 36, r: 0.12, pose: G });  // la prise du modèle : elle sort à 6, en courant à 9
     gm.dgrab = Object.assign({}, gm.dgrab, { pose: gm.dgrab.pose.map(([f, q, e], i) => [f, i === 1 ? Object.assign({}, q, { y: q.y + 6 }) : q, e]) });
     return Object.assign(gm, {
-      // les lancers de Mega Man ; avant : un direct du poing qui le repousse (10)
+      // les lancers du modèle ; avant : un direct du poing qui le repousse (10)
       fthrow: { f: 31, thr: { f: 10, d: 8, a: 45, b: 60, g: 66, t: 'e' }, pose: [[0, G], [6, A({ t: -6, x: -4, a1: 40, e1: 90, a2: 30, e2: 120 }, ST)], [10, A({ t: 26, x: 16, a1: -30, e1: 40, a2: 88, e2: 0 }, LG), 'o'], [16, A({ t: 24, x: 16, a1: -30, e1: 40, a2: 86, e2: 4 }, LG)], [31, GD]] },
       // arrière : il le fait passer par-dessus sa tête et le plaque derrière lui (18)
       bthrow: { f: 42, thr: { f: 18, d: 11, a: 45, b: 60, g: 78, t: 'e', at: f => [Math.cos(Math.min(1, f / 16) * Math.PI) * 0.95, Math.sin(Math.min(1, f / 16) * Math.PI) * 90] },
@@ -181,13 +181,13 @@ const MOVES = {
     jab3: tune(b.jab3, {}, [hit(6, 8, ['f2', 'k2'], C.h * 0.1, 5 * dm, 45, 58, 95, { t: 'f' })]),
     fthrow: thrw(b, 'fthrow', { d: 9, a: 40, b: 65, g: 60, t: 'f' }), bthrow: thrw(b, 'bthrow', { d: 9, a: 45, b: 58, g: 76, t: 'f' }),
     uthrow: thrw(b, 'uthrow', { d: 7, a: 90, b: 65, g: 55 }), dthrow: thrw(b, 'dthrow', { d: 6, a: 85, b: 45, g: 35, t: 'f' }) }) },
-  morgane: { arch: 'heavy', tempo: 1.1, pum: { d: 2.2, cd: 12, t: 'w' }, mv: (C, b) => Object.assign(grabMv(C, { s: 9, act: 1, f: 36, r: 0.11 }), {  // prise et lancers de Cloud (ultimateframedata) : prise 9-10, finie à 36
+  morgane: { arch: 'heavy', tempo: 1.1, pum: { d: 2.2, cd: 12, t: 'w' }, mv: (C, b) => Object.assign(grabMv(C, { s: 9, act: 1, f: 36, r: 0.11 }), {  // prise et lancers du modèle : prise 9-10, finie à 36
     fsmash: tune(b.fsmash, {}, b.fsmash.hits.map(h => Object.assign({}, h, { d: h.d * 1.1, b: h.b + 4 }))),  // l'ancre : lente et très lourde
     dair: tune(b.dair, {}, b.dair.hits.map((h, i) => Object.assign({}, h, i ? {} : { b: h.b + 8, d: h.d + 2 }))),
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 9, d: 3, a: 45, b: 62, g: 70, pre: [[7, 4]] }), { f: 35 }), bthrow: Object.assign(thrw(b, 'bthrow', { f: 15, d: 3, a: 45, b: 60, g: 84, pre: [[13, 3]] }), { f: 31 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 15, d: 4, a: 90, b: 66, g: 66, pre: [[8, 2], [13, 2.5]] }), { f: 50 }), dthrow: Object.assign(thrw(b, 'dthrow', { f: 18, d: 7, a: 70, b: 60, g: 50, t: 'w' }), { f: 43 }) }) },
   // Nyx : ses mains deviennent de grandes griffes d'ombre quand elle frappe ; les coups touchent sur toute la griffe
-  // Nyx (Mewtwo) : prise 7-8 (finie à 39), en courant 10 ; lancers de Mewtwo : avant = elle le jette puis tire cinq petites boules d'ombre,
+  // Nyx : prise 7-8 (finie à 39), en courant 10 ; lancers du modèle : avant = elle le jette puis tire cinq petites boules d'ombre,
   // arrière 30, haut 43 (le lancer qui éjecte), bas 16 puis 18. Les coups normaux sont dans 45-signes.js (SIG.nyx).
   nyx: { arch: 'fighter', tempo: 1, pum: { d: 1.3, cd: 6, t: 'd' }, mv: (C, b, dm) => Object.assign(grabMv(C, { s: 7, f: 39, r: 0.11 }), rapidJab(C, b, dm, 'd'), {
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 19, d: 3, a: 45, b: 50, g: 40, t: 'd' }), { f: 81,
@@ -195,13 +195,13 @@ const MOVES = {
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 30, d: 10, a: 45, b: 60, g: 74, t: 'd' }), { f: 54 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 43, d: 12, a: 90, b: 70, g: 92, t: 'd' }), { f: 79 }),
     dthrow: Object.assign(thrw(b, 'dthrow', { f: 18, d: 5, a: 75, b: 60, g: 45, pre: [[16, 4]], t: 'd' }), { f: 41 }) }) },
-  // Pip : la prise et les lancers de Falco (prise 6, finie à 34 ; lancers : un coup puis le lancer)
+  // Pip : la prise et les lancers du modèle (prise 6, finie à 34 ; lancers : un coup puis le lancer)
   pip: { arch: 'light', tempo: 0.85, pum: { d: 1.3, cd: 5 }, mv: (C, b, dm) => Object.assign(grabMv(C, { s: 6, f: 34, r: 0.13 }), rapidJab(C, b, dm, 'v'), {
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 12, d: 3, a: 45, b: 60, g: 60, pre: [[10, 4]] }), { f: 33 }),
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 11, d: 3, a: 45, b: 60, g: 75, pre: [[9, 6]] }), { f: 41 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 9, d: 4, a: 90, b: 70, g: 70, pre: [[7, 4]] }), { f: 38 }),
     dthrow: Object.assign(thrw(b, 'dthrow', { f: 33, d: 3, a: 80, b: 60, g: 45, pre: [[26, 2]] }), { f: 43 }) }) },
-  // Sable : la prise au fouet plasma de ZSS (longue, 15-25) et ses lancers
+  // Sable : la prise au fouet plasma du modèle (longue, 15-25) et ses lancers
   sable: { arch: 'light', tempo: 1, pum: { d: 1.3, cd: 5 }, mv: (C, b) => Object.assign(grabMv(C, { s: 15, act: 10, f: 58, dx: 110, r: 0.12, teth: 'm' }), {
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 9, d: 4, a: 33, b: 58, g: 75, pre: [[8, 5]], t: 'e' }), { f: 39 }),
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 11, d: 6, a: 45, b: 72, g: 45, pre: [[9, 2]], t: 'e' }), { f: 47 }),

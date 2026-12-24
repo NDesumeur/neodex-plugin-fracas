@@ -101,7 +101,13 @@ function netAttach(A, ctx) {
     else if (m.t === 'salon') toLobby();
     else if (m.t === 'pong') N.rtt = performance.now() - m.at;
     else if (m.t === 'pick' && A.scr === 'select') { const s = A.slots[1 - N.me]; s.cur = clamp(m.cur | 0, 0, CHARS.length - 1); s.ci = clamp(m.ci | 0, 0, CHARS.length - 1); s.pal = clamp(m.pal | 0, 0, npal(s.ci) - 1); s.ready = !!m.ready; if (typeof m.pn === 'string') N.pname = m.pn.slice(0, 16); }
-    else if (m.t === 'go' && !N.host) { A.stg = m.cfg.st; A.stocks = m.cfg.stocks; A.slots.forEach((s, i) => { s.ci = m.cfg.ps[i].ci; s.ready = true; }); A.slots.forEach((s, i) => s.pal = clamp(m.pal[i] | 0, 0, npal(s.ci) - 1)); startNet(m.cfg, m.pal); }
+    else if (m.t === 'go' && !N.host) { if (N.play && N.play.seed === (m.cfg.seed | 0)) return; A.stg = m.cfg.st; A.stocks = m.cfg.stocks; A.slots.forEach((s, i) => { s.ci = m.cfg.ps[i].ci; s.ready = true; }); A.slots.forEach((s, i) => s.pal = clamp(m.pal[i] | 0, 0, npal(s.ci) - 1)); startNet(m.cfg, m.pal); }
+    else if (m.t === 'stg' && !N.host && !N.play && (A.scr === 'select' || A.scr === 'stage')) {  // l'invité voit l'hôte choisir l'arène, le mode et le nombre
+      const st = clamp(m.st | 0, 0, STAGES.length - 1); if (st !== A.stg && A.scr === 'stage') sfx('move');
+      A.stg = st; A.gm = clamp(m.gm | 0, 0, 3); A.stocks = clamp(m.stocks | 0, 1, 5); A.mins = clamp(m.mins | 0, 1, 5); A.evt = m.evt ? 1 : 0;
+      if (m.s === 'stage' && A.scr === 'select') go(A, 'stage'); else if (m.s === 'select' && A.scr === 'stage') go(A, 'select'); }
+    else if (m.t === 'pret' && N.host && N.play) { if (N.play.wait) { if (!N.play.startAt) N.play.startAt = performance.now() + N.rtt / 2; } tx({ t: 'top', seed: N.play.seed }); }
+    else if (m.t === 'top' && !N.host && N.play && N.play.wait && (m.seed | 0) === N.play.seed) N.play.wait = false;
     else if (m.t === 'in' && N.play) netPlayRecv(N.play, m);
     else if (m.t === 'rs' && N.play) tx(netPacket(N.play, m.from | 0));
     else if (m.t === 'again') { N.themAgain = true; if (N.host && N.again) hostGo(); }
@@ -116,9 +122,18 @@ function netAttach(A, ctx) {
   function startNet(cfg, pal) {
     cfg = cfgSafe(cfg); A.pal = pal.map((x, i) => clamp(x | 0, 0, npal(cfg.ps[i].ci) - 1));
     startMatch(A, cfg); A.S = newMatch(cfg); A.cfg = cfg; N.play = netPlayNew(A.S, N.me); N.again = N.themAgain = false; N.rcode = netReCode(cfg.seed);
+    // le départ ensemble : chaque PC prépare la partie (le plus long), l'invité dit « prêt », l'hôte répond « top » et part une demi-latence plus
+    // tard, l'invité part en recevant « top » : le « 3, 2, 1 » commence au même moment sur les deux écrans (avant, l'invité partait en retard)
+    N.play.wait = true; N.play.seed = cfg.seed | 0; N.play.startAt = 0; N.play.waitN = 0; N.lastRx = performance.now();
   }
   function hostGo() { const cfg = cfgSafe({ st: A.stg, stocks: A.stocks, mode: MODES[A.gm], min: A.mins, evt: A.evt, seed: (Math.random() * 1e9) | 0, ps: A.slots.map(s => ({ ci: s.ci })) }); const pal = A.slots.map(s => s.pal); tx({ t: 'go', cfg, pal }); startNet(cfg, pal); }
   A.netGo = () => { if (N.host) hostGo(); };
+  // l'hôte envoie l'écran (choix des persos ou de l'arène) et ses réglages à chaque changement, et toutes les demi-secondes (un message peut se perdre)
+  A.netSync = () => {
+    if (A.mode !== 'net' || !N.open || !N.host || N.play || (A.scr !== 'select' && A.scr !== 'stage')) return;
+    const o = { t: 'stg', s: A.scr, st: A.stg, gm: A.gm, stocks: A.stocks, mins: A.mins, evt: A.evt }, k = JSON.stringify(o);
+    if (k !== N.stgK || ++N.stgN % 30 === 0) { N.stgK = k; N.stgN = 0; tx(o); }
+  };
   A.netAgain = () => { if (N.again) return; N.again = true; sfx('ok'); tx({ t: 'again' }); if (N.host && N.themAgain) hostGo(); };
   A.netLeave = () => { tx({ t: 'bye' }); close(); };
   // à chaque image de la partie
@@ -126,7 +141,12 @@ function netAttach(A, ctx) {
     const P = N.play; if (!P) return;
     const now = performance.now();
     if (N.state === 're') { if (now - N.reAt > 25000) close(A.tr('Ton ami ne répond plus.')); return; }  // la partie attend la reconnexion
-    if (now - N.lastRx > 2500) { lost(); return; }
+    if (now - N.lastRx > (P.wait ? 8000 : 2500)) { lost(); return; }  // au départ, l'autre PC peut mettre un moment à préparer la partie
+    if (P.wait) {  // le départ ensemble (voir startNet) ; les messages peuvent se perdre : on les redit toutes les 6 images
+      if (N.host) { if (P.startAt && now >= P.startAt) P.wait = false; else if (P.waitN++ % 6 === 0) tx({ t: 'go', cfg: A.cfg, pal: A.pal }); }
+      else if (P.waitN++ % 6 === 0) tx({ t: 'pret' });
+      if (P.wait) { if (P.waitN % 30 === 0) tx({ t: 'ping', at: now }); return; }
+    }
     netPlayTick(P, local, () => tx(netPacket(P)), N.rtt / 2 / (1000 / 60));
     if (P.f - P.lastR > NET_MAXAHEAD && P.stall % 30 === 1) tx({ t: 'rs', from: P.lastR + 1 });  // des touches manquent depuis longtemps : on les redemande
     A.S = P.S;
@@ -144,6 +164,12 @@ function netAttach(A, ctx) {
       const r = await room.create('hôte'); N.code = r.code; N.state = 'wait';
       say(A.tr('Code de la partie : ') + r.code + ' · ' + A.tr('donne-le à ton ami. En attente…'));
     } catch (e) { say(A.tr('Impossible de créer la partie : ') + (e.message || e)); }
+  };
+  // une invitation d'un ami (bouton « Inviter » de NeoDex) : on va sur l'écran En ligne et on rejoint tout seul
+  A.netInvite = async () => {
+    let c = null; try { c = room && room.invitation ? await room.invitation() : null; } catch {}
+    if (!c || N.open) return;
+    A.mode = 'net'; A.pause = false; go(A, 'online'); A.netUI(true); A.netJoin(c);
   };
   A.netJoin = async code => {
     if (!room) return say(A.tr("Le jeu en ligne demande une version récente de NeoDex."));

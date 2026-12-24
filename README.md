@@ -39,15 +39,15 @@ Chaque combattant a **26 coups** : trois coups de base enchaînés, trois attaqu
 - **Chute amortie** : bouclier juste avant de toucher le sol après un coup, sur place ou en roulant.
 - **Plateformes** traversables par en dessous, et en tenant bas. **Chute rapide** en l'air.
 - **Smashs** : direction et attaque d'un coup sec, ou le stick droit ; on les charge en gardant appuyé.
-- **Touches gardées en mémoire** quelques images, comme dans Smash : un coup appuyé un peu trop tôt (pendant une retombée, un arrêt sur coup, la fin d'un autre coup) sort dès que le combattant peut agir.
+- **Touches gardées en mémoire** quelques images : un coup appuyé un peu trop tôt (pendant une retombée, un arrêt sur coup, la fin d'un autre coup) sort dès que le combattant peut agir.
 - **Petit saut** : saut et attaque ensemble, le coup aérien sort tout de suite. Au clavier, le haut ne fait pas sauter : il sert aux coups vers le haut.
 - **Bouclier parfait** : lever le bouclier moins de 5 images avant le coup ; il ne s'use pas, ne recule pas, et on agit tout de suite pendant que l'attaquant reste figé.
-- **Comme dans Smash** : un coup répété s'use (moins de dégâts, un coup neuf en fait un peu plus), la rage (plus on a de pourcentage, plus on éjecte fort), le SDI (coups de stick pendant l'arrêt sur coup pour se décaler), accroupi on recule moins, deux coups au sol qui se croisent s'entrechoquent, et on peut couper une grosse éjection au bout de 40 images.
+- **Comme dans les jeux de combat à plateformes** : un coup répété s'use (moins de dégâts, un coup neuf en fait un peu plus), la rage (plus on a de pourcentage, plus on éjecte fort), le SDI (coups de stick pendant l'arrêt sur coup pour se décaler), accroupi on recule moins, deux coups au sol qui se croisent s'entrechoquent, et on peut couper une grosse éjection au bout de 40 images.
 - **Saut sur la tête** : sauter juste au-dessus d'un adversaire rebondit sur lui sans user le double saut ; il reste plié (au sol) ou plaqué vers le bas (en l'air).
 - **Demi-tour en courant** : sauter pendant le demi-tour part dos au sens de la course (pour un coup arrière) ; aller-retour rapide en début de course.
 - **Bouclier incliné** : la bulle suit le stick et rétrécit en s'usant ; un coup qui passe hors de la bulle touche le corps.
 - **Rebord** : de moins en moins invincible à chaque reprise sans toucher le sol ; celui qui l'attrape éjecte celui qui y était.
-- **Images des coups** d'après Smash Ultimate selon le type de perso (épée, combattant, léger, lourd).
+- **Images des coups** réglées selon le type de perso (épée, combattant, léger, lourd).
 - **Parade** : lâcher le bouclier juste avant un coup ; aucun dégât, et l'attaquant reste figé plus longtemps. On sort aussi du bouclier par un saut, une prise, le spécial ou le smash vers le haut.
 - **On ne se traverse pas** : au sol, deux combattants se repoussent (les roulades passent derrière).
 - **Chaque combattant a son rythme** (un lourd frappe plus tard et plus fort), sa prise (Morgane attrape de loin avec sa chaîne, Astra et Nyx avec leur magie, Volt avec sa pince), ses coups pendant la prise et ses lancers, et quelques coups à lui : enchaînement rapide de Lyse et Volt, pointe de l'épée de Kael plus forte, Gorrok qui encaisse pendant l'élan de ses smashs, double coup de pied de Brasa.

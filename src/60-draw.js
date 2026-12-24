@@ -199,7 +199,7 @@ function blade(g, j, len, w, D, col, opt = {}) {
   }
   if (opt.anchor && D.sil) {
     const an = Math.atan2(d[1], d[0]), top = [h[0] - d[0] * len * 0.12, h[1] - d[1] * len * 0.12];
-    // l'épée-ancre de Morgane : une large lame (comme la grande épée de Cloud) qui finit en couronne d'ancre
+    // l'épée-ancre de Morgane : une large lame qui finit en couronne d'ancre
     const bw0 = 11, bw1 = 9, b0 = [h[0] + d[0] * len * 0.14, h[1] + d[1] * len * 0.14], b1 = [tip[0] - d[0] * 6, tip[1] - d[1] * 6];
     g.fillStyle = SIL.dark; capsule(g, top, b0, 5, 5); g.fill();
     g.beginPath(); g.moveTo(b0[0] + n[0] * bw0, b0[1] + n[1] * bw0); g.lineTo(b1[0] + n[0] * bw1, b1[1] + n[1] * bw1); g.lineTo(b1[0] - n[0] * bw1, b1[1] - n[1] * bw1); g.lineTo(b0[0] - n[0] * bw0, b0[1] - n[1] * bw0); g.closePath(); g.fill();

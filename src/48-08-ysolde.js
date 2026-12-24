@@ -1,11 +1,11 @@
 // 18. Ysolde, archère des cimes : agile, elle tient l'adversaire à distance. Son arc a des branches tranchantes (l'arme, wpn : la
 // branche du haut, celle du bas est dessinée en miroir) ; de près elle frappe avec l'arc et donne des coups de pied.
-// Refaite sur Pit (choix de Nolan, 30/11) : la flèche tendue, le poing d'assaut, l'envol, les gardiens. Quatre sauts.
+// Refaite sur un modèle (choix de Nolan, 30/11) : la flèche tendue, le poing d'assaut, l'envol, les gardiens. Quatre sauts.
 const YS = o => P(Object.assign({ t: 4, a1: 40, e1: 60, a2: 70, e2: 30, w: 80 }, o));  // l'arc tenu droit devant elle
 const YB = (a2, o) => YS(Object.assign({ e2: 0, w: 0 }, o, { a2 }));  // l'arc couché dans le prolongement du bras, comme une lame
 MOVES.ysolde = { arch: 'light', tempo: 0.94, pum: { d: 1.2, cd: 7 }, mv: (C, b, dm) => { const R = C.h * 0.115, N = { t: 'n' }, TP = ['tip', 'mid'], T = TUCK;
   const A = o => YS(Object.assign({}, T, o));
-  // les coups de Pit (Smash Ultimate), image par image ; les deux branches tranchantes de son arc font ses lames
+  // les coups du modèle, image par image ; les deux branches tranchantes de son arc font ses lames
   return Object.assign(grabMv(C, { s: 6, f: 34, r: 0.1 }), {
     jab: { f: 25, exact: 1, nx: 'jab2', nw: 9, pose: [[0, P()], [3, YS({ a2: 50, e2: 70, t: 2 })], [4, YB(76, { t: 16, x: 6 }), 'o'], [7, YB(74, { t: 16, x: 6 })], [25, P()]], hits: [hit(4, 5, TP.concat(['w2']), R * 1.1, 2 * dm, 361, 22, 20, N)] },
     jab2: { f: 29, exact: 1, nx: 'jab3', nw: 10, pose: [[0, YB(74, { t: 16, x: 6 })], [3, YB(150, { t: 6 })], [5, YB(60, { t: 18, x: 8 }), 'o'], [9, YB(58, { t: 18, x: 8 })], [29, P()]], hits: [hit(5, 6, TP.concat(['w2']), R * 1.1, 2 * dm, 361, 22, 20, N)] },
@@ -58,13 +58,13 @@ const YDRAW = YS({ t: 2, a1: 88, e1: 150, a2: 90, e2: 0, w: 90 });
 mk({ id: 'ysolde', bal: 1.17, nom: 'Ysolde', titre: 'Archère des cimes', h: 166, r: 23, w: 80, wpn: 58, walk: 6.6, run: 11.6, dash: 12.4, air: 8.6, aacc: 0.55, grav: 0.62, fall: 10.5, ffall: 16, jv: 17, shv: 11.5, djv: 14, jumps: 4, roll: 9.2,
   hurt: { leg: 0.1, arm: 0.07 }, bones: { thigh: 0.27, shin: 0.27, torso: 0.28, head: 0.12, ua: 0.17, fa: 0.17 }, kit: { dm: 1, el: 'n' },
   spec: {
-    // FLÈCHE TENDUE (l'arc de Palutena) : garder B pour tendre la corde (plus vite et plus fort) ; stick en haut : elle tire vers le ciel
+    // FLÈCHE TENDUE : garder B pour tendre la corde (plus vite et plus fort) ; stick en haut : elle tire vers le ciel
     nspec: { f: 46, exact: 1, chg: 10, chgB: 1, air: 1, ll: 12, pose: [[0, P()], [6, YS({ t: 2, a1: 90, e1: 30, a2: 90, e2: 0, w: 90 })], [10, YDRAW, 'o'], [16, YS({ t: 2, a1: 40, e1: 20, a2: 90, e2: 0, w: 90 }), 'o'], [26, YS({ t: 2, a1: 36, e1: 24, a2: 88, e2: 2, w: 90 })], [46, P()]],
       on: (S, F, f, K) => { if (f === 11) { const c = Math.min(1, F.chg / 60), up = K.sy < -0.5; spawnProj(S, F, { k: 'arrow', dx: up ? 10 : 60, dy: up ? -170 : -108, vx: up ? 1 : 15 + c * 9, vy: up ? -(15 + c * 9) : -0.6, g: up ? 0 : 0.09 - c * 0.06, life: 56, r: 12, d: 3.2 + c * 5.4, a: up ? 88 : 38, b: 34 + c * 20, kg: 40 + c * 30 }); } } },
     // FLÈCHE ÉCLATANTE (l'ancien côté B, repris à la demande de Nolan) : une flèche tirée en cloche, qui éclate là où elle tombe
     sspec: { f: 46, air: 1, ll: 14, pose: [[0, P()], [6, YS({ t: -4, a1: 120, e1: 120, a2: 130, e2: 0, w: 90 })], [12, YS({ t: -6, a1: 130, e1: 140, a2: 128, e2: 0, w: 90 }), 'o'], [16, YS({ t: -6, a1: 80, e1: 30, a2: 128, e2: 0, w: 90 }), 'o'], [46, P()]],
       on: (S, F, f) => { if (f === 13) spawnProj(S, F, { k: 'arrowx', dx: 40, dy: -140, vx: 10, vy: -9.5, g: 0.42, life: 80, r: 13, d: 4, a: 40, b: 30, kg: 30, boom: { r: 68, d: 9, a: 50, b: 44, kg: 62 } }); } },
-    // ENVOL (Vol des anges) : elle part tout droit dans la direction du stick (pas vers le bas), intouchable au départ ; puis sans défense
+    // ENVOL : elle part tout droit dans la direction du stick (pas vers le bas), intouchable au départ ; puis sans défense
     uspec: { f: 46, exact: 1, air: 1, help: 1, hll: 22, lg: 8, lgUp: 1, pose: [[0, YS({ y: 16, t: 10 })], [9, YS({ y: -8, t: -6, a1: 150, e1: 20, a2: 170, e2: 0, w: 90, l1: -10, k1: 50, l2: 30, k2: 90 }), 'o'], [46, YS({ t: -6, a1: 150, e1: 20, a2: 170, e2: 0, w: 90 })]],
       on: (S, F, f, K) => { if (f < 9) { if (F.gnd < 0) F.vy = Math.min(F.vy, 1); return; }
         if (f === 9) { let x = K.sx, y = K.sy; if (Math.hypot(x, y) < 0.4 || y > 0.1) { x = Math.hypot(x, y) < 0.4 ? 0 : x; y = y > 0.1 ? 0 : -1; } const d = Math.hypot(x, y) || 1; F.m.dx = x / d; F.m.dy = y / d; toAir(F); F.ff = 0; if (x) F.face = sgn(x); evt(S, { t: 'gust', x: F.x, y: F.y - 60, r: 50 }); }

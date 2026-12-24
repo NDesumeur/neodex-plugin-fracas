@@ -44,7 +44,7 @@ function tryShot(ci, key, d) {
   X.startMove(S, A, key);  // au sol (les spéciaux marchent au sol comme en l'air)
   for (let k = 0; k < 150; k++) {
     B.inv = 0;
-    X.step(S, [M.chgT && k === 30 ? { x: 0, y: 0, cx: 0, cy: 0, b: X.B_B } : X.NOIN, X.NOIN]);  // la charge à la Samus : B encore pour tirer
+    X.step(S, [M.chgT && k === 30 ? { x: 0, y: 0, cx: 0, cy: 0, b: X.B_B } : X.NOIN, X.NOIN]);  // la charge à la manière du modèle : B encore pour tirer
     if (S.ev.some(e => e.f === S.f - 1 && e.t === 'hit' && e.p === 0 && e.q === 1)) return true;
   }
   return false;

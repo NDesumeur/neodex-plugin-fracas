@@ -1,21 +1,21 @@
 // 20. Octave, pieuvre des abysses : un grand manteau mou au-dessus de deux yeux, huit tentacules. Il avance sur un faisceau de
 // tentacules (body 'tail' : hip → k1 → f1) et frappe avec les deux plus longs (les bras ; l'arme, wpn, prolonge celui de devant).
 // Ses coups sont longs et touchent plusieurs fois. Trois sauts, il flotte un peu.
-// Refait sur Mr. Game & Watch (choix de Nolan, 30/11) : cuisine, la rafale de tentacules (à la place du juge), le trampoline et le parachute, le seau d'encre.
+// Refait sur un modèle (choix de Nolan, 30/11) : cuisine, la rafale de tentacules (à la place du juge), le trampoline et le parachute, le seau d'encre.
 const OC = (a2, o) => P(Object.assign({ y: 0, t: 6, l1: -8, k1: 24, a1: -30, e1: 60, e2: 0, w: 0 }, o, { a2 }));  // le tentacule de devant tendu dans l'angle a2
 const OCL = { y: 20, t: 22, l1: -50, k1: 70 };  // tassé, le faisceau couché derrière
 MOVES.octave = { arch: 'fighter', tempo: 1, pum: { d: 1.6, cd: 9, t: 'w' }, mv: (C, b, dm) => { const R = C.h * 0.1, W = { t: 'w' }, TP = ['tip', 'mid'], TW = ['tip', 'mid', 'w2'], T = TUCK;
   const low = o => Object.assign({}, OCL, o), A = (a, o) => OC(a, Object.assign({}, T, o));
   // des petites touches qui gardent l'adversaire dedans (il monte un peu, sans partir), puis le coup final
   const keep = (s, e, ev, at, r, d, a, ln) => multi(s, e, ev, at, r, d, a ?? 86, 24, 0, Object.assign({ ln: ln || 1 }, W));  // ln 2 : ramené contre son corps (les tentacules tournent autour)
-  // les coups de Mr. Game & Watch (Smash Ultimate), image par image ; ses tentacules font les objets (torche, tortue, cloche…)
+  // les coups du modèle, image par image ; ses tentacules font les objets (torche, tortue, cloche…)
   return Object.assign(grabMv(C, { s: 6, f: 34, dx: 70, r: 0.12, teth: 'r', pose: OC(70, { t: 14, x: 8 }) }), {  // la prise : un tentacule qui part attraper loin
     jab: { f: 15, exact: 1, nx: 'jab2', nw: 8, pose: [[0, P()], [3, OC(130, { t: 2 })], [4, OC(76, { t: 14, x: 6 }), 'o'], [7, OC(74, { t: 14, x: 6 })], [15, P()]], hits: [hit(4, 5, TP, R * 1.1, 3 * dm, 361, 22, 20, W)] },
     // les tentacules pompent devant lui, plusieurs petits coups
     jab2: { f: 22, exact: 1, nx: 'jab3', nw: 18, pose: [[0, OC(74, { t: 14, x: 6 })], [5, OC(90, { t: 14, x: 8, a1: 60, e1: 0 }), 'o'], [8, OC(60, { t: 14, x: 6, a1: 90, e1: 0 }), 'lin'], [11, OC(90, { t: 14, x: 8, a1: 60, e1: 0 }), 'lin'], [14, OC(60, { t: 14, x: 6, a1: 90, e1: 0 }), 'lin'], [17, OC(90, { t: 14, x: 8, a1: 60, e1: 0 }), 'lin'], [22, P()]],
       hits: multi(5, 17, 6, TW.concat(['w1']), R * 1.2, 0.8 * dm, 361, 10, 0, Object.assign({ w: 20 }, W)) },
     jab3: { f: 34, exact: 1, pose: [[0, OC(90, { t: 14 })], [3, OC(150, { t: -6 })], [5, OC(84, { t: 20, x: 12, a1: 84, e1: 0 }), 'o'], [10, OC(84, { t: 20, x: 12, a1: 84, e1: 0 })], [34, P()]], hits: [hit(5, 6, TW.concat(['w1']), R * 1.3, 3 * dm, 361, 50, 120, W)] },
-    // un coup de griffe du grand tentacule (le lion de Game & Watch) qui reste dehors un moment
+    // un coup de griffe du grand tentacule qui reste dehors un moment
     ftilt: { f: 37, exact: 1, pose: [[0, P()], [5, OC(160, { t: -6 })], [8, OC(80, { t: 18, x: 12 }), 'o'], [20, OC(76, { t: 18, x: 12 })], [37, P()]],
       hits: [hit(8, 9, TW, R * 1.3, 12 * dm, 361, 40, 90, W), hit(10, 20, TW, R * 1.1, 6 * dm, 361, 30, 70, Object.assign({ id: 1 }, W))] },
     // deux tentacules agitent des drapeaux au-dessus de lui, deux fois
@@ -63,7 +63,7 @@ mk({ id: 'octave', bal: 1.04, alc: 1, nom: 'Octave', titre: 'Pieuvre des abysses
   hurt: { leg: 0.1, arm: 0.07 }, bones: { thigh: 0.24, shin: 0.3, torso: 0.16, head: 0.17, ua: 0.17, fa: 0.17 }, kit: { dm: 1, el: 'w' },
   pz: { crouch: () => OC(30, OCL), jsq: () => OC(30, { y: 10, t: 10, l1: -30, k1: 50 }) },
   spec: {
-    // CUISINE (Chef) : il fait sauter deux boules d'encre en cloche devant lui avec son tentacule
+    // CUISINE : il fait sauter deux boules d'encre en cloche devant lui avec son tentacule
     nspec: { f: 54, exact: 1, air: 1, ll: 12, pose: [[0, P()], [12, OC(60, { t: 4, a1: 40, e1: 40 })], [18, OC(150, { t: -6, a1: 40, e1: 40 }), 'o'], [30, OC(150, { t: -6 })], [54, P()]],
       on: (S, F, f) => { if (f === 18) for (const [vx, vy] of [[6, -11], [9, -9]]) spawnProj(S, F, { k: 'ink', dx: 40, dy: -120, vx, vy, g: 0.55, life: 70, r: 13, d: 5, a: 50, b: 30, kg: 40, t: 'w' }); },
       hits: [hit(18, 20, ['tip', 'mid', 'w2'], 18, 5, 50, 40, 40, { t: 'w' })] },
@@ -76,7 +76,7 @@ mk({ id: 'octave', bal: 1.04, alc: 1, nom: 'Octave', titre: 'Pieuvre des abysses
     uspec: { f: 70, exact: 1, air: 1, once: 1, ia: 37, lg: 8, lgUp: 1, noPlant: 1, pose: [[0, OC(40, { y: 16, t: 10, l1: -40, k1: 70 })], [3, OC(170, { y: -10, t: -4, a1: 190, e1: 0, l1: 0, k1: 0 }), 'o'], [37, OC(178, { t: -4, a1: 182, e1: 0 })], [70, OC(178, { t: -4, a1: 182, e1: 0 })]],
       on: (S, F, f, K) => { if (f === 3) rise(F, 27, K.sx * 3); if (f >= 5 && f <= 13) F.inv = Math.max(F.inv, 1); if (f >= 37 && F.vy > 2.5) F.vy = 2.5; if (f >= 37) F.vx = lerp(F.vx, K.sx * 4, 0.1); },
       hits: [hit(3, 4, ['f1', 'k1', 'hd'], 32, 3, 80, 60, 40, { t: 'w' }), hit(9, 18, ['f1', 'k1', 'hd'], 28, 6, 80, 50, 60, { id: 1, t: 'w' })] },
-    // SEAU D'ENCRE (Oil Panic) : il tend un seau qui avale les tirs (3 au plus) ; plein, le bas B renverse tout d'un coup devant lui
+    // SEAU D'ENCRE : il tend un seau qui avale les tirs (3 au plus) ; plein, le bas B renverse tout d'un coup devant lui
     dspec: { f: 43, exact: 1, air: 1, ll: 12, noPlant: 1, abs: [6, 30], oil: 1, pose: [[0, P()], [6, OC(60, { t: 4, a1: 60, e1: 20 }), 'o'], [30, OC(60, { t: 4, a1: 60, e1: 20 })], [43, P()]],
       st: (S, F) => { if (F.oil >= 3) { const d = F.oilD; F.oil = F.oilD = 0; startMove(S, F, 'oilDump'); F.m.d = d; } },
       on: (S, F) => { if (F.gnd < 0) F.vy = Math.min(F.vy, 2.5); } },

@@ -1,8 +1,8 @@
 // 22. Mira, pilote de mécha (choix de Nolan, 30/11) : une enfant assise dans la cabine vitrée d'un gros robot à pattes. Le robot est
 // énorme et lourd : deux pinces mécaniques au bout des bras, des jambes de marcheur, une nacelle à missiles dans le dos.
-// Le corps et les coups de Bowser (Smash Ultimate, ultimateframedata) : mêmes images et mêmes dégâts. Bowser : poids 135,
+// Le corps et les coups du modèle : mêmes images et mêmes dégâts. le modèle : poids 135,
 // marche 0,90, course 1,97, élan 2,26, air 1,16, gravité 0,125, chute 1,77 / 2,83. Ses spéciaux sont à elle (Nolan n'aimait pas
-// ceux de Bowser) : poing-fusée, chenilles, hélico, dôme répulseur.
+// ceux du modèle) : poing-fusée, chenilles, hélico, dôme répulseur.
 const MI = o => P(Object.assign({ t: 6, h: 0, y: 18, l1: -16, k1: 40, l2: 18, k2: 42, a1: 30, e1: 50, a2: 44, e2: 46, w: 0 }, o));  // tassé sur ses pattes, les pinces devant
 const MIA = o => MI(Object.assign({ y: 0, l1: 10, k1: 90, l2: 30, k2: 90 }, o));  // en l'air, les pattes repliées
 STYLE.mira = {  // le mécha : large, il tangue d'une patte sur l'autre, les pinces qui s'ouvrent et se ferment
@@ -17,7 +17,7 @@ MOVES.mira = { arch: 'heavy', tempo: 1, pum: { d: 1.6, cd: 21, t: 'n' }, mv: (C,
     // jab : un coup de pince (7), puis l'autre pince qui cogne fort (9)
     jab: { f: 25, exact: 1, nx: 'jab2', nw: 10, pose: [[0, P()], [4, MI({ a2: 30, e2: 110, t: 2 })], [7, MI({ a2: 90, e2: 0, t: 16, x: 10 }), 'o'], [10, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [25, P()]], hits: [hit(7, 8, F2, R * 1.3, 4 * dm, 361, 30, 25, N)] },
     jab2: { f: 25, exact: 1, pose: [[0, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [5, MI({ a1: 40, e1: 120, t: 4 })], [9, MI({ a1: 92, e1: 0, a2: 40, e2: 90, t: 20, x: 14 }), 'o'], [12, MI({ a1: 90, e1: 4, a2: 40, e2: 90, t: 20, x: 14 })], [25, P()]], hits: [hit(9, 11, ['w1', 'e1'], R * 1.4, 7 * dm, 361, 60, 90, N)] },
-    jab3: { f: 25, exact: 1, pose: [[0, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [5, MI({ a1: 40, e1: 120, t: 4 })], [9, MI({ a1: 92, e1: 0, a2: 40, e2: 90, t: 20, x: 14 }), 'o'], [12, MI({ a1: 90, e1: 4, a2: 40, e2: 90, t: 20, x: 14 })], [25, P()]], hits: [hit(9, 11, ['w1', 'e1'], R * 1.4, 7 * dm, 361, 60, 90, N)] },  // (Bowser n'a que deux coups)
+    jab3: { f: 25, exact: 1, pose: [[0, MI({ a2: 88, e2: 4, t: 16, x: 10 })], [5, MI({ a1: 40, e1: 120, t: 4 })], [9, MI({ a1: 92, e1: 0, a2: 40, e2: 90, t: 20, x: 14 }), 'o'], [12, MI({ a1: 90, e1: 4, a2: 40, e2: 90, t: 20, x: 14 })], [25, P()]], hits: [hit(9, 11, ['w1', 'e1'], R * 1.4, 7 * dm, 361, 60, 90, N)] },  // (le modèle n'a que deux coups)
     // un grand coup de pince en arc devant lui (10-12)
     ftilt: { f: 37, exact: 1, pose: [[0, P()], [7, MI({ a2: 150, e2: 30, t: -6 })], [10, MI({ a2: 80, e2: 0, t: 20, x: 14 }), 'o'], [13, MI({ a2: 60, e2: 0, t: 22, x: 14 })], [37, P()]],
       hits: [hit(10, 12, F2, R * 1.5, 13 * dm, 361, 40, 90, N), hit(10, 12, ['hip'], R * 1.6, 11 * dm, 361, 40, 85, Object.assign({ dx: 50, dy: -60 }, N))] },

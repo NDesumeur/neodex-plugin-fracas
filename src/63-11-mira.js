@@ -18,7 +18,7 @@ SKINS.mira = { pals: [
     // la pince : deux mâchoires épaisses à dents, qui s'ouvrent au début des coups ; un vérin sur le poignet
     const claw = n => { if (n === 2 && mv === 'nspec' && af >= 14) return;  // partie en poing-fusée
       const w = j['w' + n], a = rad(j['fa' + n]), L = h * 2.3, op = mv && af < 8 ? 0.55 : 0.18 + Math.sin(t * 0.05 + n) * 0.06;
-      g.save(); g.translate(w[0], w[1]); g.rotate(-a); g.fillStyle = BLK;
+      g.save(); g.translate(w[0], w[1]); g.rotate(Math.PI / 2 - a); g.fillStyle = BLK;  // dans le sens de l'avant-bras (dirv : 0° = vers le bas, 90° = devant)
       g.beginPath(); g.roundRect(-h * 0.8, -h * 0.75, h * 1.2, h * 1.5, h * 0.3); g.fill();  // le poignet
       det(g, [[-h * 0.6, -h * 0.4], [h * 0.2, -h * 0.4]], 1.1); det(g, [[-h * 0.6, h * 0.4], [h * 0.2, h * 0.4]], 1.1);
       for (const s of [-1, 1]) { g.save(); g.rotate(s * op); g.fillStyle = BLK; g.beginPath(); g.moveTo(-h * 0.2, s * h * 0.3); g.quadraticCurveTo(L * 0.45, s * h * 1.15, L, s * h * 0.2);

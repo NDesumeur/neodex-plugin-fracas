@@ -1,8 +1,8 @@
 // 21. NeoMe, la mascotte de NeoDex : une grosse tête d'ombre à cornes aux yeux lumineux, un casque de musique, enfoncée dans une
-// coquille d'œuf brisée qu'elle ne quitte jamais. Les coups de Bowser Jr, image pour image, avec ses angles et ses éjections (ssbwiki :
-// recul de base b, croissance g, comme dans Smash) : la coquille tient le rôle du Koopa Clown, et ses armes (fourchette, langue,
+// coquille d'œuf brisée qu'elle ne quitte jamais. Les coups du modèle, image pour image, avec ses angles et ses éjections (
+// recul de base b, croissance g comme dans les jeux du genre) : la coquille tient le rôle du véhicule du modèle, et ses armes (fourchette, langue,
 // meuleuse, perceuses, hélice, boulets, gants, marteau) deviennent des notes de musique et des disques que ses pattes font apparaître
-// (le dessin les pose au bout de la patte, là où frappe le coup). Les chiffres de Bowser Jr (1 unité = 10,1 px) : poids 108, marche
+// (le dessin les pose au bout de la patte, là où frappe le coup). Les chiffres du modèle (1 unité = 10,1 px) : poids 108, marche
 // 0,924, course 1,566, air 1,134, chute 1,65 / 2,64, gravité 0,092 ; 2 sauts.
 // Les pattes au repos agrippent le bord de la coquille, de chaque côté.
 const NM = o => P(Object.assign({ y: -2, t: 4, l1: 0, k1: 8, a1: -110, e1: -10, a2: 115, e2: 10, w: 0 }, o));
@@ -64,7 +64,7 @@ MOVES.neome = { arch: 'heavy', tempo: 1, pum: { d: 1.3, cd: 5, t: 'n' }, mv: (C,
     // puis le coup final (39 : 2,5 %, 64°, 70 / 124) ; on peut dériver pendant
     dair: aer({ exact: 1, f: 56, ll: 14, on: NB([15, 24, 33, 39], 0, 10, 3, 12), pose: [[0, NM()], [8, NM({ a1: -150, a2: 150 })], [15, NM({ y: -4, a1: -20, e1: 0, a2: 10, e2: 0, w: 0 }), 'o'], [39, NM({ y: -4, a1: -22, e1: 2, a2: 8, e2: 2 })], [56, NM()]],
       hits: [15, 18, 21, 24, 27, 30, 33, 36].map((f, i) => lk(f, f + 1, ['hip'], 30, 1.5, i % 2 ? 96 : 270, 30, 10, 10 + i, { dy: 22 })).concat([hit(39, 39, ['hip'], 32, D(2.5), 64, 70, 124, { id: 20, dy: 22 })]) }),
-    // les lancers de Bowser Jr
+    // les lancers du modèle
     fthrow: Object.assign(thrw(b, 'fthrow', { f: 16, d: 7, a: 45, b: 60, g: 92, pre: [[14, 3]] }), { f: 34 }),
     bthrow: Object.assign(thrw(b, 'bthrow', { f: 24, d: 11, a: 45, b: 50, g: 70 }), { f: 50 }),
     uthrow: Object.assign(thrw(b, 'uthrow', { f: 18, d: 7, a: 75, b: 65, g: 60 }), { f: 37 }),
@@ -79,12 +79,12 @@ mk({ id: 'neome', bal: 0.89, nom: 'NeoMe', titre: 'Mascotte de NeoDex', body: 't
   hurt: { leg: 0.16, arm: 0.06 }, bones: { thigh: 0.06, shin: 0.06, torso: 0.2, head: 0.3, sw: 0.12, ua: 0.15, fa: 0.15 }, kit: { dm: 1, el: 'd' },
   pz: { crouch: () => NM({ y: 8, t: 16 }), jsq: () => NM({ y: 6, t: 10 }) },
   spec: {
-    // NOTE-BOULET (le canon du Koopa Clown) : B gardé charge (jusqu'à 60 images), une grosse note part lentement et retombe au bout ;
+    // NOTE-BOULET (le canon du véhicule du modèle) : B gardé charge (jusqu'à 60 images), une grosse note part lentement et retombe au bout ;
     // 10 % de près, 7 % au loin (20 % / 14 % chargée) ; 48°, 90 / 52
     nspec: { f: 50, chg: 20, chgB: 1, air: 1, ll: 14, land: () => {}, pose: [[0, NM()], [12, NM({ t: -10, x: -4, a1: -130, a2: 60, e2: 60 })], [20, NM({ t: -10, x: -4, a1: -130, a2: 70, e2: 50 })], [24, NM({ t: 14, x: 8, a1: 80, e1: 10, a2: 90, e2: 0 }), 'o'], [50, NM()]],
       on: (S, F, f) => { if (f === 24) { const c = Math.min(60, F.chg) / 60, d = 10 + c * 10, dmin = 7 + c * 7;
         spawnProj(S, F, { k: 'bignote', dx: 70, dy: -50, vx: 11, vy: -2.5, g: 0.06, life: 100, r: 24 + c * 8, d, dd: (d - dmin) / 60, dmin, a: 48, b: 90, kg: 52, t: 'd' }); evt(S, { t: 'notes', x: F.x + F.face * 70, y: F.y - 50, n: 5, s: 12 }); } } },
-    // CHARIOT DE COQUILLE (le kart de Bowser Jr) : la coquille file au ras du sol sans tourner sur elle-même (23 à 95). Pendant qu'elle
+    // CHARIOT DE COQUILLE : la coquille file au ras du sol sans tourner sur elle-même (23 à 95). Pendant qu'elle
     // roule : saut pour en sortir à tout moment (même juste après avoir touché, le double saut est gardé), et A, B ou le stick en
     // arrière pour le dérapage, le gros coup (sspecS). Touche en roulant : 4 % qui envoie en l'air, juste au-dessus d'elle.
     sspec: { f: 105, air: 1, ll: 14, noPlant: 1, keepv: 1,
@@ -100,7 +100,7 @@ mk({ id: 'neome', bal: 0.89, nom: 'NeoMe', titre: 'Mascotte de NeoDex', body: 't
     sspecS: { f: 40, air: 1, ll: 14, keepv: 1, slide: 1, noPlant: 1, on: (S, F, f) => { F.vx *= 0.9; if (f === 3) evt(S, { t: 'notes', x: F.x, y: F.y - 40, n: 8, s: 15 }); },
       pose: [[0, NM({ y: 6, t: 24, a1: -40, e1: 0, a2: 80, e2: 0 })], [3, NM({ y: 4, t: -24, a1: -100, e1: 0, a2: 100, e2: 0 }), 'o'], [14, NM({ y: 4, t: -18, a1: -96, e1: 4, a2: 96, e2: 4 })], [40, NM()]],
       hits: [hit(3, 14, ['hip'], 48, 10, 361, 65, 75, { id: 1, dy: -30 })] },
-    // SORTIE EN FANFARE (l'Abandon de Bowser Jr) : la coquille éclate sous elle et la propulse très haut (17). La coquille vide retombe
+    // SORTIE EN FANFARE : la coquille éclate sous elle et la propulse très haut (17). La coquille vide retombe
     // doucement (5 % si elle tombe sur quelqu'un) et explose en touchant le sol ou un adversaire (13 %, 55°, 85 / 70). Pendant la montée,
     // A ou B (dès 26) : le marteau de notes (uspecH), qui tue.
     uspec: { f: 80, air: 1, help: 1, hll: 18, lg: 10, lgUp: 1, noPlant: 1, pose: [[0, NM()], [12, NM({ y: 10, t: 12, a1: -70, a2: 70 })], [17, NM({ y: -10, t: -6, a1: 200, e1: 10, a2: 160, e2: 10 }), 'o'], [40, NM({ t: -2, a1: 170, e1: 30, a2: 140, e2: 30 })], [80, NM()]],
@@ -111,12 +111,12 @@ mk({ id: 'neome', bal: 0.89, nom: 'NeoMe', titre: 'Mascotte de NeoDex', body: 't
     uspecH: { f: 39, air: 1, help: 1, hll: 18, on: NB([8, 13], 60, -40, 6, 16),
       pose: [[0, NM({ a2: 220, e2: 0 })], [8, NM({ t: 10, a2: 120, e2: 0 }), 'o'], [13, NM({ t: 10, a2: 70, e2: 0 }), 'o'], [20, NM({ a2: 60, e2: 0 })], [39, NM()]],
       hits: [hit(8, 9, ['w2', 'tip'], 30, 15, 361, 50, 90, { id: 1 }), hit(13, 14, ['w2', 'tip'], 26, 10, 361, 50, 90, { id: 1 })] },
-    // MÉTRONOME MÉCANIQUE (le Mékakoopa) : elle le lâche (13) en cloche, il marche droit devant et fait demi-tour au bord ou au mur (un
+    // MÉTRONOME MÉCANIQUE : elle le lâche (13) en cloche, il marche droit devant et fait demi-tour au bord ou au mur (un
     // seul à la fois). Il mord le premier adversaire qu'il touche (2 %) et ne le lâche plus, puis explose (7 %, 50°, 70 / 70). Il explose
     // aussi si quelqu'un le frappe, au bout de 5 secondes, ou s'il vole trop longtemps sans se poser.
     dspec: { f: 74, ia: 68, air: 1, ll: 12, pose: [[0, NM()], [8, NM({ y: 8, t: 20, a2: 60, e2: 40 })], [13, NM({ y: 10, t: 24, x: 6, a2: 50, e2: 0 }), 'o'], [24, NM({ y: 10, t: 24, x: 6, a2: 50, e2: 0 })], [74, NM()]],
       on: (S, F, f) => { if (f !== 13) return; if (S.pr.some(q => q.o === F.port && q.k === 'metro')) { F.af = Math.max(F.af, 40); return; }  // déjà un : raté, un peu d'attente
         spawnProj(S, F, { k: 'metro', dx: 40, dy: -50, vx: 3, vy: -5, g: 0.9, walk: 18, life: 300, r: 18, d: 2, a: 80, b: 0, kg: 0, hs: 50, latch: 40, pierce: 1, ghost: 1, hitme: 1, hitany: 1, hr: 30, boom: { r: 70, d: 7, a: 50, b: 70, kg: 70, all: 1 } }); } },
   } });
-// pas de troisième coup de jab : après le deuxième, c'est la rafale (comme Bowser Jr)
+// pas de troisième coup de jab : après le deuxième, c'est la rafale
 delete CHARS[CHARS.length - 1].moves.jab3;

@@ -1,4 +1,4 @@
-// ---------- les profils de joueurs, comme dans Smash ----------
+// ---------- les profils de joueurs comme dans les jeux du genre ----------
 // chaque profil a un nom, ses propres touches (clavier et manette), un perso préféré et ses statistiques.
 // On le choisit sur l'écran des persos ; ses touches s'appliquent alors à l'appareil de ce joueur (IN.devMap).
 const PROF_MAX = 10;

@@ -105,7 +105,7 @@ function cpuDecide(S, port) {
   if (F.act === 'shield' && T.act === 'att' && T.mv && adx < 150 + C.r && T.af > reachOf(CT, T.mv).e1 && R() < skill * 0.8) { ai.wait = 0; ai.hold = 0; if (dy < -60) out.cy = -1; else press(B_G); return out; }
   if (F.act === 'att' || F.act === 'jsq' || F.act === 'land' || F.act === 'roll' || F.act === 'spot' || F.act === 'adodge' || F.act === 'shst' || F.act === 'lget' || F.act === 'lroll' || F.act === 'tech' || F.act === 'getupn' || F.act === 'dizzy') {
     if (F.act === 'att' && CHARS[F.ci].moves[F.mv].nx && R() < 0.7) press(B_A);  // finir l'enchaînement du jab
-    // la charge à la Samus : il tire quand l'autre est à portée, sinon il range parfois la charge pour plus tard
+    // la charge à la manière du modèle : il tire quand l'autre est à portée, sinon il range parfois la charge pour plus tard
     const Mc = F.act === 'att' && CHARS[F.ci].moves[F.mv];
     if (Mc && Mc.chgT && F.af === Mc.chg && F.chg > 8) { if (adx < 420 && Math.abs(dy) < 120 && R() < 0.08 + skill * 0.1) press(B_B); else if (F.chg > 40 && R() < 0.01) press(B_S); return out; }
     if (F.act === 'att' && CHARS[F.ci].moves[F.mv].chg && (T.dmg > 60 || CHARS[F.ci].moves[F.mv].chgB && adx > 260 && F.chg < 40) && R() < skill) { press(B_A); if (C.moves[F.mv].chgB) out.b = B_B; }
